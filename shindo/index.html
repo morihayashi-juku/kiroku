@@ -37,7 +37,7 @@ a{color:inherit}
 .dt .w{color:var(--stamp)}.dt .w.sat{color:var(--en)}
 .tc{font-size:14px;font-weight:700}
 .tc span{color:var(--sub);font-weight:400}
-.tabs{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .tabs a{padding:8px 12px;border-radius:9px;text-decoration:none;font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
 .tabs a[aria-current]{background:var(--paper);box-shadow:0 1px 3px rgb(0 0 0/.12)}
 .rt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
@@ -107,6 +107,35 @@ main{padding:16px max(3vw,12px) 40px;max-width:1240px;margin:0 auto}
 .howto{padding:0;font-size:14px;line-height:1.7}.howto ol{padding-left:1.4em;margin:6px 0}.howto summary{font-weight:700;color:var(--ink)}
 .note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;z-index:20}
 .err{background:color-mix(in srgb,var(--stamp) 12%,var(--paper));border:1px solid var(--stamp);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.calh h2{font-size:26px;font-weight:900;min-width:7.5em;text-align:center;font-variant-numeric:tabular-nums}
+.calh .btn{font-size:22px;min-width:46px;min-height:44px}
+.cal{background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.wh,.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wh span{text-align:center;font-weight:700;font-size:14px;padding:6px 0;background:var(--soft);color:var(--sub)}
+.wh .sat,.cd.sat .n{color:var(--en)}.wh .sun,.cd.sun .n{color:var(--stamp)}
+.cd{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-height:96px;padding:4px 5px;border:0;border-top:1px solid var(--rule);border-left:1px solid var(--rule);background:var(--paper);text-align:left;cursor:pointer;font:inherit;color:inherit}
+.cg .cd:nth-child(7n+1){border-left:0}
+.cd.out{background:var(--soft);opacity:.55}
+.cd .n{font:900 17px "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums;display:flex}
+.cd.td-c .n span,.cd.td-c .n{color:var(--paper)}
+.cd.td-c .n{background:var(--ink);border-radius:999px;width:28px;height:28px;align-items:center;justify-content:center}
+.cd.sel{outline:3px solid var(--en);outline-offset:-3px;position:relative;z-index:1}
+.cd .sc{font-size:11px;color:var(--sub)}
+.cd .ev{display:flex;flex-direction:column;gap:2px}
+.cd i{font-style:normal;font-size:12px;font-weight:700;line-height:1.25;border-radius:5px;padding:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .ea{background:var(--stamp);color:#fff}
+.cd .en{background:color-mix(in srgb,var(--c) 14%,var(--paper));color:var(--c)}
+.cd .mo{color:var(--sub);font-weight:400}
+.dayd{margin-top:18px}
+.dayd>h2{font-size:24px;font-weight:900;margin-bottom:8px;display:flex;gap:8px;align-items:baseline}
+.dr{display:grid;grid-template-columns:7.2em 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule);border-left:5px solid var(--c)}
+.dr:first-child{border-top:0}
+.dr.abs{background:color-mix(in srgb,var(--stamp) 7%,var(--paper))}
+.dx p{margin:2px 0;display:flex;gap:6px;align-items:center;font-size:15px}
+.dx .none{color:var(--sub);font-size:14px}
+.da{display:flex;gap:6px}
+.da .btn{border:1px solid var(--rule);background:var(--paper);min-height:40px}
 .day{margin-bottom:18px;max-width:860px}
 .day h2{font-size:22px;font-weight:900;margin-bottom:6px;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
 .wd{font-size:.8em;color:var(--sub);font-weight:700}.wd.sun{color:var(--stamp)}.wd.sat{color:var(--en)}
@@ -133,13 +162,13 @@ main{padding:16px max(3vw,12px) 40px;max-width:1240px;margin:0 auto}
 .res .chips{margin-top:6px}
 .hint{color:var(--sub);font-size:14px}
 footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max-width:760px;margin:0 auto;line-height:1.7}
-@media(max-width:600px){.rt{align-items:stretch;flex-basis:100%}.gtabs button{font-size:15px;padding:4px 10px}.row>summary{grid-template-columns:4.6em 1fr auto;gap:8px;padding:10px}.who b{font-size:17px}.more{padding-left:14px}.today{flex-basis:100%}.dt{font-size:26px}.tl li{grid-template-columns:4.6em 1fr}.sched{min-width:0}}
+@media(max-width:600px){.cd{min-height:70px;padding:3px}.cd i{font-size:10px;padding:0 2px}.cd .sc{display:none}.dr{grid-template-columns:1fr;gap:6px}.calh h2{font-size:21px;min-width:0;flex:1}.rt{align-items:stretch;flex-basis:100%}.gtabs button{font-size:15px;padding:4px 10px}.row>summary{grid-template-columns:4.6em 1fr auto;gap:8px;padding:10px}.who b{font-size:17px}.more{padding-left:14px}.today{flex-basis:100%}.dt{font-size:26px}.tl li{grid-template-columns:4.6em 1fr}.sched{min-width:0}}
 @media(prefers-reduced-motion:no-preference){.row[open] .more{animation:in .2s both}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
 </style></head><body>
 <div class="top">
   <div class="row1">
     <div class="today"><h1>プリント進度ボード</h1><div class="dt" id="todayDt"></div><div class="tc" id="todayCome"></div></div>
-    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
+    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
     <span class="stamp-t"><span id="loadedAt"></span><button class="lk" id="reload" type="button">最新にする</button><button class="lk" id="openSet" type="button">設定</button></span></div>
   </div>
   <nav class="gtabs" id="fGrade" aria-label="学年で切りかえ"></nav>
@@ -222,9 +251,9 @@ async function load(){
 
 F.subj='';
 const vis=t=>F.grade==='today'?!!(t.next&&t.next.i===0):(!F.grade||t.grade===F.grade);
-function route(){const h=location.hash.slice(1);return h==='log'||h==='find'?h:'now'}
+function route(){const h=location.hash.slice(1);return h==='log'||h==='find'||h==='cal'?h:'now'}
 function toolbar(r){
-  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tFind').toggleAttribute('aria-current',r==='find');
+  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tCal').toggleAttribute('aria-current',r==='cal');$('#tFind').toggleAttribute('aria-current',r==='find');
   const gs=GRADES.filter(g=>TR.some(t=>t.grade===g));
   const nT=TR.filter(t=>t.next&&t.next.i===0).length,cnt=g=>TR.filter(t=>t.grade===g).length;
   $('#fGrade').innerHTML=`<button type="button" class="tdy" data-g="today" aria-pressed="${F.grade==='today'}">今日<small>${nT}組</small></button><button type="button" data-g="" aria-pressed="${!F.grade}">全部<small>${TR.length}組</small></button>`+gs.map(g=>`<button type="button" data-g="${g}" aria-pressed="${F.grade===g}">${g}<small>${cnt(g)}組</small></button>`).join('');
@@ -242,7 +271,7 @@ function render(){
     if(!$('#q')){m.innerHTML=err+`<input type="search" id="q" placeholder="プリント名・単元でさがす（例：比例、否定文）" value="${esc(Q)}"><div id="fr"></div>`;$('#q').addEventListener('input',e=>{Q=e.target.value;$('#fr').innerHTML=vFind()})}
     $('#fr').innerHTML=vFind();return;
   }
-  m.innerHTML=err+(r==='log'?vLog():vNow());
+  m.innerHTML=err+(r==='log'?vLog():r==='cal'?vCal():vNow());
 }
 
 const norm=x=>String(x||'').replace(/[\s（）()・、。：:]/g,'');
@@ -274,6 +303,44 @@ function vNow(){
   return GRADES.filter(g=>list.some(t=>t.grade===g)).map(g=>{const a=list.filter(t=>t.grade===g);return `<section class="grade"><h2>${g}</h2><div class="rows">${a.map(row).join('')}</div></section>`}).join('')
    +'<p class="hint" style="text-align:center">行をタップすると、プリントの中身とこれまでの回が開きます。</p>';
 }
+/* ---------- カレンダー ---------- */
+let CAL=null,SEL=null;
+const jd=d=>{const x=pd(d);return x?`${x.getMonth()+1}月${x.getDate()}日<span class="wd${x.getDay()===0?' sun':x.getDay()===6?' sat':''}">（${WD[x.getDay()]}）</span>`:''};
+function vCal(){
+  const now=new Date();if(!CAL)CAL={y:now.getFullYear(),m:now.getMonth()};
+  const list=TR.filter(t=>F.grade==='today'||vis(t));
+  const by={};for(const t of list)for(const l of t.log){(by[l.date]=by[l.date]||[]).push({t,l})}
+  const first=new Date(CAL.y,CAL.m,1),off=(first.getDay()+6)%7,dim=new Date(CAL.y,CAL.m+1,0).getDate(),weeks=Math.ceil((off+dim)/7);
+  if(!SEL&&CAL.y===now.getFullYear()&&CAL.m===now.getMonth())SEL=today();
+  let cells='';
+  for(let i=0;i<weeks*7;i++){
+    const x=new Date(CAL.y,CAL.m,1-off+i),d=iso(x),dw=x.getDay(),inM=x.getMonth()===CAL.m;
+    const sch=list.filter(t=>t.dd&&t.dd.includes(DK[dw])),es=by[d]||[],ab=es.filter(e=>isAbs(e.l)),nt=es.filter(e=>!isAbs(e.l));
+    const names=[...new Set(nt.map(e=>e.t))];
+    cells+=`<button type="button" class="cd${inM?'':' out'}${d===today()?' td-c':''}${d===SEL?' sel':''}${dw===0?' sun':dw===6?' sat':''}" data-d="${d}" aria-label="${x.getMonth()+1}月${x.getDate()}日 記録${es.length}件">
+      <span class="n">${x.getDate()}</span>${sch.length?`<span class="sc">授業 ${sch.length}組</span>`:''}
+      <span class="ev">${ab.map(e=>`<i class="ea">休 ${esc(e.t.name)}</i>`).join('')}${names.slice(0,3).map(t=>`<i class="en" data-k="${t.src.k}">${esc(t.name)}</i>`).join('')}${names.length>3?`<i class="mo">ほか${names.length-3}</i>`:''}</span></button>`;
+  }
+  return `<div class="calh"><button type="button" class="btn" data-cal="-1" aria-label="前の月">‹</button><h2>${CAL.y}年${CAL.m+1}月</h2><button type="button" class="btn" data-cal="1" aria-label="次の月">›</button><button type="button" class="lk" data-cal="0">今月</button></div>
+  <div class="cal"><div class="wh">${['月','火','水','木','金','土','日'].map((w,i)=>`<span class="${i===5?'sat':i===6?'sun':''}">${w}</span>`).join('')}</div><div class="cg">${cells}</div></div>
+  <p class="hint">日付をタップすると、その日の授業と記録が下に出ます。「休」は休み、色のついた名前はその日に記録がある組です。</p>
+  ${SEL?vDay(SEL,list,by):''}`;
+}
+function vDay(d,list,by){
+  const x=pd(d);if(!x)return '';const dw=x.getDay();
+  const es=by[d]||[],sch=list.filter(t=>t.dd&&t.dd.includes(DK[dw]));
+  const ts=[...new Set([...sch,...es.map(e=>e.t)])].sort((a,b)=>GRADES.indexOf(a.grade)-GRADES.indexOf(b.grade));
+  const past=d<=today();
+  return `<section class="dayd"><h2>${jd(d)}${d===today()?'<span class="tdl">今日</span>':''}</h2>
+  ${ts.length?`<div class="rows">${ts.map(t=>{const mine=es.filter(e=>e.t===t),key=t.src.id+'/'+t.id,ab=mine.some(e=>isAbs(e.l));
+    return `<div class="dr${ab?' abs':''}" data-k="${t.src.k}"><div class="who"><b>${esc(t.name)}</b><span class="sj">${esc(t.src.subj)}${sch.includes(t)?'・授業の日':''}</span></div>
+     <div class="dx">${mine.length?mine.map(e=>`<p>${isAbs(e.l)?'<span class="hk">休</span>':''}${esc(e.l.text)}</p>`).join(''):`<p class="none">${past?'記録なし':'まだ先の日です'}</p>`}</div>
+     ${past?`<div class="da"><button type="button" class="btn abs-b" data-act="abs" data-key="${esc(key)}" data-date="${d}">休み</button><button type="button" class="btn" data-act="note" data-key="${esc(key)}" data-date="${d}">記録</button></div>`:''}</div>`}).join('')}</div>`:'<p class="hint">この日は授業も記録もありません。</p>'}</section>`;
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cal]');if(c){const v=+c.dataset.cal,n=new Date();if(v===0)CAL={y:n.getFullYear(),m:n.getMonth()};else{const x=new Date(CAL.y,CAL.m+v,1);CAL={y:x.getFullYear(),m:x.getMonth()}}SEL=null;render();return}
+  const b=e.target.closest('.cd[data-d]');if(b){SEL=b.dataset.d;render();const dd=document.querySelector('.dayd');if(dd&&dd.getBoundingClientRect().top>innerHeight-120)dd.scrollIntoView({behavior:'smooth',block:'start'})}
+});
 function vLog(){
   const rows=[];
   for(const t of TR.filter(vis))for(const l of t.log)rows.push({...l,t});
@@ -354,10 +421,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden)closeModa
 const btns=l=>`<div class="mb"><button type="button" class="btn" data-close>やめる</button><button class="btn pri">${l}</button></div>`;
 function lastLesson(t){if(!t.dd)return today();const x=new Date();x.setHours(0,0,0,0);for(let i=0;i<8;i++){const y=new Date(x);y.setDate(x.getDate()-i);if(t.dd.includes(DK[y.getDay()]))return iso(y)}return today()}
 function needTok(after){if(tok())return false;openSettings('書きこむには、最初に1回だけ鍵を入れます（鍵は1本で「休み」「記録を書く」「消す」の全部に使えます）。',after);return true}
-function openAbs(t){
-  if(needTok(()=>openAbs(t)))return;
+function openAbs(t,d0){
+  if(needTok(()=>openAbs(t,d0)))return;
   openModal(`<h2><span style="color:var(--c)">${esc(t.name)}</span> の休み</h2><p class="mh">${esc(t.src.subj)}の教材棚の記録に「休み」と書きこみます。回は進めません。</p>
-  <label>休んだ日<input type="date" name="date" value="${lastLesson(t)}" required></label>
+  <label>休んだ日<input type="date" name="date" value="${d0||lastLesson(t)}" required></label>
   <label>理由（なくてもよい）<input type="text" name="why" placeholder="例：体調不良、家の用事" autocomplete="off"></label>
   <label>どうするか（なくてもよい）<input type="text" name="plan" placeholder="例：この回はそのまま次の授業に" autocomplete="off"></label>
   ${/人/.test(t.name)?'<p class="mh">何人かの組で1人だけ休んだときは、理由の欄に「1人：呼び名」と書いてください（本名は書かない）。</p>':''}
@@ -367,10 +434,10 @@ function openAbs(t){
     await addLog(t,{date,text});note(`${t.name}：${md(date)} 休みを記録しました`);
   });
 }
-function openNote(t){
-  if(needTok(()=>openNote(t)))return;
+function openNote(t,d0){
+  if(needTok(()=>openNote(t,d0)))return;
   openModal(`<h2><span style="color:var(--c)">${esc(t.name)}</span> の記録</h2><p class="mh">${esc(t.src.subj)}の教材棚の記録の一番上に書きこみます。</p>
-  <label>日付<input type="date" name="date" value="${today()}" required></label>
+  <label>日付<input type="date" name="date" value="${d0||today()}" required></label>
   <label>記録<textarea name="text" rows="3" placeholder="例：⑥ A を終えた。16問中12問。×÷の順番はできてきた" required></textarea></label>
   <p class="mh">公開サイトに残るので、本名は書かないでください。</p>
   ${btns('記録する')}`,async f=>{
@@ -406,7 +473,7 @@ function openSettings(lead,after){
   const d=f.querySelector('#tkDel');if(d)d.addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}closeModal();note('鍵を消しました')});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||M.contains(b))return;const t=fk(b.dataset.key);if(!t)return;
-  if(b.dataset.act==='abs')openAbs(t);else if(b.dataset.act==='note')openNote(t);else if(b.dataset.act==='del')openDel(t,+b.dataset.i)});
+  if(b.dataset.act==='abs')openAbs(t,b.dataset.date);else if(b.dataset.act==='note')openNote(t,b.dataset.date);else if(b.dataset.act==='del')openDel(t,+b.dataset.i)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('row')){d.open?OPEN.add(d.dataset.key):OPEN.delete(d.dataset.key)}},true);
 $('#openSet').addEventListener('click',()=>openSettings());
 $('#reload').addEventListener('click',load);
