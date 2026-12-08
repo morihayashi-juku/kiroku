@@ -161,6 +161,69 @@ main{padding:16px max(3vw,12px) 40px;max-width:1240px;margin:0 auto}
 .res .m{font-size:13px;color:var(--sub)}
 .res .chips{margin-top:6px}
 .hint{color:var(--sub);font-size:14px}
+/* ---------- 見える化 ---------- */
+:root{--ok:light-dark(#2c7a4b,#7fd09d);--yel:light-dark(#b87b00,#f2c14e)}
+.rk{display:inline-grid;place-items:center;min-width:1.5em;font:900 15px "Zen Maru Gothic",sans-serif}
+.rk.r1{color:var(--ok)}.rk.r2{color:var(--en)}.rk.r3{color:var(--stamp)}
+.tz{flex:none;display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--stamp);border-radius:5px;padding:1px 6px}
+.tz.ok{background:var(--sub)}
+.mz-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+.mz-h h2{font-size:22px;font-weight:900}
+.lgd{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:0 0 16px;align-items:center}
+.lgd span{display:inline-flex;align-items:center;gap:4px}
+.lgd i{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid}
+.iss{list-style:none;margin:0 0 24px;padding:0;background:var(--paper);border:1px solid var(--rule);border-radius:14px;overflow:hidden}
+.iss li{display:grid;grid-template-columns:6.4em 1fr auto;gap:10px;align-items:center;padding:9px 14px;border-top:1px solid var(--rule);border-left:5px solid var(--c)}
+.iss li:first-child{border-top:0}
+.iss .w{font:900 17px/1.2 "Zen Maru Gothic",sans-serif;color:var(--c);display:flex;flex-direction:column}
+.iss .w small{font:12px "BIZ UDPGothic",sans-serif;color:var(--sub)}
+.iss .x{line-height:1.45}
+.iss .x small{display:block;color:var(--sub);font-size:12px}
+.iss .el{font-weight:700;color:var(--stamp);white-space:nowrap}
+.iss.done li{opacity:.75}
+.sv{flex:none;border:1px solid var(--ok);color:var(--ok);background:var(--paper);border-radius:10px;padding:6px 10px;min-height:40px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,470px),1fr));gap:14px;align-items:start}
+.mc{background:var(--paper);border:1px solid var(--rule);border-top:5px solid var(--c);border-radius:14px;padding:12px 14px 14px;display:grid;gap:10px}
+.mc>header{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mc>header b{font:900 22px/1.1 "Zen Maru Gothic",sans-serif}
+.mc>header .cu{flex-basis:100%;font-size:13px;color:var(--sub)}
+.mc>header .cu b{font:700 13px "BIZ UDPGothic",sans-serif;color:var(--c)}
+.mc h3{font:700 13px "BIZ UDPGothic",sans-serif;color:var(--sub);margin:0 0 4px}
+.um{display:grid;gap:5px}
+.ur{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ur>.un{flex:none;font-size:12px;font-weight:700;color:var(--sub);min-width:5.5em;margin-right:2px}
+.sp{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:1.25;border:2px solid var(--rule);background:var(--soft);color:var(--sub);border-radius:7px;padding:2px 6px;max-width:100%}
+.sp .rk{font-size:13px;min-width:0}
+.sp em{font-style:normal;font-size:11px;opacity:.85}
+.sp.s-done{border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 13%,var(--paper));color:var(--ink)}
+.sp.s-now{border-color:var(--ink);background:var(--paper);color:var(--ink);font-weight:700}
+.sp.s-redo{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 20%,var(--paper));color:var(--ink);font-weight:700}
+.sp.s-ng{border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 15%,var(--paper));color:var(--ink);font-weight:700}
+.ur.meta>.un{font-weight:400}
+.um .more-u{font-size:12px;color:var(--sub)}
+.bd{display:flex;gap:4px;flex-wrap:wrap}
+.bc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:48px;border:1px solid var(--rule);background:var(--paper);border-radius:9px;padding:2px 4px;cursor:pointer;font:inherit;color:inherit}
+.bc small{font-size:11px;color:var(--sub);white-space:nowrap}
+.bc .rk{font-size:18px}
+.bc .nr{color:var(--rule);font-size:18px;font-weight:900}
+.bc.cur{border:2px solid var(--c)}
+.bc.ng::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:var(--stamp)}
+.tl2{list-style:none;margin:0;padding:0;font-size:14px}
+.tl2 li{display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px dashed var(--rule)}
+.tl2 li:first-child{border-top:0}
+.tl2 .d{flex:none;color:var(--sub);font-size:13px;min-width:4.6em}
+.tl2 .x{flex:1;line-height:1.4}
+.tl2 .x small{display:block;color:var(--sub);font-size:12px}
+.mc details summary{font-size:13px;color:var(--sub);cursor:pointer;padding:4px 0}
+.mc .acts{margin:0}
+.chips2{display:flex;gap:6px;flex-wrap:wrap}
+.chips2 label{display:flex!important;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:6px 14px;min-height:42px;cursor:pointer;font-weight:400!important;font-size:16px!important}
+.chips2 input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.chips2 label:has(:checked){border-color:var(--ink);background:var(--soft);font-weight:700!important}
+.chk{display:flex!important;align-items:center;gap:8px;font-weight:700!important}
+.chk input{width:20px;height:20px;accent-color:var(--stamp)}
+.panel select{border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px;font-family:inherit;color:inherit}
+@media(max-width:600px){.iss li{grid-template-columns:4.6em 1fr}.iss .sv{grid-column:2;justify-self:start}.ur>.un{min-width:0;flex-basis:100%}}
 footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max-width:760px;margin:0 auto;line-height:1.7}
 @media(max-width:600px){.cd{min-height:70px;padding:3px}.cd i{font-size:10px;padding:0 2px}.cd .sc{display:none}.dr{grid-template-columns:1fr;gap:6px}.calh h2{font-size:21px;min-width:0;flex:1}.rt{align-items:stretch;flex-basis:100%}.gtabs button{font-size:15px;padding:4px 10px}.row>summary{grid-template-columns:4.6em 1fr auto;gap:8px;padding:10px}.who b{font-size:17px}.more{padding-left:14px}.today{flex-basis:100%}.dt{font-size:26px}.tl li{grid-template-columns:4.6em 1fr}.sched{min-width:0}}
 @media(prefers-reduced-motion:no-preference){.row[open] .more{animation:in .2s both}@keyframes in{from{opacity:0;transform:translateY(-4px)}}}
@@ -168,7 +231,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max
 <div class="top">
   <div class="row1">
     <div class="today"><h1>プリント進度ボード</h1><div class="dt" id="todayDt"></div><div class="tc" id="todayCome"></div></div>
-    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
+    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#viz" id="tViz">見える化</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
     <span class="stamp-t"><span id="loadedAt"></span><button class="lk" id="reload" type="button">最新にする</button><button class="lk" id="openSet" type="button">設定</button></span></div>
   </div>
   <nav class="gtabs" id="fGrade" aria-label="学年で切りかえ"></nav>
@@ -203,6 +266,12 @@ const saveF=()=>{try{localStorage.setItem('shindo-f',JSON.stringify(F))}catch(e)
 let TR=[],FILES={},ERR=[],loadedAt=null,loading=true;
 const OPEN=new Set();
 function derive(t){t.abs=t.log.filter(isAbs);t.streak=t.log.length>1&&isAbs(t.log[0])&&isAbs(t.log[1])}
+/* 記録1行の形：{date, text} に、見える化用の set（回のid）・rate（◎○△）・issue（つまずき）・step（単元のステップid）・solved（解消した日）が付くことがある */
+const LG=x=>{const o={date:x.date||'',text:x.text||''};for(const k of['set','rate','step','solved'])if(x[k]!=null&&x[k]!=='')o[k]=String(x[k]);if(x.issue)o.issue=true;return o};
+const RATES=['◎','○','△'];
+const rk=r=>r?`<span class="rk r${RATES.indexOf(r)+1}" title="${['よくできた','まあまあ','まだ'][RATES.indexOf(r)]||''}">${r==='○'?'〇':esc(r)}</span>`:'';
+const badge=l=>rk(l.rate)+(l.issue?`<span class="tz${l.solved?' ok':''}">${l.solved?'解消':'つまずき'}</span>`:'');
+const META=/teiki|check|mix|nyushi|fukushuu/;
 
 const getJ=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status+' '+u);return r.json()};
 const shelf=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}};
@@ -231,12 +300,16 @@ async function loadSrc(src){
       const items=[];
       for(const g of s.groups||[])for(const it of g.items||[]){const L=lib[it.file]||{};items.push({file:it.file,title:it.title||L.title||it.file,ans:!!(it.ans||L.ans)||/_ans|answers/.test(it.file),kind:g.kind,glabel:g.label||KIND[g.kind]||'',step:L.step})}
       const st=checks.map(([c,l])=>({l,on:!!ck[src.ck(id,s,c)]}));
-      return{id:s.id,label:s.label||s.id,title:s.title||'',cur:!!s.cur,steps:(s.steps||s.units||[]).map(x=>steps[x]||x),items,st,done:st.length>0&&st.every(x=>x.on)};
+      const sids=(s.steps||s.units||[]).map(String);
+      return{id:String(s.id),label:s.label||s.id,title:s.title||'',cur:!!s.cur,sids,steps:sids.map(x=>steps[x]||x),items,st,done:st.length>0&&st.every(x=>x.on)};
     });
     const upd=d.updated||common.updated||'';
     const dd=d.days||(src.daysFallback||{})[id]||null;
-    const log=(d.log||[]).map(x=>({date:x.date||'',text:x.text||''}));
-    return{src,id,dd,next:nextDay(dd),name:d.name||id,longName:d.longName||'',grade:gradeOf(src,id,d),now:d.now?{text:d.now.text||'',step:steps[d.now.step]||''}:null,
+    const log=(d.log||[]).map(LG);
+    const grade=gradeOf(src,id,d);
+    /* 単元マップに出す単元：その学年の単元（英語は学年がないので全部）。ステップがない単元は単元そのものを1つのステップとして扱う */
+    const units=(common.units||[]).filter(u=>!u.grade||u.grade===grade).map(u=>({id:u.id,name:u.name,meta:META.test(u.id),steps:(u.steps&&u.steps.length?u.steps:[{id:u.id,name:u.name}]).map(s=>({id:s.id,name:s.name}))}));
+    return{src,id,dd,next:nextDay(dd),name:d.name||id,longName:d.longName||'',grade,units,sname:steps,nowId:d.now&&d.now.step||'',now:d.now?{text:d.now.text||'',step:steps[d.now.step]||''}:null,
       sets,cur:sets.find(s=>s.cur)||sets[sets.length-1]||null,log,upd,
       url:src.base+'#'+id};
   });
@@ -251,9 +324,9 @@ async function load(){
 
 F.subj='';
 const vis=t=>F.grade==='today'?!!(t.next&&t.next.i===0):(!F.grade||t.grade===F.grade);
-function route(){const h=location.hash.slice(1);return h==='log'||h==='find'||h==='cal'?h:'now'}
+function route(){const h=location.hash.slice(1);return h==='log'||h==='find'||h==='cal'||h==='viz'?h:'now'}
 function toolbar(r){
-  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tCal').toggleAttribute('aria-current',r==='cal');$('#tFind').toggleAttribute('aria-current',r==='find');
+  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tViz').toggleAttribute('aria-current',r==='viz');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tCal').toggleAttribute('aria-current',r==='cal');$('#tFind').toggleAttribute('aria-current',r==='find');
   const gs=GRADES.filter(g=>TR.some(t=>t.grade===g));
   const nT=TR.filter(t=>t.next&&t.next.i===0).length,cnt=g=>TR.filter(t=>t.grade===g).length;
   $('#fGrade').innerHTML=`<button type="button" class="tdy" data-g="today" aria-pressed="${F.grade==='today'}">今日<small>${nT}組</small></button><button type="button" data-g="" aria-pressed="${!F.grade}">全部<small>${TR.length}組</small></button>`+gs.map(g=>`<button type="button" data-g="${g}" aria-pressed="${F.grade===g}">${g}<small>${cnt(g)}組</small></button>`).join('');
@@ -271,7 +344,7 @@ function render(){
     if(!$('#q')){m.innerHTML=err+`<input type="search" id="q" placeholder="プリント名・単元でさがす（例：比例、否定文）" value="${esc(Q)}"><div id="fr"></div>`;$('#q').addEventListener('input',e=>{Q=e.target.value;$('#fr').innerHTML=vFind()})}
     $('#fr').innerHTML=vFind();return;
   }
-  m.innerHTML=err+(r==='log'?vLog():r==='cal'?vCal():vNow());
+  m.innerHTML=err+(r==='log'?vLog():r==='cal'?vCal():r==='viz'?vViz():vNow());
 }
 
 const norm=x=>String(x||'').replace(/[\s（）()・、。：:]/g,'');
@@ -293,7 +366,7 @@ function row(t){
    ${on.length?`<p class="mm">チェック済：${on.map(x=>esc(x.l)).join('・')}</p>`:''}
    ${t.sets.length>1?`<ul class="hl">${t.sets.slice().reverse().filter(s=>!s.cur).map(s=>`<li><span class="lb">${esc(s.label)}</span><span class="t">${esc(s.title)}</span>${s.done?'<span class="ok">済</span>':''}</li>`).join('')}</ul>`:''}
    <div class="acts"><button type="button" class="btn abs-b" data-act="abs" data-key="${esc(key)}">休み</button><button type="button" class="btn" data-act="note" data-key="${esc(key)}">記録を書く</button></div>
-   ${t.log.length?`<ul class="lg">${t.log.slice(0,3).map((l,i)=>`<li><span class="d">${mdw(l.date)}</span><span class="x">${isAbs(l)?'<span class="hk">休</span>':''}${esc(l.text)}</span><button type="button" class="x-b" data-act="del" data-key="${esc(key)}" data-i="${i}" aria-label="この記録を消す">消す</button></li>`).join('')}</ul>`:''}
+   ${t.log.length?`<ul class="lg">${t.log.slice(0,3).map((l,i)=>`<li><span class="d">${mdw(l.date)}</span><span class="x">${isAbs(l)?'<span class="hk">休</span>':''}${badge(l)}${esc(l.text)}</span><button type="button" class="x-b" data-act="del" data-key="${esc(key)}" data-i="${i}" aria-label="この記録を消す">消す</button></li>`).join('')}</ul>`:''}
    <a class="open" href="${esc(t.url)}">教材サイトで開く →</a>
   </div></details>`;
 }
@@ -334,13 +407,71 @@ function vDay(d,list,by){
   return `<section class="dayd"><h2>${jd(d)}${d===today()?'<span class="tdl">今日</span>':''}</h2>
   ${ts.length?`<div class="rows">${ts.map(t=>{const mine=es.filter(e=>e.t===t),key=t.src.id+'/'+t.id,ab=mine.some(e=>isAbs(e.l));
     return `<div class="dr${ab?' abs':''}" data-k="${t.src.k}"><div class="who"><b>${esc(t.name)}</b><span class="sj">${esc(t.src.subj)}${sch.includes(t)?'・授業の日':''}</span></div>
-     <div class="dx">${mine.length?mine.map(e=>`<p>${isAbs(e.l)?'<span class="hk">休</span>':''}${esc(e.l.text)}</p>`).join(''):`<p class="none">${past?'記録なし':'まだ先の日です'}</p>`}</div>
+     <div class="dx">${mine.length?mine.map(e=>`<p>${isAbs(e.l)?'<span class="hk">休</span>':''}${badge(e.l)}${esc(e.l.text)}</p>`).join(''):`<p class="none">${past?'記録なし':'まだ先の日です'}</p>`}</div>
      ${past?`<div class="da"><button type="button" class="btn abs-b" data-act="abs" data-key="${esc(key)}" data-date="${d}">休み</button><button type="button" class="btn" data-act="note" data-key="${esc(key)}" data-date="${d}">記録</button></div>`:''}</div>`}).join('')}</div>`:'<p class="hint">この日は授業も記録もありません。</p>'}</section>`;
 }
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cal]');if(c){const v=+c.dataset.cal,n=new Date();if(v===0)CAL={y:n.getFullYear(),m:n.getMonth()};else{const x=new Date(CAL.y,CAL.m+v,1);CAL={y:x.getFullYear(),m:x.getMonth()}}SEL=null;render();return}
   const b=e.target.closest('.cd[data-d]');if(b){SEL=b.dataset.d;render();const dd=document.querySelector('.dayd');if(dd&&dd.getBoundingClientRect().top>innerHeight-120)dd.scrollIntoView({behavior:'smooth',block:'start'})}
 });
+/* ---------- 見える化（単元マップ・できぐあいの帯・つまずき） ---------- */
+const shortN=x=>String(x||'').replace(/（[^）]*）/g,'').trim()||x;
+const elapsed=d=>{const n=days(d);return n===null?'':n<=0?'今日':n+'日'};
+function issueWhere(t,l){const S=l.set&&t.sets.find(x=>x.id===l.set);return l.step?(t.sname[l.step]||l.step):S?`${S.label}　${S.title}`:''}
+function vizData(t){
+  const byId=Object.fromEntries(t.sets.map(s=>[s.id,s]));
+  const open=t.log.filter(l=>l.issue&&!l.solved),solved=t.log.filter(l=>l.issue&&l.solved);
+  const ng=new Set();for(const l of open){if(l.step)ng.add(l.step);else if(l.set&&byId[l.set])byId[l.set].sids.forEach(x=>ng.add(x))}
+  const cnt={};for(const s of t.sets)for(const x of new Set(s.sids))cnt[x]=(cnt[x]||0)+1;
+  const cur=new Set([...(t.cur?t.cur.sids:[]),t.nowId].filter(Boolean));
+  const rate={};for(const l of t.log){if(!l.rate)continue;const ids=l.step?[l.step]:(l.set&&byId[l.set]?byId[l.set].sids:[]);for(const x of ids)if(!(x in rate))rate[x]=l.rate}
+  const st=id=>ng.has(id)?'ng':cur.has(id)?((cnt[id]||0)>=2?'redo':'now'):cnt[id]?'done':'none';
+  return{byId,open,solved,cnt,rate,st};
+}
+const STL={ng:'つまずき中',redo:'やり直し中',now:'今やっている',done:'済',none:'塾ではまだ'};
+function uMap(t,v){
+  const chip=x=>{const s=v.st(x.id),n=v.cnt[x.id]||0;return `<span class="sp s-${s}" title="${esc(x.name)}（${STL[s]}${n?'・'+n+'回':''}）">${rk(v.rate[x.id])}${esc(shortN(x.name))}${n>=2?`<em>×${n}</em>`:''}</span>`};
+  const self=u=>u.steps.length===1&&u.steps[0].id===u.id;
+  const act=u=>u.steps.some(x=>v.st(x.id)!=='none');
+  const main=t.units.filter(u=>!u.meta),meta=t.units.filter(u=>u.meta&&act(u));
+  const rows=[],idle=[];
+  for(const u of main){if(self(u)){rows.push({flat:true,u});continue}act(u)?rows.push({u}):idle.push(u)}
+  const flat=rows.filter(r=>r.flat).map(r=>r.u);
+  let h=rows.filter(r=>!r.flat).map(({u})=>`<div class="ur"><span class="un">${esc(shortN(u.name))}</span>${u.steps.map(chip).join('')}</div>`).join('');
+  if(flat.length)h+=`<div class="ur">${flat.map(u=>chip(u.steps[0])).join('')}</div>`;
+  h+=meta.map(u=>`<div class="ur meta"><span class="un">${esc(shortN(u.name))}</span>${u.steps.filter(x=>v.st(x.id)!=='none').map(chip).join('')}</div>`).join('');
+  if(idle.length)h+=`<div class="ur"><span class="un">塾ではまだ</span>${idle.map(u=>`<span class="sp s-none">${esc(shortN(u.name))}</span>`).join('')}</div>`;
+  return h?`<div class="um">${h}</div>`:'<p class="hint" style="margin:0">単元の一覧がありません</p>';
+}
+function issueLi(t,l,key){
+  const w=issueWhere(t,l),n=days(l.date);
+  return `<li><span class="d">${mdw(l.date)}</span><span class="x">${rk(l.rate)}${esc(l.text)}${w?`<small>${esc(w)}${l.solved?`　→ ${md(l.solved)} 解消`:n!==null?`　${elapsed(l.date)}たった`:''}</small>`:l.solved?`<small>${md(l.solved)} 解消</small>`:''}</span>
+   <button type="button" class="${l.solved?'x-b':'sv'}" data-act="${l.solved?'unsolve':'solve'}" data-key="${esc(key)}" data-date="${esc(l.date)}" data-text="${esc(l.text)}">${l.solved?'もどす':'解消した'}</button></li>`;
+}
+function vizCard(t){
+  const v=vizData(t),key=t.src.id+'/'+t.id,c=t.cur;
+  const rated=t.log.filter(l=>l.rate).length;
+  const band=t.sets.map(s=>{const r=(t.log.find(l=>l.set===s.id&&l.rate)||{}).rate,ng=v.open.some(l=>l.set===s.id);
+    return `<button type="button" class="bc${s.cur?' cur':''}${ng?' ng':''}" data-act="note" data-key="${esc(key)}" data-set="${esc(s.id)}" title="${esc(s.label)}　${esc(s.title)}"><small>${esc(String(s.label).split(/[\s　]/)[0])}</small>${r?rk(r):'<span class="nr">・</span>'}</button>`}).join('');
+  return `<article class="mc" data-k="${t.src.k}"><header><b>${esc(t.name)}</b><span class="sj">${esc(t.src.subj)}</span>${v.open.length?`<span class="tz">つまずき ${v.open.length}</span>`:''}
+   ${c?`<span class="cu">今：<b>${esc(c.label)}</b> ${esc(c.title)}</span>`:''}</header>
+   <section><h3>単元マップ</h3>${uMap(t,v)}</section>
+   <section><h3>できぐあい（回ごと・タップで記録）${rated?'':'　<span style="font-weight:400">まだ◎○△の記録はありません</span>'}</h3><div class="bd">${band||'<span class="hint">回がありません</span>'}</div></section>
+   <section><h3>つまずき</h3>${v.open.length?`<ul class="tl2">${v.open.map(l=>issueLi(t,l,key)).join('')}</ul>`:'<p class="hint" style="margin:0">いま残っているつまずきはありません</p>'}
+   ${v.solved.length?`<details><summary>解消したつまずき（${v.solved.length}）</summary><ul class="tl2">${v.solved.map(l=>issueLi(t,l,key)).join('')}</ul></details>`:''}</section>
+   <div class="acts"><button type="button" class="btn" data-act="note" data-key="${esc(key)}">できぐあい・記録を書く</button><button type="button" class="btn abs-b" data-act="issue" data-key="${esc(key)}">つまずきを書く</button></div>
+  </article>`;
+}
+function vViz(){
+  const list=TR.filter(vis);
+  if(!list.length)return F.grade==='today'?'<p class="hint">今日は授業のある組はありません。「全部」で全部の組が見られます。</p>':'<p class="hint">この条件の組はありません</p>';
+  const all=list.flatMap(t=>t.log.filter(l=>l.issue&&!l.solved).map(l=>({t,l}))).sort((a,b)=>String(a.l.date).localeCompare(String(b.l.date)));
+  const sum=`<div class="mz-h"><h2>残っているつまずき</h2><span class="hint">${all.length?`${all.length}件・古い順`:'なし'}</span></div>
+   ${all.length?`<ul class="iss">${all.map(({t,l})=>{const n=days(l.date),w=issueWhere(t,l);return `<li data-k="${t.src.k}"><span class="w">${esc(t.name)}<small>${esc(t.src.subj)}</small></span><span class="x">${rk(l.rate)}${esc(l.text)}<small>${w?esc(w)+'　':''}${md(l.date)}〜　<span class="${n>=14?'el':''}">${elapsed(l.date)}</span></small></span><button type="button" class="sv" data-act="solve" data-key="${esc(t.src.id+'/'+t.id)}" data-date="${esc(l.date)}" data-text="${esc(l.text)}">解消した</button></li>`}).join('')}</ul>`:'<p class="hint">いま残っているつまずきはありません。「つまずきを書く」で残せます。</p>'}`;
+  const lgd=`<div class="lgd">単元マップの色：<span><i style="border-color:var(--stamp);background:color-mix(in srgb,var(--stamp) 15%,var(--paper))"></i>つまずき中</span><span><i style="border-color:var(--yel);background:color-mix(in srgb,var(--yel) 20%,var(--paper))"></i>やり直し中</span><span><i style="border-color:var(--ink);background:var(--paper)"></i>今やっている</span><span><i style="border-color:color-mix(in srgb,var(--ok) 55%,transparent);background:color-mix(in srgb,var(--ok) 13%,var(--paper))"></i>済</span><span><i style="border-color:var(--rule);background:var(--soft)"></i>塾ではまだ</span><span>×2＝2回の回で使った</span><span>${rk('◎')}${rk('○')}${rk('△')}＝いちばん新しいできぐあい</span></div>`;
+  return sum+lgd+GRADES.filter(g=>list.some(t=>t.grade===g)).map(g=>`<section class="grade"><h2>${g}</h2><div class="mcs">${list.filter(t=>t.grade===g).map(vizCard).join('')}</div></section>`).join('')
+   +'<p class="hint" style="text-align:center">できぐあいの帯のマスをタップすると、その回の◎○△と記録を書きこめます。</p>';
+}
 function vLog(){
   const rows=[];
   for(const t of TR.filter(vis))for(const l of t.log)rows.push({...l,t});
@@ -348,7 +479,7 @@ function vLog(){
   const noLog=TR.filter(vis).filter(t=>!t.log.length).map(t=>t.name);
   const by={};rows.slice(0,200).forEach(r=>(by[r.date]=by[r.date]||[]).push(r));
   return (rows.length?Object.entries(by).map(([d,rs])=>{const x=pd(d);return `<section class="day"><h2>${x?`${x.getMonth()+1}月${x.getDate()}日<span class="wd${x.getDay()===0?' sun':x.getDay()===6?' sat':''}">（${WD[x.getDay()]}）</span>`:'日付なし'}${d===today()?'<span class="tdl">今日</span>':''}</h2>
-    <ul class="tl">${rs.map(r=>`<li data-k="${r.t.src.k}" class="${isAbs(r)?'abs':''}"><span class="w">${esc(r.t.name)}<small>${esc(r.t.src.subj)}</small></span><span class="x">${isAbs(r)?'<span class="hk">休</span>':''}${esc(r.text)}</span></li>`).join('')}</ul></section>`}).join(''):'<p class="hint">記録はまだありません</p>')
+    <ul class="tl">${rs.map(r=>`<li data-k="${r.t.src.k}" class="${isAbs(r)?'abs':''}"><span class="w">${esc(r.t.name)}<small>${esc(r.t.src.subj)}</small></span><span class="x">${isAbs(r)?'<span class="hk">休</span>':''}${badge(r)}${esc(r.text)}</span></li>`).join('')}</ul></section>`}).join(''):'<p class="hint">記録はまだありません</p>')
    +(noLog.length?`<p class="hint">記録（log）がまだない組：${noLog.map(esc).join('、')}。</p>`:'');
 }
 function vFind(){
@@ -390,18 +521,25 @@ function applyPending(){
   for(const p of pend()){const t=TR.find(x=>x.src.id===p.src&&x.id===p.id);if(!t)continue;
     const i=t.log.findIndex(l=>l.date===p.e.date&&l.text===p.e.text);
     if(p.op==='add'&&i<0)t.log.unshift({...p.e});if(p.op==='del'&&i>=0)t.log.splice(i,1);
+    if(p.op==='solve'&&i>=0){if(p.solved)t.log[i].solved=p.solved;else delete t.log[i].solved}
     if(p.upd)t.upd=p.upd;}
 }
 const fk=k=>TR.find(t=>t.src.id+'/'+t.id===k);
 async function addLog(t,e){
   const d=await editTrack(t,d=>{d.log=Array.isArray(d.log)?d.log:[];d.log.unshift(e)},`記録（進度ボード）：${t.name} ${e.date} ${e.text.slice(0,30)}`);
-  t.log=(d.log||[]).map(x=>({date:x.date||'',text:x.text||''}));t.upd=d.updated;derive(t);
+  t.log=(d.log||[]).map(LG);t.upd=d.updated;derive(t);
   savePend([...pend(),{op:'add',src:t.src.id,id:t.id,e,upd:d.updated,at:Date.now()}]);
 }
 async function delLog(t,e){
   const d=await editTrack(t,d=>{const i=(d.log||[]).findIndex(l=>l.date===e.date&&l.text===e.text);if(i<0)throw new Error('その記録はもう消えています');d.log.splice(i,1)},`記録を消す（進度ボード）：${t.name} ${e.date}`);
-  t.log=(d.log||[]).map(x=>({date:x.date||'',text:x.text||''}));t.upd=d.updated;derive(t);
+  t.log=(d.log||[]).map(LG);t.upd=d.updated;derive(t);
   savePend([...pend().filter(p=>!(p.op==='add'&&p.src===t.src.id&&p.id===t.id&&p.e.date===e.date&&p.e.text===e.text)),{op:'del',src:t.src.id,id:t.id,e,at:Date.now()}]);
+}
+/* つまずきを「解消した」にする（solved に日付）／もどす（solved を消す） */
+async function solveLog(t,e,solved){
+  const d=await editTrack(t,d=>{const i=(d.log||[]).findIndex(l=>l.date===e.date&&l.text===e.text);if(i<0)throw new Error('その記録が見つかりませんでした');if(solved)d.log[i].solved=solved;else delete d.log[i].solved},`${solved?'つまずき解消':'つまずきをもどす'}（進度ボード）：${t.name} ${e.date} ${e.text.slice(0,24)}`);
+  t.log=(d.log||[]).map(LG);t.upd=d.updated;derive(t);
+  savePend([...pend(),{op:'solve',src:t.src.id,id:t.id,e:{date:e.date,text:e.text},solved:solved||'',upd:d.updated,at:Date.now()}]);
 }
 
 /* ---------- 画面の小窓 ---------- */
@@ -434,15 +572,36 @@ function openAbs(t,d0){
     await addLog(t,{date,text});note(`${t.name}：${md(date)} 休みを記録しました`);
   });
 }
-function openNote(t,d0){
-  if(needTok(()=>openNote(t,d0)))return;
-  openModal(`<h2><span style="color:var(--c)">${esc(t.name)}</span> の記録</h2><p class="mh">${esc(t.src.subj)}の教材棚の記録の一番上に書きこみます。</p>
-  <label>日付<input type="date" name="date" value="${d0||today()}" required></label>
-  <label>記録<textarea name="text" rows="3" placeholder="例：⑥ A を終えた。16問中12問。×÷の順番はできてきた" required></textarea></label>
-  <p class="mh">公開サイトに残るので、本名は書かないでください。</p>
-  ${btns('記録する')}`,async f=>{
-    const text=f.text.value.trim();if(!text)throw new Error('記録を書いてください');
-    await addLog(t,{date:f.date.value||today(),text});note(`${t.name}：記録しました`);
+function stepOpts(t,sel){
+  return '<option value="">（回の単元のまま）</option>'+t.units.map(u=>`<optgroup label="${esc(u.name)}">${u.steps.map(x=>`<option value="${esc(x.id)}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
+}
+function openNote(t,d0,o={}){
+  if(needTok(()=>openNote(t,d0,o)))return;
+  const s0=o.set||(t.cur&&t.cur.id)||'';
+  const f=openModal(`<h2><span style="color:var(--c)">${esc(t.name)}</span> の${o.issue?'つまずき':'記録'}</h2><p class="mh">${esc(t.src.subj)}の教材棚の記録の一番上に書きこみます。</p>
+  <div style="display:grid;grid-template-columns:auto 1fr;gap:10px"><label>日付<input type="date" name="date" value="${d0||today()}" required></label>
+  <label>どの回<select name="set"><option value="">（回を決めない）</option>${t.sets.slice().reverse().map(x=>`<option value="${esc(x.id)}"${x.id===s0?' selected':''}>${esc(x.label)}　${esc(x.title)}</option>`).join('')}</select></label></div>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:14px;margin-bottom:4px">できぐあい</legend><div class="chips2">
+   <label><input type="radio" name="rate" value="" checked>つけない</label>${RATES.map((r,i)=>`<label><input type="radio" name="rate" value="${r}">${rk(r)}${['よくできた','まあまあ','まだ'][i]}</label>`).join('')}</div></fieldset>
+  <label>記録<textarea name="text" rows="3" placeholder="${o.issue?'例：分数の移項で符号をまちがえる':'例：⑥ A を終えた。16問中12問。×÷の順番はできてきた'}"></textarea></label>
+  <label class="chk"><input type="checkbox" name="issue"${o.issue?' checked':''}> つまずきとして残す（「見える化」に赤で出る）</label>
+  <label id="stepL"${o.issue?'':' hidden'}>つまずいている単元<select name="step">${stepOpts(t,o.step||'')}</select></label>
+  <p class="mh">◎○△だけなら、記録は空でもかまいません。公開サイトに残るので、本名は書かないでください。</p>
+  ${btns(o.issue?'つまずきを記録する':'記録する')}`,async f=>{
+    const date=f.date.value||today(),set=f.set.value,rate=f.rate.value,issue=f.issue.checked,step=issue?f.step.value:'';
+    let text=f.text.value.trim();
+    const S=t.sets.find(x=>x.id===set);
+    if(!text){if(issue)throw new Error('つまずきの中身を書いてください');if(!rate)throw new Error('記録を書くか、できぐあいを選んでください');text=`${S?S.label+' ':''}できぐあい ${rate}`}
+    const e={date,text};if(set)e.set=set;if(rate)e.rate=rate;if(issue)e.issue=true;if(step)e.step=step;
+    await addLog(t,e);note(`${t.name}：${issue?'つまずきを':''}記録しました`);
+  });
+  f.issue.addEventListener('change',()=>{f.querySelector('#stepL').hidden=!f.issue.checked});
+}
+function openSolve(t,e,undo){
+  if(needTok(()=>openSolve(t,e,undo)))return;
+  openModal(`<h2>${undo?'未解決にもどしますか？':'このつまずきは解消しましたか？'}</h2><p class="mh"><span style="color:var(--c);font-weight:700">${esc(t.name)}</span>　${mdw(e.date)}　${esc(e.text)}</p>
+  ${undo?'':`<label>解消した日<input type="date" name="d" value="${today()}"></label>`}${btns(undo?'もどす':'解消した')}`,async f=>{
+    await solveLog(t,e,undo?'':(f.d.value||today()));note(undo?'未解決にもどしました':`${t.name}：つまずきを解消にしました`);
   });
 }
 function openDel(t,i){
@@ -473,7 +632,8 @@ function openSettings(lead,after){
   const d=f.querySelector('#tkDel');if(d)d.addEventListener('click',()=>{try{localStorage.removeItem(TK)}catch(e){}closeModal();note('鍵を消しました')});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||M.contains(b))return;const t=fk(b.dataset.key);if(!t)return;
-  if(b.dataset.act==='abs')openAbs(t,b.dataset.date);else if(b.dataset.act==='note')openNote(t,b.dataset.date);else if(b.dataset.act==='del')openDel(t,+b.dataset.i)});
+  const a=b.dataset.act;if(a==='abs')openAbs(t,b.dataset.date);else if(a==='note')openNote(t,b.dataset.date,{set:b.dataset.set});else if(a==='issue')openNote(t,null,{issue:true,set:b.dataset.set});else if(a==='del')openDel(t,+b.dataset.i);
+  else if(a==='solve'||a==='unsolve'){const e=t.log.find(l=>l.date===b.dataset.date&&l.text===b.dataset.text);if(e)openSolve(t,e,a==='unsolve')}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('row')){d.open?OPEN.add(d.dataset.key):OPEN.delete(d.dataset.key)}},true);
 $('#openSet').addEventListener('click',()=>openSettings());
 $('#reload').addEventListener('click',load);
