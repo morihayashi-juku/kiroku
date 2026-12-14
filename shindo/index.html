@@ -10,6 +10,7 @@
 <title>プリント進度ボード</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tana/tana.css">
 <style>
 /* VOICE: 塾の先生の手元の台帳。見るだけで「だれが今どこか」がわかる
    IDEA: 職員室の進度表。教材サイトの記録を自動で写した一覧に、済のはんこが並ぶ
@@ -231,7 +232,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max
 <div class="top">
   <div class="row1">
     <div class="today"><h1>プリント進度ボード</h1><div class="dt" id="todayDt"></div><div class="tc" id="todayCome"></div></div>
-    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#viz" id="tViz">見える化</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
+    <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#tana" id="tTana">生徒の棚</a><a href="#viz" id="tViz">見える化</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
     <span class="stamp-t"><span id="loadedAt"></span><button class="lk" id="reload" type="button">最新にする</button><button class="lk" id="openSet" type="button">設定</button></span></div>
   </div>
   <nav class="gtabs" id="fGrade" aria-label="学年で切りかえ"></nav>
@@ -240,6 +241,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max
 <footer>この表は、数学・英語の教材サイトのデータ（今ここの回・プリントの一覧・記録）から自動で作っています。教材サイトを更新すれば、ここにも反映されます。<br>はんこ（印刷した・木曜済など）は、教材サイトで付けたチェックです。同じ端末・同じブラウザで開いたときに表示されます。</footer>
 <div class="modal" id="modal" hidden></div>
 <div class="note" id="note" hidden role="status"></div>
+<script src="../tana/tana.js"></script>
 <script>
 {
 /* 読みに行く教材サイト。教科を足すときはここに1つ足す */
@@ -314,7 +316,7 @@ async function loadSrc(src){
       url:src.base+'#'+id};
   });
 }
-async function load(){
+async function load(){if(window.TANA)TANA.invalidate();
   loading=true;ERR=[];render();
   const res=await Promise.all(SRC.map(async s=>{try{return await loadSrc(s)}catch(e){ERR.push(s.subj+'の教材サイトを読めませんでした（'+s.base+'）');return[]}}));
   TR=res.flat();applyPending();TR.forEach(derive);FILES={};
@@ -324,9 +326,9 @@ async function load(){
 
 F.subj='';
 const vis=t=>F.grade==='today'?!!(t.next&&t.next.i===0):(!F.grade||t.grade===F.grade);
-function route(){const h=location.hash.slice(1);return h==='log'||h==='find'||h==='cal'||h==='viz'?h:'now'}
+function route(){const h=location.hash.slice(1);return h==='log'||h==='find'||h==='cal'||h==='viz'||h==='tana'?h:'now'}
 function toolbar(r){
-  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tViz').toggleAttribute('aria-current',r==='viz');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tCal').toggleAttribute('aria-current',r==='cal');$('#tFind').toggleAttribute('aria-current',r==='find');
+  $('#tNow').toggleAttribute('aria-current',r==='now');$('#tViz').toggleAttribute('aria-current',r==='viz');$('#tLog').toggleAttribute('aria-current',r==='log');$('#tCal').toggleAttribute('aria-current',r==='cal');$('#tFind').toggleAttribute('aria-current',r==='find');$('#tTana').toggleAttribute('aria-current',r==='tana');
   const gs=GRADES.filter(g=>TR.some(t=>t.grade===g));
   const nT=TR.filter(t=>t.next&&t.next.i===0).length,cnt=g=>TR.filter(t=>t.grade===g).length;
   $('#fGrade').innerHTML=`<button type="button" class="tdy" data-g="today" aria-pressed="${F.grade==='today'}">今日<small>${nT}組</small></button><button type="button" data-g="" aria-pressed="${!F.grade}">全部<small>${TR.length}組</small></button>`+gs.map(g=>`<button type="button" data-g="${g}" aria-pressed="${F.grade===g}">${g}<small>${cnt(g)}組</small></button>`).join('');
@@ -344,6 +346,7 @@ function render(){
     if(!$('#q')){m.innerHTML=err+`<input type="search" id="q" placeholder="プリント名・単元でさがす（例：比例、否定文）" value="${esc(Q)}"><div id="fr"></div>`;$('#q').addEventListener('input',e=>{Q=e.target.value;$('#fr').innerHTML=vFind()})}
     $('#fr').innerHTML=vFind();return;
   }
+  if(r==='tana'){m.innerHTML=err+'<div id="tanaRoot"></div>';if(window.TANA)TANA.mount($('#tanaRoot'),F.grade);else $('#tanaRoot').innerHTML='<p class="hint">生徒の棚を読み込めませんでした</p>';return}
   m.innerHTML=err+(r==='log'?vLog():r==='cal'?vCal():r==='viz'?vViz():vNow());
 }
 
