@@ -15,6 +15,11 @@ const BASE = new URL(".", document.currentScript.src).href;          // …/kiro
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+/* 生徒の本名：この端末のブラウザの中（localStorage の tana-names）だけに保存し、GitHub には送らない。
+   公開サイトに出るのは K・U・Y などの呼び名だけ。 */
+const NK = "tana-names";
+let NAMES = store.get(NK, {}) || {};
+const nm = id => (NAMES[id] || "").trim() || id;
 const SUBJ = {
   eigo:   {label: "英語", cls: "en", base: "/eigo/"},
   sugaku: {label: "数学", cls: "ma", base: "/sugaku/"}
@@ -143,13 +148,13 @@ function draw() {
   }
   if (VIEW !== "day" && !list.some(s => s.id === VIEW)) VIEW = "day";
   if (!DATE) DATE = startDay();
-  const sub = `<div class="t-sub">${[["day", "日ごと"], ...list.map(s => [s.id, s.id])].map(([v, l]) =>
-    `<button type="button" data-tgo="${esc(v)}" aria-pressed="${VIEW === v}">${esc(l)}</button>`).join("")}</div>`;
+  const sub = `<div class="t-sub">${[["day", "日ごと"], ...list.map(s => [s.id, nm(s.id)])].map(([v, l]) =>
+    `<button type="button" data-tgo="${esc(v)}" aria-pressed="${VIEW === v}">${esc(l)}</button>`).join("")}<button type="button" class="t-nmset" data-tact="names" aria-label="生徒の名前の設定">名前</button></div>`;
   EL.innerHTML = `<div class="tana">${sub}${VIEW === "day" ? dayHTML(list) : studentHTML(list.find(s => s.id === VIEW))}</div>`;
 }
 function colHTML(st, dk) {
   const av = `<button type="button" class="t-av" data-tgo="${esc(st.id)}" aria-label="${esc(st.id)} のページ">${esc(st.id)}</button>`;
-  if (!st.days.includes(dk)) return `<div class="t-col off"><div class="t-who">${av}<span class="t-none">お休みの曜日</span></div></div>`;
+  if (!st.days.includes(dk)) return `<div class="t-col off"><div class="t-who">${av}<div><div class="t-nm">${esc(NAMES[st.id] ? nm(st.id) : "")}</div><span class="t-none">お休みの曜日</span></div></div></div>`;
   const items = [], heads = [];
   let fb = false;
   for (const k of ORDER) {
@@ -159,7 +164,7 @@ function colHTML(st, dk) {
     heads.push(`<div class="t-cur">${tag(k)}<span>${esc(shortSet(r.set))}</span></div>`);
     items.push(...flat(k, r.groups));
   }
-  return `<div class="t-col"><div class="t-who">${av}<div class="t-curs">${heads.join("")}</div></div>
+  return `<div class="t-col"><div class="t-who">${av}<div class="t-curs">${NAMES[st.id] ? `<div class="t-nm">${esc(nm(st.id))}</div>` : ""}${heads.join("")}</div></div>
     ${fb ? '<div class="t-fb">※日付の入った回がないので「今ここ」の回</div>' : ""}${rolesHTML(items)}</div>`;
 }
 function dayHTML(list) {
@@ -194,7 +199,7 @@ function studentHTML(st) {
   const all = ORDER.filter(k => track(st, k)).flatMap(k => (track(st, k).log || []).map(l => ({...l, k})))
     .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const li = l => `<li><span class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</span>${tag(l.k)}<span>${l.issue ? '<b class="t-iss">つまずき</b>' : ""}${l.rate ? esc(l.rate) + " " : ""}${esc(l.text)}</span></li>`;
-  return `<div class="t-who t-big"><span class="t-av">${esc(st.id)}</span><div><b>${esc(st.grade)}</b>　${esc(daysJ(st))}曜</div></div>
+  return `<div class="t-who t-big"><span class="t-av">${esc(st.id)}</span><div>${NAMES[st.id] ? `<b class="t-bign">${esc(nm(st.id))}</b>　` : ""}<b>${esc(st.grade)}</b>　${esc(daysJ(st))}曜</div></div>
     <div class="t-two">${blocks}</div>
     <h2 class="t-gr">記録</h2>
     <ul class="t-logs">${all.slice(0, 5).map(li).join("") || '<li class="t-muted">まだありません</li>'}</ul>
@@ -215,7 +220,7 @@ function uniqAns() {
       const o = {...x, ids: [st.id]}; seen.set(x.url, o); list.push(o);
     }
   }
-  list.forEach(o => o.who = o.ids.join("・") + " " + SUBJ[o.k].label[0]);
+  list.forEach(o => o.who = o.ids.map(nm).join("・") + " " + SUBJ[o.k].label[0]);
   return list;
 }
 /* まとめて印刷の部数：同じ組（英語の「2人」など）は、その組の copies を1回だけ数える。
@@ -276,7 +281,7 @@ function openPrint() {
   d.querySelector(".pt").textContent = `${WJ[DATE.getDay()]}曜 ${md(DATE)} をまとめて印刷`;
   d.querySelector(".db").innerHTML = `<div style="font-size:12px;opacity:.7;margin-bottom:4px">こたえ（赤）は最初チェックなし（宿題のこたえはあり）。部数は変えられます。</div>` +
     JOBS.map((j, i) => `<label class="pl${j.x.ans ? " ans" : ""}"><input type="checkbox" data-pi="${i}"${j.on ? " checked" : ""}>
-      <span class="nm">${esc(j.x.title)}<small>${SUBJ[j.x.k].label}・${esc([...j.who].join("・"))}${j.x.pages ? "・" + j.x.pages + "ページ" : ""}</small></span>
+      <span class="nm">${esc(j.x.title)}<small>${SUBJ[j.x.k].label}・${esc([...j.who].map(nm).join("・"))}${j.x.pages ? "・" + j.x.pages + "ページ" : ""}</small></span>
       <input type="number" min="1" max="9" value="${Math.max(1, j.copies)}" data-pc="${i}"> 部</label>`).join("");
   d.querySelector(".df").innerHTML = `<button type="button" class="t-btn" data-tclose>やめる</button><button type="button" class="t-btn main" data-tact="pgo">印刷する</button>`;
   d.showModal();
@@ -358,6 +363,33 @@ async function drawViewer() {
   } catch (e) { if (tok === vTok) body.innerHTML = '<p style="color:#fff">PDF が読めませんでした</p>'; }
 }
 
+/* 生徒の名前の設定（この端末だけ） */
+function openNames() {
+  const d = dlg("tana-names-dlg", `<div class="dh"><span>生徒の名前（この端末だけ）</span><button type="button" class="t-btn" data-tclose>閉じる</button></div><div class="db"></div><div class="df"></div>`);
+  const all = S ? S.students : [];
+  d.querySelector(".db").innerHTML = `<p class="tn-lead">入力した名前は、<b>この端末のこのブラウザの中だけ</b>に保存されます。GitHub やサイトには送らないので、ほかの人が開いても K・U・Y のままです。空にすると呼び名にもどります。</p>
+    ${all.map(st => `<label class="tn-row"><span class="tn-id">${esc(st.id)}</span><span class="tn-g">${esc(st.grade || "")}</span><input type="text" data-nid="${esc(st.id)}" value="${esc(NAMES[st.id] || "")}" placeholder="名前（例：さくら）" autocomplete="off"></label>`).join("")}
+    <details class="tn-move"><summary>ほかの端末に名前を移す</summary>
+      <p>① この端末で「コピー」→ メモやAirDropで送る　② ほかの端末で生徒の棚の「名前」を開き、下の欄にはりつけて「読みこむ」</p>
+      <div class="tn-btns"><button type="button" class="t-btn" data-tact="ncopy">名前をコピー</button></div>
+      <textarea class="tn-in" rows="3" placeholder="ここにはりつける"></textarea>
+      <div class="tn-btns"><button type="button" class="t-btn" data-tact="nimport">読みこむ</button><span class="tn-msg"></span></div>
+    </details>`;
+  d.querySelector(".df").innerHTML = `<button type="button" class="t-btn" data-tclose>やめる</button><button type="button" class="t-btn main" data-tact="nsave">保存</button>`;
+  d.showModal();
+}
+function saveNames(obj) {
+  const o = {};
+  for (const [k, v] of Object.entries(obj || {})) { const t = String(v || "").trim().slice(0, 20); if (t) o[k] = t; }
+  NAMES = o; store.set(NK, o);
+}
+const nameCode = () => "生徒の棚の名前:" + btoa(unescape(encodeURIComponent(JSON.stringify(NAMES))));
+function readCode(txt) {
+  const m = String(txt || "").match(/生徒の棚の名前:([A-Za-z0-9+/=]+)/);
+  if (!m) return null;
+  try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+}
+
 /* ---------- 操作 ---------- */
 document.addEventListener("click", e => {
   const t = e.target;
@@ -382,6 +414,26 @@ document.addEventListener("click", e => {
     if (sel.length) doPrint(sel);
   }
   else if (act === "pagain") printNow();
+  else if (act === "names") openNames();
+  else if (act === "nsave") {
+    const d = document.getElementById("tana-names-dlg"), o = {};
+    d.querySelectorAll("[data-nid]").forEach(i => { o[i.dataset.nid] = i.value; });
+    saveNames(o); d.close(); draw();
+  }
+  else if (act === "ncopy") {
+    const d = document.getElementById("tana-names-dlg"), o = {};
+    d.querySelectorAll("[data-nid]").forEach(i => { o[i.dataset.nid] = i.value; });
+    saveNames(o);
+    const code = nameCode(), msg = d.querySelector(".tn-msg");
+    (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => { msg.textContent = "コピーしました"; })
+      .catch(() => { const ta = d.querySelector(".tn-in"); ta.value = code; ta.select(); msg.textContent = "上の欄の文字をコピーしてください"; });
+  }
+  else if (act === "nimport") {
+    const d = document.getElementById("tana-names-dlg"), o = readCode(d.querySelector(".tn-in").value), msg = d.querySelector(".tn-msg");
+    if (!o) { msg.textContent = "読みこめませんでした。コピーした文字をそのままはりつけてください"; return; }
+    d.querySelectorAll("[data-nid]").forEach(i => { if (o[i.dataset.nid] != null) i.value = o[i.dataset.nid]; });
+    msg.textContent = "読みこみました。「保存」を押すと決まります";
+  }
   else if (act === "pshare") sharePdfs();
 });
 

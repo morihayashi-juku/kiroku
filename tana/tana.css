@@ -106,3 +106,18 @@ dialog#tana-viewer[open]{display:flex;flex-direction:column}
 }
 /* 生徒のページでは教科ごとに分かれているので、行の教科の札は出さない */
 .tana .t-two .t-it .t-tag,.tana .t-two .t-chip .t-tag{display:none}
+/* 名前 */
+.tana .t-nm{font:900 16px/1.2 "Zen Maru Gothic","BIZ UDPGothic",sans-serif;color:var(--t-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.tana .t-bign{font:900 22px "Zen Maru Gothic",sans-serif}
+.tana .t-sub .t-nmset{flex:none;font:700 13px "BIZ UDPGothic",sans-serif;color:var(--t-sub);border:1px dashed var(--t-rule);margin-left:4px}
+.tana-dlg .tn-lead{font-size:13px;line-height:1.6;margin:0 0 8px}
+.tana-dlg .tn-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px dashed var(--rule,#ddd)}
+.tana-dlg .tn-id{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink,#222);color:var(--paper,#fff);font-weight:900;flex:none}
+.tana-dlg .tn-g{font-size:12px;color:var(--sub,#666);width:2.5em;flex:none}
+.tana-dlg .tn-row input{flex:1;min-width:0;font-size:17px;padding:8px 10px;border:1px solid var(--rule,#ddd);border-radius:10px;background:var(--paper,#fff);color:inherit}
+.tana-dlg .tn-move{margin-top:12px;font-size:13px}
+.tana-dlg .tn-move summary{cursor:pointer;font-weight:700}
+.tana-dlg .tn-move p{line-height:1.6;color:var(--sub,#666)}
+.tana-dlg .tn-in{width:100%;font-size:14px;padding:8px;border:1px solid var(--rule,#ddd);border-radius:10px;margin:6px 0;background:var(--paper,#fff);color:inherit}
+.tana-dlg .tn-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tana-dlg .tn-msg{font-size:12px;color:var(--sub,#666)}
