@@ -1,56 +1,74 @@
 /* 生徒ごとの教材棚（進度ボードの「生徒の棚」タブ）。進度ボードの色（--paper --ink --sub --rule --soft --en --ma --stamp）を使う */
-.tana{--k-thu:#2f9e6e;--k-mon:#3b6fd8;--k-hw:#c0841a;--k-teacher:var(--stamp,#d1372a);
+.tana{--k-do:#2f9e6e;--k-hw:#c0841a;--k-ans:var(--stamp,#d1372a);
   --t-en:var(--en,#2643c2);--t-ma:var(--ma,#cf431c);--t-paper:var(--paper,#fff);--t-ink:var(--ink,#222);
   --t-sub:var(--sub,#666);--t-rule:var(--rule,#e2ded3);--t-soft:var(--soft,#efece4)}
-.tana .t-muted{color:var(--t-sub)}.tana .t-small{font-size:12px}
+.tana .t-muted{color:var(--t-sub)}.tana .t-small{font-size:13px}
 .tana .t-sub{display:flex;gap:4px;background:var(--t-soft);border-radius:12px;padding:3px;margin:0 0 12px;overflow-x:auto}
-.tana .t-sub button{flex:1;min-height:42px;border:0;background:transparent;border-radius:9px;font-weight:700;font-size:16px;cursor:pointer;white-space:nowrap;padding:0 12px}
-.tana .t-sub button[aria-pressed=true]{background:var(--t-paper);box-shadow:0 1px 3px rgb(0 0 0/.12)}
-.tana .t-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.tana .t-step{display:flex;align-items:center;gap:4px}
-.tana .t-step button{width:44px;height:44px;border:1px solid var(--t-rule);background:var(--t-paper);border-radius:10px;font-size:18px;cursor:pointer}
-.tana .t-step .d{min-width:120px;text-align:center;font:900 20px/1.15 "Zen Maru Gothic",sans-serif}
-.tana .t-step .d small{display:block;font:12px "BIZ UDPGothic",sans-serif;color:var(--t-sub)}
-.tana .t-btn{min-height:44px;padding:0 14px;border:1px solid var(--t-rule);background:var(--t-paper);border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.tana .t-sub button{flex:1;min-height:44px;border:0;background:transparent;border-radius:9px;font:700 17px "Zen Maru Gothic","BIZ UDPGothic",sans-serif;cursor:pointer;white-space:nowrap;padding:0 12px;color:var(--t-sub)}
+.tana .t-sub button[aria-pressed=true]{background:var(--t-paper);color:var(--t-ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+/* 日付と操作 */
+.tana .t-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tana .t-step{display:flex;align-items:center;gap:6px}
+.tana .t-step button{width:46px;height:46px;border:1px solid var(--t-rule);background:var(--t-paper);border-radius:12px;font-size:18px;cursor:pointer}
+.tana .t-step .d{min-width:128px;text-align:center;font:900 28px/1 "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.tana .t-step .d .w{font-size:18px}
+.tana .t-step .d small{display:block;font:700 12px "BIZ UDPGothic",sans-serif;color:var(--t-paper);background:var(--t-ink);border-radius:6px;width:max-content;margin:4px auto 0;padding:1px 8px}
+.tana .t-acts{display:flex;gap:8px;margin-left:auto}
+.tana .t-btn{min-height:46px;padding:0 18px;border:1px solid var(--t-rule);background:var(--t-paper);border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
 .tana .t-btn.main{background:var(--t-ink);color:var(--t-paper);border-color:var(--t-ink)}
-.tana .t-btn.red{color:var(--k-teacher)}
-.tana .t-btn[disabled]{opacity:.4;cursor:default}
-.tana h2.t-gr{font-size:18px;margin:16px 0 8px}
+.tana .t-btn.red{color:var(--k-ans);border-color:currentColor}
+.tana .t-btn[disabled]{opacity:.35;cursor:default}
+.tana h2.t-gr{font-size:18px;margin:18px 0 8px}
+/* 列（生徒1人） */
 .tana .t-grid{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:680px){.tana .t-grid[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.tana .t-grid[data-n="3"],.tana .t-grid[data-n="4"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.tana .t-col{background:var(--t-paper);border:1px solid var(--t-rule);border-radius:14px;padding:10px;min-width:0}
-.tana .t-col.off{background:transparent;border-style:dashed}
-.tana .t-who{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.tana .t-who b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--t-ink);color:var(--t-paper);font:900 19px "Zen Maru Gothic",sans-serif}
-.tana .t-who button{border:none;background:none;padding:0;cursor:pointer}
-.tana .t-subj{margin-top:8px;border-top:1px solid var(--t-rule);padding-top:6px}
-.tana .t-subj>h3{margin:0 0 4px;font-size:14px;display:flex;align-items:center;gap:6px}
-.tana .t-tag{font:700 12px "BIZ UDPGothic",sans-serif;color:#fff;border-radius:6px;padding:1px 7px;flex:none}
-.tana .en .t-tag{background:var(--t-en)}.tana .ma .t-tag{background:var(--t-ma)}
-.tana .t-subj>h3 .st{font:400 12px "BIZ UDPGothic",sans-serif;color:var(--t-sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.tana .t-grp{margin:7px 0 2px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px}
-.tana .t-grp::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--k,#999)}
-.tana .k-thu,.tana .k-lesson{--k:var(--k-thu)}.tana .k-mon,.tana .k-study{--k:var(--k-mon)}.tana .k-hw{--k:var(--k-hw)}.tana .k-teacher{--k:var(--k-teacher)}
-.tana .t-it{display:flex;align-items:stretch;margin:3px 0;border-left:4px solid var(--k,#999);background:var(--t-soft);border-radius:8px}
-.tana .t-it .t{flex:1;min-width:0;text-align:left;border:none;background:none;padding:7px 6px;cursor:pointer;font-size:14px;line-height:1.35}
-.tana .t-it .t small{color:var(--t-sub);font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tana .t-it.ans .t{color:var(--k-teacher)}
-.tana .t-it.zero{opacity:.55}
-.tana .t-it a.pdf{display:grid;place-items:center;font-size:12px;text-decoration:none;padding:0 10px;border-left:1px solid var(--t-rule);color:inherit}
-.tana .t-note{font-size:12px;color:var(--t-sub);background:light-dark(#fff8e6,#2b2618);border-radius:8px;padding:6px 8px;margin:4px 0}
-.tana .t-none{color:var(--t-sub);font-size:14px;padding:4px 2px}
-.tana .t-now{font-size:13px;background:var(--t-soft);border-radius:8px;padding:6px 8px;margin:4px 0}
-.tana .t-set{border:1px solid var(--t-rule);border-radius:10px;padding:6px 8px;margin:6px 0;background:var(--t-paper)}
-.tana .t-set>summary{cursor:pointer;font-size:14px;font-weight:700}
-.tana .t-set.cur{box-shadow:0 0 0 2px var(--t-ink) inset}
-.tana .t-badge{font:400 11px "BIZ UDPGothic",sans-serif;background:var(--t-ink);color:var(--t-paper);border-radius:6px;padding:1px 6px;margin-left:4px}
-.tana .t-badge.nx{background:var(--t-sub)}
+.tana .t-col{background:var(--t-paper);border:1px solid var(--t-rule);border-radius:16px;padding:12px;min-width:0}
+.tana .t-col.off{background:transparent;border-style:dashed;align-self:start}
+.tana .t-who{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.tana .t-av{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--t-ink);color:var(--t-paper);font:900 22px "Zen Maru Gothic",sans-serif;cursor:pointer;padding:0}
+.tana .t-curs{min-width:0;flex:1;display:grid;gap:2px}
+.tana .t-cur{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t-sub);min-width:0}
+.tana .t-cur span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tana .t-fb{font-size:11px;color:var(--t-sub);margin:2px 0 4px}
+.tana .t-none{color:var(--t-sub);font-size:15px}
+/* 教科の札 */
+.tana .t-tag{display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:6px;color:#fff;font:700 12px "BIZ UDPGothic",sans-serif}
+.tana .t-tag.en{background:var(--t-en)}.tana .t-tag.ma{background:var(--t-ma)}
+/* 役わりの見出し（今日やる・宿題・こたえ） */
+.tana .t-role{display:flex;align-items:center;gap:6px;margin:12px 0 5px;font-size:13px;font-weight:700;color:var(--t-sub)}
+.tana .t-role::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--rc,var(--t-sub))}
+.tana .t-role.r-do{--rc:var(--k-do);color:var(--t-ink)}.tana .t-role.r-hw{--rc:var(--k-hw);color:var(--t-ink)}.tana .t-role.r-ans{--rc:var(--k-ans)}
+.tana .t-role.r-spare::before{background:transparent;border:1px dashed var(--t-sub)}
+/* プリントの行 */
+.tana .t-it{display:flex;align-items:stretch;margin:4px 0;background:var(--t-soft);border-radius:10px;min-height:48px}
+.tana .t-it .t{flex:1;min-width:0;display:flex;align-items:flex-start;gap:8px;text-align:left;border:none;background:none;padding:10px 8px;cursor:pointer;font-size:15px;line-height:1.4;color:inherit}
+.tana .t-it .t .t-tag{margin-top:1px}
+.tana .t-it a.pdf{display:grid;place-items:center;font-size:11px;text-decoration:none;padding:0 10px;border-left:1px solid var(--t-rule);color:var(--t-sub)}
+/* こたえ・予備のボタン */
+.tana .t-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tana .t-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:38px;padding:4px 10px 4px 6px;border:1px dashed var(--t-rule);border-radius:10px;background:transparent;font-size:13px;text-align:left;cursor:pointer;color:var(--t-sub)}
+.tana .t-chip.ans{border:1px solid currentColor;color:var(--k-ans)}
+/* 生徒のページ */
+.tana .t-big{margin-bottom:12px}.tana .t-big .t-av{cursor:default}.tana .t-big b{font-size:18px}
 .tana .t-two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:680px){.tana .t-two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tana .t-shead{display:flex;align-items:center;gap:6px;font-size:17px;margin-bottom:6px}
+.tana .t-now{font-size:14px;line-height:1.5;margin:0 0 8px}
+.tana .t-card{border:2px solid var(--t-ink);border-radius:12px;padding:10px}
+.tana .t-ctitle{font-weight:700;font-size:15px}
+.tana .t-badge{font:700 11px "BIZ UDPGothic",sans-serif;background:var(--t-ink);color:var(--t-paper);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.tana .t-set{border:1px solid var(--t-rule);border-radius:10px;padding:8px 10px;margin:6px 0}
+.tana .t-set>summary{cursor:pointer;font-size:14px;font-weight:700}
+.tana .t-set.t-old{margin-top:12px;background:transparent}
+.tana .t-memo{margin-top:8px;font-size:13px;color:var(--t-sub)}
+.tana .t-memo summary{cursor:pointer}
+.tana .t-memo p{margin:4px 0 0;line-height:1.6}
+.tana .t-open{display:inline-block;margin-top:10px;font-size:13px;color:var(--t-sub)}
 .tana .t-logs{list-style:none;margin:0;padding:0}
-.tana .t-logs li{font-size:13px;border-top:1px dashed var(--t-rule);padding:5px 0;display:flex;gap:6px;align-items:baseline}
-.tana .t-logs .d{color:var(--t-sub);min-width:40px;flex:none}
-.tana .t-foot{font-size:12px;color:var(--t-sub);margin-top:16px}
+.tana .t-logs li{font-size:14px;border-top:1px dashed var(--t-rule);padding:7px 0;display:flex;gap:8px;align-items:baseline;line-height:1.5}
+.tana .t-logs .d{color:var(--t-sub);min-width:38px;flex:none;font-variant-numeric:tabular-nums}
+.tana .t-logs .t-tag{align-self:center}
+.tana .t-iss{color:var(--k-ans);font-size:12px;margin-right:4px}
 /* ダイアログ（まとめて印刷・こたえを見る）。body の直下に作る */
 dialog.tana-dlg{border:none;border-radius:14px;padding:0;max-width:min(560px,94vw);width:94vw;background:var(--paper,#fff);color:var(--ink,#222)}
 dialog.tana-dlg::backdrop{background:rgba(0,0,0,.35)}
@@ -86,3 +104,5 @@ dialog#tana-viewer[open]{display:flex;flex-direction:column}
   #tana-print .sheet:last-child{break-after:auto;page-break-after:auto}
   #tana-print img{width:100%;height:100%;object-fit:contain;display:block}
 }
+/* 生徒のページでは教科ごとに分かれているので、行の教科の札は出さない */
+.tana .t-two .t-it .t-tag,.tana .t-two .t-chip .t-tag{display:none}
