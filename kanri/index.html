@@ -498,7 +498,7 @@ function memoView(s) {
 const SUB = {sugaku: "/sugaku/", eigo: "/eigo/"};
 const LIBG = {"library": "中1", "library-c2": "中2", "library-c3": "中3", "library-k1": "高1", "library-k2": "高2"};
 let CAT = null, CATLOADING = null;
-const CU = {subj: "sugaku", g: "中1", e: "futari", q: ""};
+const CU = {subj: "sugaku", g: "中1", eg: "中1", q: ""};
 function loadCat() {
   if (CATLOADING) return CATLOADING;
   CATLOADING = (async () => {
@@ -513,13 +513,18 @@ function loadCat() {
       return {title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.sugaku + "pdf/" + it.file, ans: byFile.has(af) ? SUB.sugaku + "pdf/" + af : "",
         grade: (si && si.grade) || LIBG[it.lib] || "その他", unit: si ? si.unit : "実力テスト・入試過去問など", step: si ? si.step : "", uorder: si ? [...stepInfo.keys()].indexOf(it.step) : 99999};
     });
+    /* 英語は学年ごと（12/15 先生の希望）。組の JSON の grade（なければ中1）で分け、同じ学年の組の回を新しい順にかわるがわる並べる */
+    const ec = await J(SUB.eigo + "data/common.json").catch(() => ({}));
+    const etracks = (ec.tracks && ec.tracks.length ? ec.tracks : ["futari", "hitori"]);
     const eg = {};
-    for (const [id, name] of [["futari", "2人（K・U）"], ["hitori", "新しく入った子（Y）"]]) {
-      const d = await J(SUB.eigo + "data/" + id + ".json").catch(() => ({sets: []}));
-      eg[id] = {name, sets: (d.sets || []).map(st => ({label: st.label || "", title: st.title || "",
+    for (const id of etracks) {
+      const d = await J(SUB.eigo + "data/" + id + ".json").catch(() => null); if (!d) continue;
+      const grade = d.grade || "中1", who = d.name || id;
+      (eg[grade] = eg[grade] || []).push((d.sets || []).map(st => ({who, label: st.label || "", title: st.title || "",
         items: (st.groups || []).filter(g => g.kind !== "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.eigo + "pdf/" + it.file, isAns: /answers/.test(it.file), grp: g.label || ""}))),
-        ans: (st.groups || []).filter(g => g.kind === "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, url: SUB.eigo + "pdf/" + it.file})))})).reverse()};
+        ans: (st.groups || []).filter(g => g.kind === "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, url: SUB.eigo + "pdf/" + it.file})))})).reverse());
     }
+    for (const g in eg) { const lists = eg[g], out = []; for (let i = 0; lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]); eg[g] = out; }
     CAT = {math, eg};
   })();
   CATLOADING.catch(() => { CATLOADING = null; });
@@ -534,7 +539,7 @@ function vMaterials() {
   const tabs = `<div class="chips">${[["sugaku", "数学"], ["eigo", "英語"]].map(([k, l]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${CU.subj === k}">${l}</button>`).join("")}</div>`;
   const sub = CU.subj === "sugaku"
     ? `<div class="chips">${["中1", "中2", "中3", "高1", "高2"].map(g => `<button type="button" class="chip" data-catg="${g}" aria-pressed="${CU.g === g}">${g}</button>`).join("")}</div>`
-    : `<div class="chips">${Object.entries(CAT.eg).map(([k, v]) => `<button type="button" class="chip" data-cate="${k}" aria-pressed="${CU.e === k}">${esc(v.name)}</button>`).join("")}</div>`;
+    : `<div class="chips">${["中1", "中2", "中3", "高1", "高2", "高3"].filter(g => CAT.eg[g]).map(g => `<button type="button" class="chip" data-cate="${g}" aria-pressed="${CU.eg === g}">${g}</button>`).join("")}</div>`;
   return `<h2 class="sec">教材管理<span class="cnt">教材棚のプリント</span></h2>${tabs}${sub}
     <label class="search">${I.search}<input type="search" data-in="cq" value="${esc(CU.q)}" placeholder="プリント名・単元で検索"></label>
     <div id="lst">${catList()}</div>
@@ -549,8 +554,9 @@ function catList() {
       return `<details class="card catu"${q ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => prow(x, x.ans)).join("")}</div>`).join("")}</details>`; }).join("")
       || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
   }
-  const sets = CAT.eg[CU.e].sets.filter(st => !q || hit({title: st.label + " " + st.title}) || st.items.some(hit));
-  return sets.map((st, i) => `<details class="card catu"${q || i === 0 ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚</small></summary>
+  if (!CAT.eg[CU.eg]) CU.eg = Object.keys(CAT.eg)[0] || "中1";
+  const sets = (CAT.eg[CU.eg] || []).filter(st => !q || hit({title: st.label + " " + st.title}) || st.items.some(hit));
+  return sets.map((st, i) => `<details class="card catu"${q || i === 0 ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚・${esc(st.who)}</small></summary>
     <div>${st.items.map(x => prow(x, "")).join("")}</div>
     ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => `<div class="prow"><span class="t ans">${esc(a.title)}</span><button type="button" class="sbtn red" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">見る</button></div>`).join("")}</div>` : ""}</details>`).join("")
     || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
@@ -814,7 +820,7 @@ document.addEventListener("click", e => {
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
   const ca = e.target.closest("[data-cat]"); if (ca) { CU.subj = ca.dataset.cat; return render(); }
   const cg = e.target.closest("[data-catg]"); if (cg) { CU.g = cg.dataset.catg; return render(); }
-  const ce = e.target.closest("[data-cate]"); if (ce) { CU.e = ce.dataset.cate; return render(); }
+  const ce = e.target.closest("[data-cate]"); if (ce) { CU.eg = ce.dataset.cate; return render(); }
   const a = e.target.closest("[data-act]"); if (!a || SH.contains(a)) return;
   const k = a.dataset.act;
   if (k === "quick") quickRecord();
