@@ -221,6 +221,8 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root .sheet{width:210mm;height:296mm;display:flex;align-items:center;justify-content:center;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid}
   #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain}}
+.bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.bigchips .chip{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding:0 4px}
 </style>
 </head>
 <body>
@@ -477,7 +479,7 @@ function ansList(prints) {
   return out;
 }
 function gradeBlocks() {
-  const act = D.students.filter(isActive), gs = GRADES.filter(g => act.some(s => s.grade === g));
+  const act = D.students.filter(s => isActive(s) && inLv(s)), gs = GRADES.filter(g => act.some(s => s.grade === g));
   if (!gs.length) return "";
   return `<h3 class="sub" style="margin-top:0">学年ごとのプリント<span class="r">まだ済んでいないもの</span></h3>${gs.map(g => {
     const ss = act.filter(s => s.grade === g), ps = openPrints(ss), an = ansList(ps);
@@ -486,16 +488,20 @@ function gradeBlocks() {
   }).join("")}`;
 }
 function vStudents() {
-  return `${gradeBlocks()}<h2 class="sec" style="margin-top:22px">生徒一覧<span class="cnt">${D.students.length}名登録</span></h2>
+  if (!LVS.includes(UI.lv)) UI.lv = "すべて";
+  return `<div class="chips bigchips">${LVS.map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
+    ${gradeBlocks()}<h2 class="sec" style="margin-top:22px">生徒一覧<span class="cnt">${D.students.filter(inLv).length}名</span></h2>
     <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
-    <div class="chips">${["すべて", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
     <div id="lst">${studentsList()}</div>
     ${askClaude("生徒の追加・学年や状態（休塾・退塾）の変更は、Claude に頼んでください。")}`;
 }
+/* 生徒管理の上のタブ（12/15 先生の希望：すべて・中1・中2・中3・高校生、大きく） */
+const LVS = ["すべて", "中1", "中2", "中3", "高校生"];
+const inLv = s => UI.lv === "すべて" || (UI.lv === "高校生" ? /^高/.test(s.grade) : s.grade === UI.lv);
 function studentsList() {
   const q = UI.q.trim().toLowerCase();
   const order = s => [isActive(s) ? 0 : 1, GRADES.indexOf(s.grade), s.name];
-  const list = D.students.filter(s => (UI.lv === "すべて" || level(s.grade) === UI.lv) &&
+  const list = D.students.filter(s => inLv(s) &&
       (!q || (s.name + " " + s.id + " " + gradeLong(s.grade) + " " + s.grade).toLowerCase().includes(q)))
     .sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], "ja"); });
   return `<div class="list">${list.map(stuRow).join("") || `<div class="card empty">${D.students.length ? "見つかりません" : "まだ生徒が登録されていません"}</div>`}</div>`;
