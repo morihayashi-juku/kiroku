@@ -183,6 +183,19 @@
    "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_ceva_mene_3_ans.pdf",
    "status": "学習中",
    "note": "火 12/15"
+  },
+  {
+   "id": "高2TK-1215-en-renshu2",
+   "sid": "高2TK",
+   "subject": "数学",
+   "title": "円の方程式 練習2",
+   "start": 1,
+   "end": 4,
+   "base": 0,
+   "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k2_en_renshu_2.pdf",
+   "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_en_renshu_2_ans.pdf",
+   "status": "学習中",
+   "note": "火 12/15"
   }
  ]
 }
