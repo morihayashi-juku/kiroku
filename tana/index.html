@@ -29,6 +29,7 @@ a{color:inherit}
 .hint{color:var(--sub);padding:40px 0;text-align:center}
 header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) max(4vw,14px) 8px}
 header h1{font-size:15px;color:var(--sub);font-family:"BIZ UDPGothic",sans-serif;font-weight:700}
+header #menu{width:44px;height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);font-size:20px;color:var(--sub)}
 header .dt{margin-left:auto;font:900 15px "Zen Maru Gothic",sans-serif;color:var(--sub)}
 #gr{display:flex;gap:6px;padding:0 max(4vw,14px) 6px;overflow-x:auto}
 #gr button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:var(--paper);font-weight:700;color:var(--sub)}
@@ -37,7 +38,7 @@ main{padding:6px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
 </style>
 </head>
 <body>
-<header><h1>生徒の棚</h1><span class="dt" id="dt"></span></header>
+<header><h1>生徒の棚</h1><span class="dt" id="dt"></span><button type="button" id="menu" aria-label="設定">⚙</button></header>
 <div id="gr" hidden></div>
 <main id="root"><p class="hint">読み込み中…</p></main>
 <script src="tana.js"></script>
@@ -50,6 +51,7 @@ main{padding:6px max(4vw,14px) 0;max-width:1100px;margin:0 auto}
   let g = get("tana-grade", "");
   TANA.setView(get("tana-view", "home"));
   const root = document.getElementById("root");
+  document.getElementById("menu").addEventListener("click", () => TANA.openMenu());
   const go = () => TANA.mount(root, g, {app: true});
   /* 学年のボタン（students.json に学年が2つ以上あるときだけ出す） */
   fetch("data/students.json", {cache: "no-store"}).then(r => r.json()).then(s => {

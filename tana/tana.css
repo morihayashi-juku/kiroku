@@ -235,3 +235,9 @@ dialog#tana-viewer[open]{display:flex;flex-direction:column}
 #tana-toast.on{opacity:1;transform:translateX(-50%)}
 .tana .t-logs li>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tana .t-memo2 .t-logs li>span:last-child{-webkit-line-clamp:unset;display:block}
+.tana .t-alltg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--t-sub);margin:0 0 8px}
+.tana .t-alltg input{width:20px;height:20px}
+.tana .t-tbl td.c .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tana-dlg .tm-list{display:grid;gap:8px}
+.tana-dlg .tm-list .t-btn{display:grid;place-items:center;text-decoration:none;color:inherit;min-height:52px}
+.tana .t-tbl th{white-space:nowrap}
