@@ -197,8 +197,8 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 "use strict";
 /* ============ データ（この端末のブラウザの中） ============ */
 const KEY = "kanri-data-v1", PREV = "kanri-data-prev", WD = ["日","月","火","水","木","金","土"];
-const GRADES = ["小1","小2","小3","小4","小5","小6","中1","中2","中3","高1","高2","高3","その他"];
-const SUBJECTS = ["数学","英語","国語","理科","社会","算数","その他"];
+const GRADES = ["中1","中2","中3","高1","高2","高3","その他"];  /* 小学生は入れない（12/15 先生の希望） */
+const SUBJECTS = ["数学","英語","国語","理科","社会","その他"];
 const empty = () => ({v: 1, juku: "いつき塾", span: 3, students: [], materials: [], records: [], memos: [], lastBackup: ""});
 let D = loadData();
 function loadData() {
@@ -240,8 +240,8 @@ function stuStatus(s) {
 const BCLS = {"学習中": "b-study", "確認待ち": "b-wait", "休塾": "b-off", "退塾": "b-off", "在籍中": "b-study", "完了": "b-done", "中断": "b-stop"};
 const badge = t => `<span class="badge ${BCLS[t] || "b-off"}">${esc(t)}</span>`;
 const pg = (a, b) => a === b ? `P.${a}` : `P.${a}〜${b}`;
-const gradeLong = g => /^小/.test(g) ? `小学${g[1]}年` : /^中/.test(g) ? `中学${g[1]}年` : /^高/.test(g) ? `高校${g[1]}年` : g || "";
-const level = g => /^小/.test(g) ? "小学生" : /^中/.test(g) ? "中学生" : /^高/.test(g) ? "高校生" : "その他";
+const gradeLong = g => /^中/.test(g) ? `中学${g[1]}年` : /^高/.test(g) ? `高校${g[1]}年` : g || "";
+const level = g => /^中/.test(g) ? "中学生" : /^高/.test(g) ? "高校生" : "その他";
 
 /* ============ アイコン ============ */
 const I = {
@@ -309,7 +309,7 @@ function stuRow(s) {
 function vStudents() {
   return `<h2 class="sec">生徒一覧<span class="cnt">${D.students.length}名登録</span></h2>
     <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
-    <div class="chips">${["すべて", "小学生", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
+    <div class="chips">${["すべて", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
     <div id="lst">${studentsList()}</div>
     <button type="button" class="addbtn" data-act="addStudent">＋　生徒を追加</button>`;
 }
