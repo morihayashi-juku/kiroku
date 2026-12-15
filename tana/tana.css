@@ -121,3 +121,76 @@ dialog#tana-viewer[open]{display:flex;flex-direction:column}
 .tana-dlg .tn-in{width:100%;font-size:14px;padding:8px;border:1px solid var(--rule,#ddd);border-radius:10px;margin:6px 0;background:var(--paper,#fff);color:inherit}
 .tana-dlg .tn-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .tana-dlg .tn-msg{font-size:12px;color:var(--sub,#666)}
+/* ---------- 生徒一覧・カルテ（12/15 先生の希望：一覧 → カルテ → 教材ごとの進み、授業中に数タップで記録、履歴の表） ---------- */
+.tana .t-today{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:16px;padding:14px 16px;margin:0 0 16px;background:var(--t-ink);color:var(--t-paper);cursor:pointer}
+.tana .t-today .d{font:900 30px/1 "Zen Maru Gothic",sans-serif}.tana .t-today .d small{font-size:16px}
+.tana .t-today .x{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14px;opacity:.9}
+.tana .t-today .x b{font-size:13px;opacity:.8}
+.tana .t-today .go{font-weight:700;font-size:15px;white-space:nowrap}
+.tana .t-lhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.tana .t-lhead b{font:900 20px "Zen Maru Gothic",sans-serif}
+.tana .t-lhead span{font-size:13px;font-weight:700;color:var(--t-en);background:var(--t-soft);border-radius:999px;padding:3px 12px}
+.tana .t-list{display:grid;gap:8px;margin-bottom:12px}
+.tana .t-card2{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--t-rule);border-radius:16px;padding:12px 14px;background:var(--t-paper);cursor:pointer;color:inherit}
+.tana .t-card2 .t-av{width:52px;height:52px;font-size:24px;cursor:inherit}
+.tana .t-card2 .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tana .t-card2 .n{font:900 20px/1.2 "Zen Maru Gothic",sans-serif}
+.tana .t-card2 .m{font-size:13px;color:var(--t-sub);margin-bottom:2px}
+.tana .t-card2 .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:40%}
+.tana .t-card2 .ch{font-size:24px;color:var(--t-sub);margin-left:4px}
+.tana .t-st{font:700 12px "BIZ UDPGothic",sans-serif;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.tana .s-ok{background:light-dark(#e3f4ea,#173326);color:light-dark(#1f7a4a,#7fd8a6)}
+.tana .s-today{background:light-dark(#e6ecfb,#1b2648);color:light-dark(#2643c2,#9fb4ff)}
+.tana .s-abs{background:light-dark(#fdecdc,#3a2414);color:light-dark(#b45309,#f7b27a)}
+.tana .s-iss{background:light-dark(#fde4e1,#3b1a17);color:light-dark(#c0291f,#ff9a90)}
+/* カルテ */
+.tana .t-khead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.tana .t-khead .t-av{width:58px;height:58px;font-size:26px;cursor:default}
+.tana .t-khead .b{flex:1;min-width:0}
+.tana .t-khead .n{font:900 26px/1.2 "Zen Maru Gothic",sans-serif}
+.tana .t-khead .m{font-size:14px;color:var(--t-sub)}
+.tana .t-khead .r{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tana .t-ktabs{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap;align-items:center}
+.tana .t-ktabs button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--t-rule);background:var(--t-paper);font-weight:700;font-size:15px;cursor:pointer;color:var(--t-sub)}
+.tana .t-ktabs button[aria-pressed=true]{background:var(--t-ink);color:var(--t-paper);border-color:var(--t-ink)}
+.tana .t-ktabs .t-absbtn{margin-left:auto;color:light-dark(#b45309,#f7b27a);border-color:currentColor}
+.tana .t-mat{background:var(--t-paper);border:1px solid var(--t-rule);border-radius:16px;padding:14px;min-width:0}
+.tana .t-mat .t-mtop{display:flex;align-items:center;justify-content:space-between}
+.tana .t-chipsub{font:700 13px "BIZ UDPGothic",sans-serif;color:#fff;border-radius:999px;padding:3px 12px}
+.tana .en .t-chipsub{background:var(--t-en)}.tana .ma .t-chipsub{background:var(--t-ma)}
+.tana .t-rate{font-size:13px;color:var(--t-sub)}
+.tana .t-mat .t-mttl{font:900 19px/1.35 "Zen Maru Gothic",sans-serif;margin:10px 0 8px}
+.tana .t-mat .t-mpos{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--t-sub)}
+.tana .t-mat .t-mbar{height:8px;border-radius:4px;background:var(--t-soft);overflow:hidden;margin:5px 0 10px}
+.tana .t-mat .t-mbar i{display:block;height:100%;background:light-dark(#2f9e6e,#4fc28a);border-radius:4px}
+.tana .t-mat .t-mnx{font-size:14px;color:var(--t-sub);margin-bottom:10px}
+.tana .t-mat .t-mrec{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px dashed var(--t-rule);border-bottom:1px dashed var(--t-rule);margin-bottom:6px}
+.tana .t-mat .t-mrec span{flex:1;font-size:13px;font-weight:700}
+.tana .t-mat .t-mrec button{width:52px;height:46px;border-radius:12px;border:1px solid var(--t-rule);background:var(--t-soft);font-size:22px;cursor:pointer;color:inherit}
+.tana .t-oldrow{font-size:13px;padding:4px 0;border-top:1px dashed var(--t-rule);color:var(--t-sub)}
+.tana .t-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tana .t-tbl th{text-align:left;font-size:12px;color:var(--t-sub);font-weight:700;padding:6px 6px;border-bottom:2px solid var(--t-rule)}
+.tana .t-tbl td{padding:9px 6px;border-bottom:1px solid var(--t-rule);vertical-align:top;line-height:1.5}
+.tana .t-tbl td.d{white-space:nowrap;color:var(--t-sub);font-variant-numeric:tabular-nums;width:3.5em}
+.tana .t-tbl td.rt{font-size:16px;text-align:center;width:2.5em}
+.tana .t-tbl tr.abs td.c{color:light-dark(#b45309,#f7b27a)}
+.tana .t-memo2 h3{font-size:15px;margin:14px 0 6px}
+.tana .t-nowp{font-size:14px;line-height:1.6;margin:4px 0;display:flex;gap:6px;align-items:baseline}
+.tana .t-memobtns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+/* 記録する小窓 */
+.tana-dlg .tr-set{font-weight:700;font-size:15px;margin-bottom:10px}
+.tana-dlg .tr-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+.tana-dlg .tr-row.col{flex-direction:column;align-items:stretch;gap:4px}
+.tana-dlg .tr-row input{font-size:17px;padding:8px 10px;border:1px solid var(--rule,#ddd);border-radius:10px;background:var(--paper,#fff);color:inherit}
+.tana-dlg .tr-rates{display:flex;gap:8px;margin:12px 0}
+.tana-dlg .tr-rates label{flex:1}
+.tana-dlg .tr-rates input{position:absolute;opacity:0;pointer-events:none}
+.tana-dlg .tr-rates span{display:grid;place-items:center;height:54px;border-radius:12px;border:1px solid var(--rule,#ddd);font-size:26px;cursor:pointer}
+.tana-dlg .tr-rates span.no{font-size:14px}
+.tana-dlg .tr-rates input:checked+span{background:var(--ink,#222);color:var(--paper,#fff);border-color:var(--ink,#222)}
+.tana-dlg .tr-chk{display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0}
+.tana-dlg .tr-chk input{width:22px;height:22px}
+.tana-dlg .err{color:var(--stamp,#d1372a);font-size:13px}
+.tana .t-mat .t-mpos span:last-child{white-space:nowrap}
+.tana .t-mat .t-mnx{overflow-wrap:anywhere}
+.tana .t-tbl th:nth-child(2),.tana .t-tbl td:nth-child(2){width:2.2em;white-space:nowrap}

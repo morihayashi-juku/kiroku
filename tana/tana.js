@@ -30,8 +30,8 @@ const WJ = ["日", "月", "火", "水", "木", "金", "土"];
 const PRINT_DPI = 200;
 const TOUCH = navigator.maxTouchPoints > 1;
 
-let S = null, TR = {}, LIB = new Map(), loading = null;
-let EL = null, GRADE = "", VIEW = "day", DATE = null, LASTG = null, REG = [];
+let S = null, TR = {}, LIB = new Map(), STEP = new Map(), EUNIT = new Map(), loading = null;
+let EL = null, GRADE = "", VIEW = "list", DATE = null, LASTG = null, REG = [];
 
 const getJ = async u => { const r = await fetch(u, {cache: "no-store"}); if (!r.ok) throw new Error(r.status + " " + u); return r.json(); };
 function load() {
@@ -41,10 +41,21 @@ function load() {
     const need = new Set();
     for (const st of s.students) for (const k of ORDER) if (st[k]) need.add(k + ":" + st[k]);
     const jobs = [...need].map(async key => { const [k, id] = key.split(":"); tr[key] = await getJ(SUBJ[k].base + "data/" + id + ".json"); });
-    jobs.push(getJ("/sugaku/data/common.json").then(c => Promise.all((c.libraries || ["library"]).map(l =>
-      getJ("/sugaku/data/" + l + ".json").then(d => { for (const it of d.items || []) lib.set(it.file, it); }).catch(() => {})))));
+    const step = new Map(), eu = new Map();
+    jobs.push(getJ("/sugaku/data/common.json").then(c => {
+      for (const u of c.units || []) (u.steps || []).forEach((x, i, a) => step.set(x.id, {unit: u.name, step: x.name, i, n: a.length}));
+      return Promise.all((c.libraries || ["library"]).map(l =>
+        getJ("/sugaku/data/" + l + ".json").then(d => { for (const it of d.items || []) lib.set(it.file, it); }).catch(() => {})));
+    }));
+    jobs.push(getJ("/eigo/data/common.json").then(c => (c.units || []).forEach((u, i, a) => eu.set(u.id, {name: u.name, i, n: a.length}))).catch(() => {}));
     await Promise.all(jobs);
-    S = s; TR = tr; LIB = lib;
+    /* 進度ボードで書きこんだばかりの記録（サイトに出るまで1〜2分）を重ねる */
+    try { for (const p of JSON.parse(localStorage.getItem("shindo-pending") || "[]")) {
+      if (p.op !== "add" || Date.now() - p.at > 15 * 60e3) continue;
+      const t = tr[p.src + ":" + p.id]; if (!t) continue; t.log = Array.isArray(t.log) ? t.log : [];
+      if (!t.log.some(l => l.date === p.e.date && l.text === p.e.text)) t.log.unshift({...p.e});
+    } } catch (e) {}
+    S = s; TR = tr; LIB = lib; STEP = step; EUNIT = eu;
   })();
   loading.catch(() => { loading = null; });
   return loading;
@@ -132,9 +143,42 @@ function rolesHTML(items, opt = {}) {
 const flat = (k, groups) => groups.flatMap(g => (g.items || []).map(it => norm(k, g, it)));
 const shortSet = s => s ? `${s.label || ""} ${s.title || ""}`.trim() : "";
 
+/* ---------- 生徒のようす（一覧・カルテ用） ----------
+   英語の「2人」のように1つの組を何人かで使うときは、記録の who（または「休み（1人：K）」「K：…」）で、その子の記録だけをえらぶ。 */
+const keyOf = (st, k) => k + ":" + st[k];
+const shared = (st, k) => S.students.filter(o => o[k] && o[k] === st[k]).length > 1;
+const isAbs = l => /^休み/.test(l.text || "");
+function myLogs(st, k) {
+  const t = track(st, k); if (!t) return [];
+  const others = S.students.filter(o => o.id !== st.id && o[k] === st[k]).map(o => o.id);
+  return (t.log || []).filter(l => {
+    if (l.who) return l.who === st.id;
+    const m = (l.text || "").match(/^休み（1人：([^）]+)）/); if (m) return m[1] === st.id;
+    return !others.some(o => (l.text || "").startsWith(o + "："));
+  });
+}
+function status(st) {
+  const out = [];
+  if (st.days.includes(dayKeyOf(today0()))) out.push(["today", "今日"]);
+  const ks = ORDER.filter(k => track(st, k));
+  if (ks.some(k => { const l = myLogs(st, k); return l.length > 1 && isAbs(l[0]) && isAbs(l[1]); })) out.push(["abs", "休みが続く"]);
+  const iss = ks.reduce((n, k) => n + myLogs(st, k).filter(l => l.issue && !l.solved).length, 0);
+  if (iss) out.push(["iss", "つまずき " + iss]);
+  if (!out.some(o => o[0] !== "today")) out.push(["ok", "学習中"]);
+  return out;
+}
+const badges = st => status(st).map(([c, l]) => `<span class="t-st s-${c}">${esc(l)}</span>`).join("");
+const lastRate = (st, k) => (myLogs(st, k).find(l => l.rate) || {}).rate || "";
+/* 単元の中の位置（数学＝単元のステップ、英語＝単元の順番） */
+function where(k, set) {
+  if (!set) return null;
+  if (k === "sugaku") { const p = (set.steps || []).map(id => STEP.get(id)).find(Boolean); return p ? {unit: p.unit, step: p.step, i: p.i, n: p.n} : null; }
+  const u = (set.units || []).map(id => EUNIT.get(id)).find(Boolean); return u ? {unit: u.name, step: "", i: u.i, n: u.n} : null;
+}
+
 function mount(el, grade) {
   EL = el; GRADE = grade || "";
-  if (GRADE !== LASTG) { VIEW = "day"; DATE = null; LASTG = GRADE; }
+  if (GRADE !== LASTG) { VIEW = "list"; DATE = null; LASTG = GRADE; }
   if (!S) { el.innerHTML = '<p class="hint">生徒の棚を読み込み中…</p>'; load().then(() => { if (EL === el) draw(); }).catch(e => { el.innerHTML = `<p class="hint">生徒の棚を読み込めませんでした（${esc(e.message)}）</p>`; }); return; }
   draw();
 }
@@ -146,12 +190,79 @@ function draw() {
     EL.innerHTML = `<div class="tana"><p class="hint">${esc(GRADE)} はまだ生徒の棚に入っていません。今は「いまどこ」で見てください。</p></div>`;
     return;
   }
-  if (VIEW !== "day" && !list.some(s => s.id === VIEW)) VIEW = "day";
+  if (VIEW !== "day" && VIEW !== "list" && !list.some(s => s.id === VIEW)) VIEW = "list";
   if (!DATE) DATE = startDay();
-  const sub = `<div class="t-sub">${[["day", "日ごと"], ...list.map(s => [s.id, nm(s.id)])].map(([v, l]) =>
-    `<button type="button" data-tgo="${esc(v)}" aria-pressed="${VIEW === v}">${esc(l)}</button>`).join("")}<button type="button" class="t-nmset" data-tact="names" aria-label="生徒の名前の設定">名前</button></div>`;
-  EL.innerHTML = `<div class="tana">${sub}${VIEW === "day" ? dayHTML(list) : studentHTML(list.find(s => s.id === VIEW))}</div>`;
+  const st = list.find(s => s.id === VIEW);
+  const sub = `<div class="t-sub">${[["list", "生徒一覧"], ["day", "授業の日"]].map(([v, l]) =>
+    `<button type="button" data-tgo="${v}" aria-pressed="${VIEW === v || (v === "list" && !!st)}">${l}</button>`).join("")}<button type="button" class="t-nmset" data-tact="names" aria-label="生徒の名前の設定">名前</button></div>`;
+  EL.innerHTML = `<div class="tana">${sub}${VIEW === "day" ? dayHTML(list) : st ? karteHTML(st) : listHTML(list)}</div>`;
 }
+
+/* ---------- 生徒一覧 ---------- */
+function listHTML(list) {
+  const t = today0(), dk = dayKeyOf(t), come = list.filter(s => s.days.includes(dk));
+  const next = come.length ? t : nextClass(t, 1), nk = dayKeyOf(next), nc = list.filter(s => s.days.includes(nk));
+  const banner = `<button type="button" class="t-today" data-tgo="day" data-tdate="${+next}">
+      <span class="d">${md(next)}<small>（${WJ[next.getDay()]}）</small></span>
+      <span class="x"><b>${+next === +t ? "今日の授業" : "次の授業"}</b>${nc.map(s => esc(nm(s.id))).join("・") || "なし"}</span>
+      <span class="go">印刷・丸つけ ›</span></button>`;
+  const card = s => {
+    const cur = ORDER.filter(k => track(s, k)).map(k => { const t2 = track(s, k), x = (t2.sets || [])[curIdx(t2)];
+      return `<div class="t-cur">${tag(k)}<span>${esc(shortSet(x))}</span></div>`; }).join("");
+    return `<button type="button" class="t-card2" data-tgo="${esc(s.id)}">
+      <span class="t-av">${esc(s.id)}</span>
+      <span class="b"><span class="n">${esc(nm(s.id))}</span><span class="m">${esc(s.grade)}・${esc(daysJ(s))}曜</span>${cur}</span>
+      <span class="r">${badges(s)}<span class="ch">›</span></span></button>`;
+  };
+  return `${banner}<div class="t-lhead"><b>生徒一覧</b><span>${list.length}名</span></div><div class="t-list">${list.map(card).join("")}</div>
+    <p class="t-small t-muted">生徒を足す・外すときはチャットで伝えてください（呼び名・学年・曜日・英語と数学の組）。</p>`;
+}
+
+/* ---------- カルテ（生徒1人） ---------- */
+let KTAB = "kyozai";
+function karteHTML(st) {
+  const tabs = [["kyozai", "教材"], ["rireki", "学習履歴"], ["memo", "指導メモ"]];
+  const head = `<div class="t-khead"><span class="t-av">${esc(st.id)}</span><div class="b"><div class="n">${esc(nm(st.id))}</div><div class="m">${esc(st.grade)}・${esc(daysJ(st))}曜</div></div><div class="r">${badges(st)}</div></div>
+    <div class="t-ktabs">${tabs.map(([v, l]) => `<button type="button" data-tktab="${v}" aria-pressed="${KTAB === v}">${l}</button>`).join("")}
+      <button type="button" class="t-absbtn" data-tact="abs" data-tst="${esc(st.id)}">休み</button></div>`;
+  return head + (KTAB === "rireki" ? rirekiHTML(st) : KTAB === "memo" ? memoHTML(st) : kyozaiHTML(st));
+}
+function kyozaiHTML(st) {
+  const ks = ORDER.filter(k => track(st, k));
+  return `<div class="t-two">${ks.map(k => {
+    const t = track(st, k), ci = curIdx(t), sets = t.sets || [], cur = sets[ci], nx = sets[ci + 1], w = where(k, cur), r = lastRate(st, k);
+    const items = cur ? flat(k, cur.groups || []) : [];
+    return `<div class="t-mat ${SUBJ[k].cls}">
+      <div class="t-mtop"><span class="t-chipsub">${SUBJ[k].label}</span>${r ? `<span class="t-rate">前回 ${esc(r)}</span>` : ""}</div>
+      <div class="t-mttl">${esc(shortSet(cur)) || "まだ回がありません"}</div>
+      ${w ? `<div class="t-mpos"><span>${esc(w.unit)}${w.step ? "　" + esc(w.step) : ""}</span><span>${w.i + 1} / ${w.n}</span></div><div class="t-mbar"><i style="width:${Math.round(100 * (w.i + 1) / w.n)}%"></i></div>` : ""}
+      <div class="t-mnx">次：${nx ? esc(shortSet(nx)) : '<span class="t-muted">まだ作っていません</span>'}</div>
+      <div class="t-mrec"><span>今日のできぐあい</span>${["◎", "○", "△"].map(x => `<button type="button" data-trec="${x}" data-tst="${esc(st.id)}" data-tk="${k}">${x}</button>`).join("")}</div>
+      <details class="t-set"><summary>この回のプリント（${items.length}）</summary>${rolesHTML(items)}</details>
+      ${ci > 0 ? `<details class="t-set t-old"><summary>これまでの回（${ci}）</summary>${sets.slice(0, ci).reverse().map(x => `<div class="t-oldrow">${esc(shortSet(x))}</div>`).join("")}</details>` : ""}
+      <a class="t-open" href="${SUBJ[k].base}" target="_blank" rel="noopener">${SUBJ[k].label}の教材棚 →</a></div>`;
+  }).join("")}</div>`;
+}
+function rirekiHTML(st) {
+  const all = ORDER.filter(k => track(st, k)).flatMap(k => myLogs(st, k).map(l => ({...l, k})))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const setName = (k, id) => { const t = track(st, k); const x = id && (t.sets || []).find(s => s.id === id); return x ? x.label || "" : ""; };
+  const row = l => `<tr class="${isAbs(l) ? "abs" : ""}"><td class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</td>
+    <td>${tag(l.k)}</td><td class="c">${l.issue ? `<b class="t-iss">${l.solved ? "解消" : "つまずき"}</b>` : ""}${(() => { const tx = (l.text || "").replace(new RegExp("^" + st.id + "："), ""), sn = setName(l.k, l.set); return esc(sn && !tx.includes(sn) ? sn + " " + tx : tx); })()}</td><td class="rt">${esc(l.rate || "")}</td></tr>`;
+  return `<table class="t-tbl"><thead><tr><th>日付</th><th>教科</th><th>内容</th><th>でき</th></tr></thead><tbody>${all.slice(0, 40).map(row).join("") || '<tr><td colspan="4" class="t-muted">まだありません</td></tr>'}</tbody></table>
+    ${all.length > 40 ? `<p class="t-small t-muted">ほかに ${all.length - 40} 件（教材棚の記録で見られます）</p>` : ""}`;
+}
+function memoHTML(st) {
+  const ks = ORDER.filter(k => track(st, k));
+  const iss = ks.flatMap(k => myLogs(st, k).filter(l => l.issue && !l.solved).map(l => ({...l, k})));
+  return `<div class="t-memo2"><h3>つまずき（まだ解消していない）</h3>
+    ${iss.length ? `<ul class="t-logs">${iss.map(l => `<li><span class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</span>${tag(l.k)}<span>${esc(l.text)}</span></li>`).join("")}</ul>` : '<p class="t-muted t-small">ありません</p>'}
+    <h3>今ここのひとこと</h3>
+    ${ks.map(k => { const t = track(st, k); return `<p class="t-nowp">${tag(k)} ${esc(t.now && t.now.text || "（なし）")}</p>`; }).join("")}
+    <div class="t-memobtns">${ks.map(k => `<button type="button" class="t-btn" data-trec="" data-tst="${esc(st.id)}" data-tk="${k}">${SUBJ[k].label}のメモを書く</button>`).join("")}</div>
+    <p class="t-small t-muted">メモは英語・数学の教材棚の「記録」に1行足されます（公開サイトなので本名は書かないでください）。</p></div>`;
+}
+
 function colHTML(st, dk) {
   const av = `<button type="button" class="t-av" data-tgo="${esc(st.id)}" aria-label="${esc(st.id)} のページ">${esc(st.id)}</button>`;
   if (!st.days.includes(dk)) return `<div class="t-col off"><div class="t-who">${av}<div><div class="t-nm">${esc(NAMES[st.id] ? nm(st.id) : "")}</div><span class="t-none">お休みの曜日</span></div></div></div>`;
@@ -182,29 +293,77 @@ function dayHTML(list) {
       <button type="button" class="t-btn red" data-tact="answers"${nAns ? "" : " disabled"}>丸つけ（こたえ ${nAns}）</button></div>
     </div>${grids || '<p class="hint">この日は授業のある生徒はいません。◀ ▶ で日を変えられます。</p>'}`;
 }
-function studentHTML(st) {
-  const blocks = ORDER.filter(k => track(st, k)).map(k => {
-    const t = track(st, k), ci = curIdx(t), sets = t.sets || [];
-    const cur = sets[ci], next = sets.slice(ci + 1), before = sets.slice(0, ci).reverse();
-    const setItems = s => flat(k, s.groups || []);
-    const memo = s => s && s.note ? `<details class="t-memo"><summary>メモ</summary><p>${esc(s.note)}</p></details>` : "";
-    const mini = s => `<details class="t-set"><summary>${esc(shortSet(s))}</summary>${rolesHTML(setItems(s))}${memo(s)}</details>`;
-    return `<div class="t-col"><div class="t-shead">${tag(k)}<b>${SUBJ[k].label}</b></div>
-      ${t.now && t.now.text ? `<div class="t-now">${esc(t.now.text)}</div>` : ""}
-      ${cur ? `<div class="t-card"><div class="t-ctitle">${esc(shortSet(cur))}<span class="t-badge">今ここ</span></div>${rolesHTML(setItems(cur))}${memo(cur)}</div>` : ""}
-      ${next.length ? `<div class="t-role">次の回</div>${next.map(mini).join("")}` : ""}
-      ${before.length ? `<details class="t-set t-old"><summary>これまでの回（${before.length}）</summary>${before.map(mini).join("")}</details>` : ""}
-      <a class="t-open" href="${SUBJ[k].base}" target="_blank" rel="noopener">${SUBJ[k].label}の教材棚 →</a></div>`;
-  }).join("");
-  const all = ORDER.filter(k => track(st, k)).flatMap(k => (track(st, k).log || []).map(l => ({...l, k})))
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const li = l => `<li><span class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</span>${tag(l.k)}<span>${l.issue ? '<b class="t-iss">つまずき</b>' : ""}${l.rate ? esc(l.rate) + " " : ""}${esc(l.text)}</span></li>`;
-  return `<div class="t-who t-big"><span class="t-av">${esc(st.id)}</span><div>${NAMES[st.id] ? `<b class="t-bign">${esc(nm(st.id))}</b>　` : ""}<b>${esc(st.grade)}</b>　${esc(daysJ(st))}曜</div></div>
-    <div class="t-two">${blocks}</div>
-    <h2 class="t-gr">記録</h2>
-    <ul class="t-logs">${all.slice(0, 5).map(li).join("") || '<li class="t-muted">まだありません</li>'}</ul>
-    ${all.length > 5 ? `<details class="t-set t-old"><summary>もっと見る（${all.length - 5}）</summary><ul class="t-logs">${all.slice(5, 30).map(li).join("")}</ul></details>` : ""}
-    <p class="t-small t-muted">休み・記録を書くときは「いまどこ」から。</p>`;
+/* ---------- 授業中に数タップで記録する（進度ボードの書きこみを使う） ----------
+   書くのは教材棚の組の JSON の log の先頭に1行だけ（進度ボードと同じ決まり）。回（cur）は動かさない（回を進めるのは教材を作るチャット）。 */
+const API = () => window.SHINDO_API;
+function lastClass(st) { const x = today0(); for (let i = 0; i < 8; i++) { const y = new Date(x); y.setDate(x.getDate() - i); if (st.days.includes(dayKeyOf(y))) return y; } return x; }
+const isoD = d => d.toLocaleDateString("sv-SE");
+function needKey(after) { const a = API(); if (!a) throw new Error("書きこみの準備ができていません"); return a.askTok(after); }
+function openRec(stId, k, rate) {
+  const st = S.students.find(s => s.id === stId), t = track(st, k), cur = (t.sets || [])[curIdx(t)];
+  if (needKey(() => openRec(stId, k, rate))) return;
+  const d = dlg("tana-rec-dlg", `<div class="dh"><span class="rt"></span><button type="button" class="t-btn" data-tclose>閉じる</button></div><div class="db"></div><div class="df"></div>`);
+  d.dataset.st = stId; d.dataset.k = k;
+  d.querySelector(".rt").textContent = `${nm(stId)}・${SUBJ[k].label}　${rate ? "できぐあい" : "メモ"}を記録`;
+  d.querySelector(".db").innerHTML = `<div class="tr-set">${esc(shortSet(cur))}</div>
+    <label class="tr-row"><span>日付</span><input type="date" name="date" value="${isoD(lastClass(st))}"></label>
+    <div class="tr-rates">${["◎", "○", "△"].map(x => `<label><input type="radio" name="rate" value="${x}"${x === rate ? " checked" : ""}><span>${x}</span></label>`).join("")}<label><input type="radio" name="rate" value=""${rate ? "" : " checked"}><span class="no">なし</span></label></div>
+    <label class="tr-row col"><span>ひとこと（なくてもよい）</span><input type="text" name="text" placeholder="例：比例の式はできた・符号でまちがえる" autocomplete="off"></label>
+    <label class="tr-chk"><input type="checkbox" name="issue"> つまずきとして残す（解消するまで「指導メモ」に出ます）</label>
+    <p class="err" hidden></p>`;
+  d.querySelector(".df").innerHTML = `<button type="button" class="t-btn" data-tclose>やめる</button><button type="button" class="t-btn main" data-tact="recgo">記録する</button>`;
+  d.showModal();
+}
+function openAbsT(stId) {
+  const st = S.students.find(s => s.id === stId);
+  if (needKey(() => openAbsT(stId))) return;
+  const d = dlg("tana-abs-dlg", `<div class="dh"><span class="rt"></span><button type="button" class="t-btn" data-tclose>閉じる</button></div><div class="db"></div><div class="df"></div>`);
+  d.dataset.st = stId;
+  d.querySelector(".rt").textContent = `${nm(stId)} の休み`;
+  d.querySelector(".db").innerHTML = `<label class="tr-row"><span>日付</span><input type="date" name="date" value="${isoD(lastClass(st))}"></label>
+    <div class="tr-subs">${ORDER.filter(k => track(st, k)).map(k => `<label class="tr-chk"><input type="checkbox" name="k" value="${k}" checked> ${SUBJ[k].label}${shared(st, k) ? "（組の中の1人として書きます）" : ""}</label>`).join("")}</div>
+    <label class="tr-row col"><span>理由・どうするか（なくてもよい）</span><input type="text" name="why" placeholder="例：体調不良。プリントは次の木曜に" autocomplete="off"></label>
+    <p class="err" hidden></p>`;
+  d.querySelector(".df").innerHTML = `<button type="button" class="t-btn" data-tclose>やめる</button><button type="button" class="t-btn main" data-tact="absgo">休みを記録</button>`;
+  d.showModal();
+}
+async function write(d, jobs, msg) {
+  const btn = d.querySelector('[data-tact$="go"]'), err = d.querySelector(".err");
+  err.hidden = true; btn.disabled = true; const o = btn.textContent; btn.textContent = "書きこみ中…";
+  try {
+    for (const [st, k, e] of jobs) {
+      await API().addLog(k + "/" + st[k], e);
+      const t = track(st, k); t.log = Array.isArray(t.log) ? t.log : []; t.log.unshift(e);
+    }
+    d.close(); draw(); if (API().note) API().note(msg);
+  } catch (e) { err.textContent = e.message || String(e); err.hidden = false; }
+  finally { btn.disabled = false; btn.textContent = o; }
+}
+function recGo() {
+  const d = document.getElementById("tana-rec-dlg"), st = S.students.find(s => s.id === d.dataset.st), k = d.dataset.k;
+  const t = track(st, k), cur = (t.sets || [])[curIdx(t)];
+  const date = d.querySelector('[name="date"]').value || isoD(today0());
+  const rate = (d.querySelector('[name="rate"]:checked') || {}).value || "";
+  const memo = d.querySelector('[name="text"]').value.trim(), issue = d.querySelector('[name="issue"]').checked;
+  const err = d.querySelector(".err");
+  if (!rate && !memo) { err.textContent = "できぐあいか、ひとことを入れてください"; err.hidden = false; return; }
+  const body = memo || `${shortSet(cur)}${rate ? "：" + rate : ""}`;
+  const e = {date, text: (shared(st, k) ? st.id + "：" : "") + body};
+  if (cur && cur.id) e.set = cur.id;
+  if (rate) e.rate = rate;
+  if (issue) { e.issue = true; if (k === "sugaku" && cur && (cur.steps || [])[0]) e.step = cur.steps[0]; }
+  if (shared(st, k)) e.who = st.id;
+  write(d, [[st, k, e]], "記録しました");
+}
+function absGo() {
+  const d = document.getElementById("tana-abs-dlg"), st = S.students.find(s => s.id === d.dataset.st);
+  const date = d.querySelector('[name="date"]').value || isoD(today0()), why = d.querySelector('[name="why"]').value.trim();
+  const ks = [...d.querySelectorAll('[name="k"]:checked')].map(i => i.value);
+  if (!ks.length) { const err = d.querySelector(".err"); err.textContent = "教科をえらんでください"; err.hidden = false; return; }
+  write(d, ks.map(k => {
+    const sh = shared(st, k), e = {date, text: sh ? `休み（1人：${st.id}）${why ? "。" + why : ""}` : `休み${why ? "（" + why + "）" : ""}`};
+    if (sh) e.who = st.id; return [st, k, e];
+  }), "休みを記録しました");
 }
 
 /* ---------- その日の生徒・プリント ---------- */
@@ -394,7 +553,9 @@ function readCode(txt) {
 document.addEventListener("click", e => {
   const t = e.target;
   if (!t.closest || !(t.closest(".tana") || t.closest(".tana-dlg") || t.closest("#tana-viewer"))) return;
-  const go = t.closest("[data-tgo]"); if (go) { VIEW = go.dataset.tgo; draw(); window.scrollTo(0, 0); return; }
+  const go = t.closest("[data-tgo]"); if (go) { VIEW = go.dataset.tgo; if (go.dataset.tdate) DATE = new Date(+go.dataset.tdate); if (VIEW !== "day" && VIEW !== "list") KTAB = "kyozai"; draw(); window.scrollTo(0, 0); return; }
+  const kt = t.closest("[data-tktab]"); if (kt) { KTAB = kt.dataset.tktab; draw(); return; }
+  const rc = t.closest("[data-trec]"); if (rc) { openRec(rc.dataset.tst, rc.dataset.tk, rc.dataset.trec); return; }
   const dd = t.closest("[data-tday]"); if (dd) { DATE = nextClass(DATE, +dd.dataset.tday); draw(); return; }
   const v = t.closest("[data-tview]"); if (v) {
     const x = REG[+v.dataset.tview];
@@ -415,6 +576,9 @@ document.addEventListener("click", e => {
   }
   else if (act === "pagain") printNow();
   else if (act === "names") openNames();
+  else if (act === "abs") openAbsT(a.dataset.tst);
+  else if (act === "recgo") recGo();
+  else if (act === "absgo") absGo();
   else if (act === "nsave") {
     const d = document.getElementById("tana-names-dlg"), o = {};
     d.querySelectorAll("[data-nid]").forEach(i => { o[i.dataset.nid] = i.value; });

@@ -545,6 +545,10 @@ async function solveLog(t,e,solved){
   savePend([...pend(),{op:'solve',src:t.src.id,id:t.id,e:{date:e.date,text:e.text},solved:solved||'',upd:d.updated,at:Date.now()}]);
 }
 
+/* 生徒の棚（tana/tana.js）から記録を書くための窓口。書きこみのしくみ（鍵・重なったときのやり直し）はボードのものをそのまま使う */
+window.SHINDO_API={hasTok:()=>!!tok(),askTok:after=>needTok(after),
+  addLog:async(key,e)=>{const t=fk(key);if(!t)throw new Error('その組が見つかりませんでした（'+key+'）');await addLog(t,e)},
+  note:x=>note(x)};
 /* ---------- 画面の小窓 ---------- */
 const M=$('#modal');let nt;
 function note(x){const n=$('#note');n.textContent=x;n.hidden=false;clearTimeout(nt);nt=setTimeout(()=>n.hidden=true,4000)}
