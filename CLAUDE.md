@@ -1,0 +1,33 @@
+# kiroku — Claude への引き継ぎメモ
+
+このリポジトリには、塾の先生用のページがいくつか入っている（GitHub Pages：https://morihayashi-juku.github.io/kiroku/）。くわしくは README.md。
+
+| フォルダ | 中身 |
+|---|---|
+| `shindo/` | プリント進度ボード（数学 sugaku・英語 eigo の教材棚のデータを読む） |
+| `tana/` | 生徒の棚（教材棚のデータを生徒ごとに並べなおす） |
+| `kanri/` | **学習管理システム**（12/15〜。教材棚・進度ボードとはつながっていない単独のアプリ） |
+
+## 学習管理システム（kanri/）の決まり（12/15 先生と決めた）
+- 画面（`kanri/index.html`）は先生が iPad で使う。**生徒の追加・教材（プリント）の追加は、画面からではなく Claude がする**（先生がチャットで頼む）。
+- 授業中に先生が画面から入れる「進捗の記録」「指導メモ」は、画面が鍵（`shindo-gh-token`）を使って `kanri/data/records.json` に直接書く。Claude も読んで、次のプリントを決めるのに使う。
+- **公開サイトなので、ファイルに本名を書かない。** 生徒の id は呼び名（K・U・Y・A など）。本名は先生の端末の中だけ（画面の「名前」設定）。
+
+### ファイル
+- `kanri/data/students.json`：`{updated, students:[{id, grade, status, note}]}`
+  - `id`＝呼び名（かぶらないように）。`grade`＝`中1`〜`中3`・`高1`〜`高3`・`その他`（**小学生は入れない**）。`status`＝`在籍中`・`休塾`・`退塾`。`note`＝ひとこと（曜日など。本名・家庭のことは書かない）。
+  - 生徒をやめさせるときは消さずに `status: "退塾"`（記録が残る）。
+- `kanri/data/materials.json`：`{updated, materials:[{id, sid, subject, title, start, end, base, pdf, ans, status, note}]}`
+  - **教材は基本はプリント**。1件＝1つのプリント。`sid`＝生徒の id。`start`〜`end`＝ページ（プリントなら `1`〜ページ数）。`base`＝登録したときにもう終わっていたページ（ふつうは `0`＝まだ）。
+  - `id` は `{sid}-{日付}-{短い英数字}` のように、ほかとかぶらないもの（例 `K-1217-yougo2`）。
+  - `pdf`・`ans`：プリントとこたえの URL（教材棚にあるなら `https://morihayashi-juku.github.io/sugaku/pdf/…` など。なくてもよい）。画面のカードに「プリント」「こたえ」のボタンが出る。
+  - `status`：`学習中`（ふつう）・`中断`。**完了は記録から自動**（最後のページまで記録されたら「完了」になり、カードは「終わったプリント」にしまわれる）。
+  - 同じプリントを何人かでやるときは、生徒ごとに1件ずつ足す（記録は生徒ごと）。
+- `kanri/data/records.json`：`{updated, records:[{id, sid, mid, date, from, to, memo, at}], memos:[{id, sid, date, text, at}]}`
+  - 先生の画面が書く。Claude が直すのは先生に頼まれたときだけ。作業の前に必ず `git pull --rebase`（画面からの書きこみと重ならないように）。
+
+### よくある作業
+- 「中2の○○を追加して」→ 呼び名を決めて（先生が言わなければ聞く）`students.json` に1行足す。本名は先生の端末の「名前」で入れてもらう。
+- 「K に○○のプリントを追加して」→ `materials.json` に1件足す（ページ数・教科・あれば pdf/ans）。
+- 「K の進み具合は？」→ `records.json` の K の記録と `materials.json` を見て答える。
+- どれも `updated` を今日にして、JSON が正しいか確かめてから commit・push（push のあと1〜2分で画面に出る。画面の ⚙ →「最新にする」）。

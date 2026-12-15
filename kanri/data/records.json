@@ -1,0 +1,6 @@
+{
+ "_memo": "学習管理システムの記録と指導メモ。先生が iPad の画面から書く（鍵を使って GitHub に直接保存）。Claude も読んで次のプリントを決めるのに使う。records：{id, sid, mid, date, from, to, memo, at}、memos：{id, sid, date, text, at}。",
+ "updated": "2026-12-15",
+ "records": [],
+ "memos": []
+}

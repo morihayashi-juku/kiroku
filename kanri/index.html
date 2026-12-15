@@ -191,50 +191,103 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 <nav class="bnav" id="bnav"></nav>
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast"></div>
-<input type="file" id="fileIn" accept="application/json,.json" hidden>
+
 
 <script>
 "use strict";
-/* ============ データ（この端末のブラウザの中） ============ */
-const KEY = "kanri-data-v1", PREV = "kanri-data-prev", WD = ["日","月","火","水","木","金","土"];
+/* ============================================================
+   学習管理システム（kanri）
+   ・生徒と教材（プリント）は Claude が GitHub の kanri/data/ に書く（この画面からは追加しない）。
+       students.json  {updated, students:[{id, grade, status, note}]}        id＝呼び名（K・U など）。本名は書かない（公開サイト）
+       materials.json {updated, materials:[{id, sid, subject, title, start, end, base, pdf, ans, status, note}]}
+                      start〜end＝ページ（プリントなら 1〜ページ数）、base＝登録したときに終わっていたページ（なければ start-1）
+   ・授業中に入れる「進捗の記録」「指導メモ」は、この画面から GitHub の records.json に書く（鍵を使う）。Claude も読む・書く。
+       records.json   {updated, records:[{id, sid, mid, date, from, to, memo, at}], memos:[{id, sid, date, text, at}]}
+   ・生徒の本名は、この端末のブラウザの中だけ（kanri-local の names）。画面には本名、ファイルには呼び名。
+   ============================================================ */
+const OWNER = "morihayashi-juku", REPO = "kiroku", DIR = "kanri/data/";
+const TK = "shindo-gh-token", LK = "kanri-local", WD = ["日","月","火","水","木","金","土"];
 const GRADES = ["中1","中2","中3","高1","高2","高3","その他"];  /* 小学生は入れない（12/15 先生の希望） */
-const SUBJECTS = ["数学","英語","国語","理科","社会","その他"];
-const empty = () => ({v: 1, juku: "いつき塾", span: 3, students: [], materials: [], records: [], memos: [], lastBackup: ""});
-let D = loadData();
-function loadData() {
-  try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.v === 1) return {...empty(), ...x}; } catch (e) {}
-  return empty();
-}
-function save() {
-  try { const cur = localStorage.getItem(KEY); if (cur) localStorage.setItem(PREV, cur); localStorage.setItem(KEY, JSON.stringify(D)); }
-  catch (e) { toast("保存できませんでした（容量がいっぱいかもしれません）"); }
-}
-if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const iso = (d = new Date()) => d.toLocaleDateString("sv-SE");
 const md = s => { if (!s) return ""; const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
 const mdw = s => { if (!s) return ""; const d = new Date(s + "T00:00"); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
 const daysAgo = s => s ? Math.floor((new Date(iso()) - new Date(s)) / 864e5) : Infinity;
-const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
-/* ============ 計算 ============ */
+/* ---------- この端末だけの設定（塾名・次のページ数・生徒の本名） ---------- */
+let L = (() => { try { return {juku: "いつき塾", span: 3, names: {}, ...JSON.parse(localStorage.getItem(LK) || "{}")}; } catch (e) { return {juku: "いつき塾", span: 3, names: {}}; } })();
+const saveL = () => { try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {} };
+const nameOf = id => (L.names[id] || "").trim() || id;
+
+/* ---------- GitHub ---------- */
+const tok = () => { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const b64e = s => { const b = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
+const gh = (p, o = {}) => fetch("https://api.github.com" + p, {...o, cache: "no-store", headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + tok(), "X-GitHub-Api-Version": "2022-11-28", ...(o.body ? {"Content-Type": "application/json"} : {})}});
+const apiPath = f => `/repos/${OWNER}/${REPO}/contents/${DIR}${f}`;
+/* 読む：鍵があれば GitHub から直接（書いたばかりのものもすぐ見える）、なければ公開ページから */
+async function readJSON(f) {
+  if (tok()) {
+    const r = await gh(apiPath(f) + "?ref=main");
+    if (r.ok) { const j = await r.json(); return JSON.parse(b64d(j.content)); }
+    if (r.status !== 401 && r.status !== 403 && r.status !== 404) throw new Error("読みこめませんでした（" + r.status + "）");
+  }
+  const r = await fetch("data/" + f + "?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error("読みこめませんでした（" + r.status + "）");
+  return r.json();
+}
+/* 書く：records.json を読みなおして fn で変えてから保存（ほかの端末と重なったらやり直す） */
+async function commit(fn, msg) {
+  for (let k = 0; k < 3; k++) {
+    const r = await gh(apiPath("records.json") + "?ref=main");
+    if (r.status === 401) throw new Error("鍵が使えません（まちがい・期限切れ）。⚙ の「書きこみの鍵」から入れ直してください。");
+    if (r.status === 403 || r.status === 404) throw new Error("この鍵では記録を書けません。鍵の Repository access に「kiroku」を足してください（⚙ → 書きこみの鍵）。");
+    if (!r.ok) throw new Error("記録を読めませんでした（" + r.status + "）");
+    const j = await r.json(), raw = b64d(j.content), d = JSON.parse(raw);
+    d.records = d.records || []; d.memos = d.memos || [];
+    fn(d); d.updated = iso();
+    const w = await gh(apiPath("records.json"), {method: "PUT", body: JSON.stringify({message: msg, content: b64e(JSON.stringify(d, null, 1) + "\n"), sha: j.sha, branch: "main"})});
+    if (w.ok) { D.records = d.records; D.memos = d.memos; return; }
+    if (w.status === 409 || w.status === 422) { await new Promise(z => setTimeout(z, 700)); continue; }
+    if (w.status === 403 || w.status === 404) throw new Error("この鍵では記録を書けません。鍵の Repository access に「kiroku」、Contents に「Read and write」が入っているか確かめてください。");
+    throw new Error("書きこめませんでした（" + w.status + "）");
+  }
+  throw new Error("ほかの書きこみと重なりました。少し待ってもう一度押してください。");
+}
+
+/* ---------- データ ---------- */
+let D = {students: [], materials: [], records: [], memos: []}, LOADED = false, LOADERR = "", LOADING = null;
+function load() {
+  if (LOADING) return LOADING;
+  LOADING = (async () => {
+    try {
+      const [s, m, r] = await Promise.all(["students.json", "materials.json", "records.json"].map(readJSON));
+      D = {students: s.students || [], materials: m.materials || [], records: r.records || [], memos: r.memos || []};
+      D.students.forEach(x => { x.name = nameOf(x.id); });
+      LOADED = true; LOADERR = "";
+    } catch (e) { LOADERR = e.message || String(e); }
+    LOADING = null; render();
+  })();
+  return LOADING;
+}
 const stu = id => D.students.find(s => s.id === id);
 const mat = id => D.materials.find(m => m.id === id);
 const matsOf = sid => D.materials.filter(m => m.sid === sid);
 const recsOf = mid => D.records.filter(r => r.mid === mid);
-/* 完了したページ＝登録したときの進捗（base）と、記録の終わりのページのうち大きいほう */
+/* 完了したページ＝登録時の進捗（base）と、記録の終わりのページのうち大きいほう */
 function done(m) { return Math.max(m.base ?? (m.start - 1), ...recsOf(m.id).map(r => r.to)); }
 function pct(m) { const all = m.end - m.start + 1; return all > 0 ? Math.max(0, Math.min(100, Math.round(100 * (done(m) - m.start + 1) / all))) : 0; }
-function lastSpan(m) { const r = recsOf(m.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at))[0]; return r ? r.to - r.from + 1 : (D.span || 3); }
+/* 「次：」は前の記録と同じページ数。記録がまだなければ最後まで（プリントは1回で全部やることが多いので） */
+function lastSpan(m) { const r = recsOf(m.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at))[0]; return r ? r.to - r.from + 1 : m.end - m.start + 1; }
 function nextRange(m) { const a = done(m) + 1; if (a > m.end) return null; return [a, Math.min(m.end, a + lastSpan(m) - 1)]; }
 function matStatus(m) { if (m.status === "中断") return "中断"; return done(m) >= m.end ? "完了" : "学習中"; }
 function lastRecDate(sid) { return D.records.filter(r => r.sid === sid).map(r => r.date).sort().pop() || ""; }
-/* 生徒の状況：在籍中なら、14日より前から記録がない子を「確認待ち」 */
+/* 在籍中で、学習中のプリントがない子・14日より前から記録がない子は「確認待ち」 */
 function stuStatus(s) {
   if (s.status && s.status !== "在籍中") return s.status;
-  const act = matsOf(s.id).filter(m => matStatus(m) === "学習中");
-  if (!act.length) return "確認待ち";
+  if (!matsOf(s.id).some(m => matStatus(m) === "学習中")) return "確認待ち";
   return daysAgo(lastRecDate(s.id)) > 14 ? "確認待ち" : "学習中";
 }
 const BCLS = {"学習中": "b-study", "確認待ち": "b-wait", "休塾": "b-off", "退塾": "b-off", "在籍中": "b-study", "完了": "b-done", "中断": "b-stop"};
@@ -242,6 +295,7 @@ const badge = t => `<span class="badge ${BCLS[t] || "b-off"}">${esc(t)}</span>`;
 const pg = (a, b) => a === b ? `P.${a}` : `P.${a}〜${b}`;
 const gradeLong = g => /^中/.test(g) ? `中学${g[1]}年` : /^高/.test(g) ? `高校${g[1]}年` : g || "";
 const level = g => /^中/.test(g) ? "中学生" : /^高/.test(g) ? "高校生" : "その他";
+const isActive = s => (s.status || "在籍中") === "在籍中";
 
 /* ============ アイコン ============ */
 const I = {
@@ -252,18 +306,23 @@ const I = {
   person: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
   search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
 };
+const askClaude = t => `<div class="card empty small" style="margin-top:14px">${t}</div>`;
 
-/* ============ 画面の切りかえ（#home #students #student/ID/tab #materials #history #settings） ============ */
+/* ============ 画面の切りかえ ============ */
 const UI = {q: "", lv: "すべて", mq: "", hs: "", hp: "month"};
 function route() { const [p, a, b] = decodeURIComponent(location.hash.slice(1) || "home").split("/"); return {p, a, b}; }
 function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 function render() {
   const r = route();
-  $("#juku").textContent = D.juku || "";
+  $("#juku").textContent = L.juku || "";
   const tab = r.p === "student" ? "students" : r.p;
   $("#bnav").innerHTML = [["home", "ホーム", I.home], ["students", "生徒管理", I.users], ["materials", "教材管理", I.book], ["history", "学習履歴", I.hist]]
     .map(([h, l, ic]) => `<a href="#${h}"${tab === h ? ' aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("");
+  if (r.p !== "settings" && !LOADED) {
+    $("#main").innerHTML = LOADERR ? `<div class="card empty">${esc(LOADERR)}<br><button type="button" class="btn" data-act="reload" style="margin-top:12px">もう一度読みこむ</button></div>` : '<div class="card empty">読みこみ中…</div>';
+    return;
+  }
   const V = {home: vHome, students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: vHistory, settings: vSettings}[r.p] || vHome;
   $("#main").innerHTML = V();
 }
@@ -271,12 +330,11 @@ function render() {
 /* ---------- ホーム（本日の学習状況） ---------- */
 function vHome() {
   const t = iso(), now = new Date();
-  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
+  const act = D.students.filter(isActive);
   const todays = D.records.filter(r => r.date === t).sort((a, b) => b.at.localeCompare(a.at));
   const wait = act.filter(s => stuStatus(s) === "確認待ち");
-  const backupWarn = D.students.length && daysAgo(D.lastBackup) > 14;
   return `
-  ${backupWarn ? `<div class="warnbox">バックアップを${D.lastBackup ? "14日以上" : "まだ"}とっていません<button type="button" data-act="backup">いま書き出す</button></div>` : ""}
+  ${tok() ? "" : `<div class="warnbox">記録を保存するには、最初に1回だけ「鍵」を入れます<button type="button" data-act="key">鍵を入れる</button></div>`}
   <div class="card hero">
     <div class="d">${now.getMonth() + 1}月${now.getDate()}日（${WD[now.getDay()]}）</div>
     <div class="t">本日の学習状況</div>
@@ -290,19 +348,18 @@ function vHome() {
   <div class="homegrid"><div>
     <h3 class="sub">今日の記録<span class="r">${todays.length}件</span></h3>
     <div class="card">${todays.length ? todays.map(r => { const s = stu(r.sid), m = mat(r.mid);
-      return `<div class="rec"><span class="w">${esc(s ? s.name : "（削除）")}</span><span class="c">${esc(m ? m.title : "（削除した教材）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}</span></div>`; }).join("")
+      return `<div class="rec"><span class="w">${esc(s ? s.name : r.sid)}</span><span class="c">${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}</span></div>`; }).join("")
       : '<div class="empty">今日の記録はまだありません。<br>「学習を記録する」から、終わったページを入れます。</div>'}</div>
   </div><div>
     <h3 class="sub">確認待ちの生徒<span class="r">${wait.length}名</span></h3>
     ${wait.length ? `<div class="list">${wait.map(stuRow).join("")}</div>` : '<div class="card empty">確認待ちの生徒はいません</div>'}
   </div></div>
-  ${D.students.length ? "" : `<div class="card empty" style="margin-top:14px">まだ生徒が登録されていません。<br><button type="button" class="btn pri" data-act="addStudent" style="margin-top:12px">＋ 生徒を追加</button>
-    <div class="small" style="margin-top:10px">お試しの生徒で使い方を見たいときは <button type="button" class="btn" data-act="sample" style="min-height:40px">サンプルを入れる</button></div></div>`}`;
+  ${D.students.length ? "" : askClaude("まだ生徒が登録されていません。<br>生徒やプリントの追加は、Claude に「中2の○○さんを追加して」のように頼んでください。")}`;
 }
 
 /* ---------- 生徒一覧 ---------- */
 function stuRow(s) {
-  const st = stuStatus(s), n = matsOf(s.id).filter(m => matStatus(m) !== "中断").length;
+  const st = stuStatus(s), n = matsOf(s.id).filter(m => matStatus(m) === "学習中").length;
   return `<button type="button" class="srow" data-go="student/${s.id}"><span class="av">${I.person}</span>
     <span class="b"><span class="n">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}　・　${n}教材</span></span>${badge(st)}<span class="ch">›</span></button>`;
 }
@@ -311,70 +368,72 @@ function vStudents() {
     <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
     <div class="chips">${["すべて", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
     <div id="lst">${studentsList()}</div>
-    <button type="button" class="addbtn" data-act="addStudent">＋　生徒を追加</button>`;
+    ${askClaude("生徒の追加・学年や状態（休塾・退塾）の変更は、Claude に頼んでください。")}`;
 }
 function studentsList() {
   const q = UI.q.trim().toLowerCase();
-  const order = s => [(s.status || "在籍中") === "在籍中" ? 0 : 1, GRADES.indexOf(s.grade), s.name];
+  const order = s => [isActive(s) ? 0 : 1, GRADES.indexOf(s.grade), s.name];
   const list = D.students.filter(s => (UI.lv === "すべて" || level(s.grade) === UI.lv) &&
-      (!q || (s.name + " " + (s.kana || "") + " " + gradeLong(s.grade) + " " + s.grade).toLowerCase().includes(q)))
+      (!q || (s.name + " " + s.id + " " + gradeLong(s.grade) + " " + s.grade).toLowerCase().includes(q)))
     .sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], "ja"); });
   return `<div class="list">${list.map(stuRow).join("") || `<div class="card empty">${D.students.length ? "見つかりません" : "まだ生徒が登録されていません"}</div>`}</div>`;
 }
 
-/* ---------- 生徒個別画面（カルテ） ---------- */
+/* ---------- 生徒個別画面 ---------- */
 function vStudent(id, tab = "mats") {
   const s = stu(id); if (!s) return '<div class="card empty">この生徒は見つかりません</div>';
-  const st = (s.status || "在籍中");
   const tabs = [["mats", "教材一覧"], ["hist", "学習履歴"], ["memo", "指導メモ"]];
   let body = "";
   if (tab === "hist") body = histTable(D.records.filter(r => r.sid === id), false);
   else if (tab === "memo") body = memoView(s);
   else {
-    const ms = matsOf(id).sort((a, b) => (matStatus(a) === "学習中" ? 0 : 1) - (matStatus(b) === "学習中" ? 0 : 1));
-    body = `<h3 class="sub">登録教材<span class="r">${ms.length}件</span></h3>
-      <div class="mats">${ms.map(m => matCard(m, false)).join("") || '<div class="card empty">まだ教材がありません</div>'}</div>
-      <button type="button" class="addbtn light" data-act="addMat" data-sid="${id}">＋　この生徒に教材を追加</button>`;
+    const ms = matsOf(id), act = ms.filter(m => matStatus(m) === "学習中"), fin = ms.filter(m => matStatus(m) !== "学習中").reverse();
+    body = `<h3 class="sub">登録教材<span class="r">学習中 ${act.length}件</span></h3>
+      <div class="mats">${act.map(matCard).join("") || '<div class="card empty">学習中のプリントはありません</div>'}</div>
+      ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">終わった・中断したプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
+      ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
   }
   return `<button type="button" class="back" data-go="students">‹ 生徒一覧</button>
-    <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生</div></div>
-      <div class="r">${badge(st)}<button type="button" class="icobtn" data-act="editStudent" data-id="${id}" aria-label="生徒の編集">⋯</button></div></div>
+    <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生${s.name !== s.id ? `　<span class="small">（呼び名 ${esc(s.id)}）</span>` : ""}</div></div>
+      <div class="r">${badge(s.status || "在籍中")}<button type="button" class="icobtn" data-act="nameForm" data-id="${id}" aria-label="名前">⋯</button></div></div>
       ${s.note ? `<div class="knote">${esc(s.note)}</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab" data-go="student/${id}/${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div></div>
     ${body}`;
 }
-function matCard(m, showWho) {
-  const d = done(m), nx = nextRange(m), ms = matStatus(m), s = stu(m.sid);
-  return `<div class="mat"><div class="top"><span class="subj">${esc(m.subject)}</span>${showWho && s ? `<span class="who">${esc(s.name)}</span>` : ""}
-      <button type="button" class="more" data-act="editMat" data-id="${m.id}" aria-label="教材の編集">⋯</button></div>
+function matCard(m) {
+  const d = done(m), nx = nextRange(m), ms = matStatus(m);
+  return `<div class="mat"><div class="top"><span class="subj">${esc(m.subject || "")}</span>
+      ${m.pdf ? `<a class="more" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;display:grid;place-items:center;text-decoration:none" href="${esc(m.pdf)}" target="_blank" rel="noopener">プリント</a>` : ""}
+      ${m.ans ? `<a class="more" style="width:auto;margin-left:0;padding:0 10px;font-size:14px;font-weight:700;display:grid;place-items:center;text-decoration:none;color:var(--red)" href="${esc(m.ans)}" target="_blank" rel="noopener">こたえ</a>` : ""}</div>
     <div class="ttl">${esc(m.title)}</div>
-    <div class="pg"><span>P.${Math.max(d, m.start - 1) < m.start ? "—" : d} / ${m.end}</span><span class="pct">${pct(m)}%</span></div>
+    <div class="pg"><span>P.${d < m.start ? "—" : d} / ${m.end}</span><span class="pct">${pct(m)}%</span></div>
     <div class="bar"><i style="width:${pct(m)}%"></i></div>
     <div class="nx"><span>${nx ? "次：" + pg(nx[0], nx[1]) : "最後まで終わりました"}</span>${badge(ms)}</div>
+    ${m.note ? `<div class="small muted" style="margin-top:8px">${esc(m.note)}</div>` : ""}
     ${ms === "学習中" ? `<button type="button" class="go btn wide" data-act="update" data-id="${m.id}" style="border:0">進捗を記録する</button>` : ""}</div>`;
 }
 function memoView(s) {
   const ms = D.memos.filter(x => x.sid === s.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
   return `<h3 class="sub">指導メモ</h3>
     <div class="card memo-in"><textarea id="memoIn" placeholder="例：一次関数のグラフは理解できている。文章題は式を立てるところで止まる。"></textarea>
-      <button type="button" class="btn pri" data-act="addMemo" data-sid="${s.id}">メモを残す</button></div>
+      <button type="button" class="btn pri" data-act="addMemo" data-sid="${s.id}">メモを残す</button>
+      <div class="small muted">メモは GitHub に保存されます（公開サイト）。本名は書かず、呼び名で書いてください。</div></div>
     <div class="card">${ms.map(x => `<div class="mrow"><span class="d">${md(x.date)}</span><span class="t">${esc(x.text)}</span><button type="button" class="x" data-act="delMemo" data-id="${x.id}">消す</button></div>`).join("") || '<div class="empty">まだメモはありません</div>'}</div>`;
 }
 
 /* ---------- 教材管理 ---------- */
 function vMaterials() {
-  const total = D.materials.filter(m => { const s = stu(m.sid); return s && (s.status || "在籍中") === "在籍中"; }).length;
-  return `<h2 class="sec">教材管理<span class="cnt">${total}教材</span></h2>
-    <label class="search">${I.search}<input type="search" data-in="mq" value="${esc(UI.mq)}" placeholder="生徒名・教科・教材名で検索"></label>
+  const total = D.materials.filter(m => { const s = stu(m.sid); return s && isActive(s) && matStatus(m) === "学習中"; }).length;
+  return `<h2 class="sec">教材管理<span class="cnt">学習中 ${total}件</span></h2>
+    <label class="search">${I.search}<input type="search" data-in="mq" value="${esc(UI.mq)}" placeholder="生徒名・教科・プリント名で検索"></label>
     <div id="lst">${materialsList()}</div>
-    <button type="button" class="addbtn" data-act="addMat">＋　教材を登録</button>`;
+    ${askClaude("プリントの追加・変更は、Claude に頼んでください。")}`;
 }
 function materialsList() {
   const q = UI.mq.trim().toLowerCase();
-  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
-  const groups = act.map(s => [s, matsOf(s.id).filter(m => !q || (s.name + m.subject + m.title).toLowerCase().includes(q))]).filter(([, ms]) => ms.length);
+  const groups = D.students.filter(isActive).map(s => [s, matsOf(s.id).filter(m => matStatus(m) === "学習中" && (!q || (s.name + s.id + (m.subject || "") + m.title).toLowerCase().includes(q)))]).filter(([, ms]) => ms.length);
   return `${groups.map(([s, ms]) => `<h3 class="sub"><a href="#student/${s.id}" style="color:inherit;text-decoration:none">${esc(s.name)}</a><span class="r">${esc(gradeLong(s.grade))}・${ms.length}教材</span></h3>
-      <div class="mats">${ms.map(m => matCard(m, false)).join("")}</div>`).join("") || `<div class="card empty">${q ? "見つかりません" : "まだ教材がありません"}</div>`}`;
+      <div class="mats">${ms.map(matCard).join("")}</div>`).join("") || `<div class="card empty">${q ? "見つかりません" : "学習中のプリントはありません"}</div>`}`;
 }
 
 /* ---------- 学習履歴 ---------- */
@@ -383,8 +442,8 @@ function histTable(recs, showWho) {
   if (!recs.length) return '<div class="card empty">まだ記録はありません</div>';
   return `<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="tbl"><thead><tr><th>日付</th>${showWho ? "<th>生徒</th>" : ""}<th>教材</th><th>学習内容</th></tr></thead><tbody>
     ${recs.map(r => { const s = stu(r.sid), m = mat(r.mid);
-      return `<tr class="clk" data-act="editRec" data-id="${r.id}"><td class="d">${md(r.date)}</td>${showWho ? `<td><b>${esc(s ? s.name : "")}</b></td>` : ""}
-        <td>${esc(m ? m.title : "（削除した教材）")}${r.memo ? `<span class="memo">${esc(r.memo)}</span>` : ""}</td><td class="p">${pg(r.from, r.to)}</td></tr>`; }).join("")}
+      return `<tr class="clk" data-act="editRec" data-id="${r.id}"><td class="d">${md(r.date)}</td>${showWho ? `<td><b>${esc(s ? s.name : r.sid)}</b></td>` : ""}
+        <td>${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<span class="memo">${esc(r.memo)}</span>` : ""}</td><td class="p">${pg(r.from, r.to)}</td></tr>`; }).join("")}
     </tbody></table></div><p class="small muted">行を押すと、記録を直したり消したりできます。</p>`;
 }
 function vHistory() {
@@ -399,20 +458,21 @@ function vHistory() {
 /* ---------- 設定 ---------- */
 function vSettings() {
   return `<h2 class="sec">設定</h2>
+    <h3 class="sub" style="margin-top:0">書きこみの鍵</h3>
+    <div class="card" style="padding:18px"><p class="small" style="margin-top:0;line-height:1.7">今：<b>${tok() ? "鍵が入っています（この端末だけ）" : "鍵は入っていません"}</b><br>授業中の記録・指導メモは GitHub に保存します。そのために1回だけ鍵を入れます。</p>
+      <button type="button" class="btn pri wide" data-act="key">${tok() ? "鍵を入れ直す・確かめる" : "鍵を入れる"}</button></div>
+    <h3 class="sub">生徒の名前（この端末だけ）</h3>
     <div class="card" style="padding:18px">
-      <label class="fld"><span>塾の名前（上の帯に出ます）</span><input type="text" data-in="juku" value="${esc(D.juku || "")}"></label>
-      <label class="fld"><span>「次：」に出すページ数（記録がまだない教材）</span><input type="number" inputmode="numeric" min="1" max="50" data-in="span" value="${D.span || 3}"></label>
+      <p class="small" style="margin-top:0;line-height:1.7">ファイルには呼び名（K・U など）だけを書いています（公開サイトのため）。ここで本名を入れると、<b>この端末の画面だけ</b>本名で出ます。</p>
+      ${D.students.map(s => `<label class="fld" style="grid-template-columns:5em 1fr;align-items:center;display:grid"><span>${esc(s.id)}（${esc(s.grade)}）</span><input type="text" data-name="${esc(s.id)}" value="${esc(L.names[s.id] || "")}" placeholder="本名（なくてもよい）" autocomplete="off"></label>`).join("") || '<p class="small muted">生徒がまだいません</p>'}
+      <div class="menu" style="margin-top:6px"><button type="button" class="btn" data-act="nameCopy">名前をほかの端末に移す（コピー）</button><button type="button" class="btn" data-act="namePaste">コピーした名前を読みこむ</button></div>
     </div>
-    <h3 class="sub">バックアップ（データの保存・復元）</h3>
+    <h3 class="sub">表示</h3>
     <div class="card" style="padding:18px">
-      <p class="small" style="margin-top:0;line-height:1.7">データは<b>この端末のこのブラウザの中だけ</b>に保存されています（インターネットには送っていません）。iPad をなくしたときや、ほかの端末で使うときのために、ときどき<b>ファイルに書き出して</b>おいてください。<br>最後に書き出した日：<b>${D.lastBackup ? mdw(D.lastBackup) : "まだ"}</b></p>
-      <div class="menu"><button type="button" class="btn pri" data-act="backup">バックアップを書き出す</button>
-        <button type="button" class="btn" data-act="restore">バックアップから読みこむ</button></div>
+      <label class="fld"><span>塾の名前（上の帯に出ます）</span><input type="text" data-in="juku" value="${esc(L.juku || "")}"></label>
+      <button type="button" class="btn wide" data-act="reload">最新にする</button>
     </div>
-    <h3 class="sub">データ</h3>
-    <div class="card" style="padding:18px"><p class="small muted" style="margin-top:0">生徒 ${D.students.length}名・教材 ${D.materials.length}件・記録 ${D.records.length}件・メモ ${D.memos.length}件</p>
-      <button type="button" class="btn danger wide" data-act="wipe">データを全部消す</button></div>
-    <p class="small muted" style="margin-top:16px;line-height:1.7">iPad の Safari で開いて「共有 → ホーム画面に追加」すると、アプリのように使えます（ホーム画面から開くと、データが消えにくくなります）。</p>`;
+    <p class="small muted" style="margin-top:16px;line-height:1.7">iPad の Safari で開いて「共有 → ホーム画面に追加」すると、アプリのように使えます。</p>`;
 }
 
 /* ============ 小窓（シート） ============ */
@@ -420,79 +480,55 @@ const SH = $("#sheet");
 function sheet(title, body, foot) {
   SH.innerHTML = `<div class="sh-h"><b>${esc(title)}</b><button type="button" class="icobtn" data-close aria-label="閉じる">✕</button></div><div class="sh-b">${body}</div>${foot ? `<div class="sh-f">${foot}</div>` : ""}`;
   if (!SH.open) SH.showModal();
-  const f = SH.querySelector("[data-first]"); if (f && !matchMedia("(pointer:coarse)").matches) f.focus();
 }
 const closeSheet = () => SH.open && SH.close();
 SH.addEventListener("click", e => { if (e.target === SH || e.target.closest("[data-close]")) closeSheet(); });
 function err(msg) { let p = SH.querySelector(".err"); if (!p) { p = document.createElement("p"); p.className = "err"; SH.querySelector(".sh-b").prepend(p); } p.textContent = msg; }
 function confirmSheet(title, text, okLabel, onOk) {
   sheet(title, `<p style="margin:0;line-height:1.7">${text}</p>`, `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn danger" id="okBtn">${esc(okLabel)}</button>`);
-  $("#okBtn").onclick = onOk;
+  $("#okBtn").onclick = () => busy($("#okBtn"), onOk);
+}
+/* 書きこみ中はボタンを止めて、失敗したら小窓に出す */
+async function busy(btn, fn) {
+  if (!tok()) { closeSheet(); return keySheet(); }
+  const o = btn.textContent; btn.disabled = true; btn.textContent = "保存中…";
+  try { await fn(); } catch (e) { err(e.message || String(e)); }
+  finally { btn.disabled = false; btn.textContent = o; }
 }
 
-/* 生徒の登録・編集 */
-function studentForm(id) {
-  const s = id ? stu(id) : {name: "", grade: "中1", status: "在籍中", note: ""};
-  sheet(id ? "生徒の編集" : "生徒を追加", `
-    <label class="fld"><span>名前</span><input type="text" id="fName" value="${esc(s.name)}" placeholder="例：田中 太郎" data-first autocomplete="off"></label>
-    <div class="two"><label class="fld"><span>学年</span><select id="fGrade">${GRADES.map(g => `<option${g === s.grade ? " selected" : ""}>${g}</option>`).join("")}</select></label>
-      <label class="fld"><span>状態</span><select id="fStat">${["在籍中", "休塾", "退塾"].map(g => `<option${g === (s.status || "在籍中") ? " selected" : ""}>${g}</option>`).join("")}</select></label></div>
-    <label class="fld"><span>メモ（任意）</span><textarea id="fNote" placeholder="例：週2回（月・木）。部活で遅れる日あり">${esc(s.note || "")}</textarea></label>
-    ${id ? '<button type="button" class="btn danger wide" id="delStu">この生徒を削除</button>' : ""}`,
-    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="saveStu">${id ? "保存" : "追加"}</button>`);
-  $("#saveStu").onclick = () => {
-    const name = $("#fName").value.trim(); if (!name) return err("名前を入れてください");
-    const v = {name, grade: $("#fGrade").value, status: $("#fStat").value, note: $("#fNote").value.trim()};
-    if (id) Object.assign(stu(id), v); else { const n = {id: uid(), ...v, at: new Date().toISOString()}; D.students.push(n); id = n.id; }
-    save(); closeSheet(); toast("保存しました"); go("student/" + id);
+/* 生徒の本名（この端末だけ） */
+function nameForm(id) {
+  const s = stu(id);
+  sheet("名前（この端末だけ）", `<p class="small muted" style="margin-top:0;line-height:1.7">呼び名「${esc(id)}」の本名を入れると、この端末の画面だけ本名で出ます（GitHub には送りません）。</p>
+    <label class="fld"><span>本名</span><input type="text" id="nmIn" value="${esc(L.names[id] || "")}" placeholder="例：田中 太郎" autocomplete="off"></label>`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="nmSave">保存</button>`);
+  $("#nmSave").onclick = () => { const v = $("#nmIn").value.trim().slice(0, 30); if (v) L.names[id] = v; else delete L.names[id]; saveL(); s.name = nameOf(id); closeSheet(); render(); toast("保存しました"); };
+}
+/* 鍵 */
+function keySheet() {
+  sheet("書きこみの鍵", `<p class="small" style="margin-top:0;line-height:1.7">進度ボードで使っている鍵（github_pat_…）があれば、それに <b>kiroku</b> を足して使えます。</p>
+    <details open><summary style="font-weight:800;cursor:pointer;margin-bottom:6px">鍵の用意のしかた</summary><ol class="small" style="line-height:1.8;padding-left:1.4em;margin:0 0 12px">
+      <li><b>前に作った鍵がある</b>：<a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub の Fine-grained tokens</a> を開く → その鍵を押す → <b>Edit</b> → Repository access に <b>kiroku</b> を足す → Update。鍵の文字は同じまま使えます（この端末に入っていれば、ここで入れ直さなくてよい）。</li>
+      <li><b>新しく作る</b>：<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">新しい鍵を作る</a> → Repository access「Only select repositories」で <b>kiroku・sugaku・eigo</b> → Permissions の <b>Contents</b> を Read and write → Generate token → 出てきた文字を下に貼る。</li></ol></details>
+    <label class="fld"><span>鍵（入れ直すときだけ）</span><input type="password" id="tkIn" autocomplete="off" placeholder="${tok() ? "入っています。入れ直すときだけ貼る" : "github_pat_…"}"></label>`,
+    `<button type="button" class="btn" data-close>閉じる</button><button type="button" class="btn pri" id="tkSave">保存して確かめる</button>`);
+  $("#tkSave").onclick = async () => {
+    const v = $("#tkIn").value.trim(), old = tok();
+    if (v) { if (!/^(github_pat_|ghp_)/.test(v)) return err("github_pat_ で始まる文字を貼ってください"); try { localStorage.setItem(TK, v); } catch (e) {} }
+    if (!tok()) return err("鍵を貼ってください");
+    const r = await gh(apiPath("records.json") + "?ref=main");
+    if (r.ok) { closeSheet(); toast("鍵が使えます"); LOADED = false; load(); return; }
+    if (v) { try { old ? localStorage.setItem(TK, old) : localStorage.removeItem(TK); } catch (e) {} }
+    err(r.status === 401 ? "この鍵は使えませんでした（まちがい・期限切れ）。" : "この鍵では kiroku を読めません。Repository access に kiroku を足してください。");
   };
-  if (id) $("#delStu").onclick = () => confirmSheet("生徒を削除", `「${esc(s.name)}」と、その生徒の教材・記録・メモをすべて消します。元にもどせません。`, "削除する", () => {
-    D.students = D.students.filter(x => x.id !== id); D.materials = D.materials.filter(x => x.sid !== id);
-    D.records = D.records.filter(x => x.sid !== id); D.memos = D.memos.filter(x => x.sid !== id);
-    save(); closeSheet(); toast("削除しました"); go("students");
-  });
 }
 
-/* 教材の登録・編集 */
-function matForm(id, sid) {
-  if (!id && !sid) return pickStudent("どの生徒の教材ですか？", s => matForm(null, s.id));
-  const m = id ? mat(id) : {subject: "数学", title: "", start: 1, end: "", base: 0, memo: "", status: "学習中"};
-  const s = stu(id ? m.sid : sid);
-  const doneV = id ? done(m) : "";
-  sheet(id ? "教材の編集" : "教材を登録する", `
-    <div class="small muted" style="margin-bottom:10px">${esc(s.name)}（${esc(gradeLong(s.grade))}）</div>
-    <label class="fld"><span>教科</span><select id="mSub">${[...new Set([...SUBJECTS, m.subject])].map(g => `<option${g === m.subject ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
-    <label class="fld"><span>教材名</span><input type="text" id="mTitle" value="${esc(m.title)}" placeholder="例：中学数学ワーク" data-first autocomplete="off"></label>
-    <div class="two"><label class="fld"><span>開始ページ</span><input type="number" inputmode="numeric" id="mStart" value="${m.start}"></label>
-      <label class="fld"><span>最終ページ</span><input type="number" inputmode="numeric" id="mEnd" value="${m.end}" placeholder="120"></label></div>
-    <label class="fld"><span>現在の進捗（何ページまで完了？ まだなら空のまま）</span><input type="number" inputmode="numeric" id="mDone" value="${id && doneV >= m.start ? doneV : ""}" placeholder="例：42"></label>
-    <label class="fld"><span>メモ（任意）</span><input type="text" id="mMemo" value="${esc(m.memo || "")}" placeholder="例：学校の授業に合わせて進める"></label>
-    ${id ? `<label class="fld"><span>状態</span><select id="mStat">${["学習中", "中断"].map(g => `<option${g === (m.status || "学習中") ? " selected" : ""}>${g}</option>`).join("")}</select></label>
-      <button type="button" class="btn danger wide" id="delMat">この教材を削除</button>` : ""}`,
-    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="saveMat">${id ? "保存" : "教材を登録"}</button>`);
-  $("#saveMat").onclick = () => {
-    const title = $("#mTitle").value.trim(), start = parseInt($("#mStart").value, 10), end = parseInt($("#mEnd").value, 10);
-    const dv = $("#mDone").value.trim(), dn = dv === "" ? start - 1 : parseInt(dv, 10);
-    if (!title) return err("教材名を入れてください");
-    if (!(start >= 0) || !(end >= start)) return err("開始ページと最終ページを確かめてください（最終ページ ≧ 開始ページ）");
-    if (!(dn >= start - 1 && dn <= end)) return err(`現在の進捗は ${start}〜${end} の数にしてください`);
-    const v = {subject: $("#mSub").value, title, start, end, base: dn, memo: $("#mMemo").value.trim()};
-    if (id) { Object.assign(m, v, {status: $("#mStat").value}); }
-    else D.materials.push({id: uid(), sid: s.id, ...v, status: "学習中", at: new Date().toISOString()});
-    save(); closeSheet(); toast("保存しました"); if (route().p === "student") render(); else go("student/" + s.id);
-  };
-  if (id) $("#delMat").onclick = () => confirmSheet("教材を削除", `「${esc(m.title)}」と、その記録（${recsOf(id).length}件）を消します。元にもどせません。`, "削除する", () => {
-    D.materials = D.materials.filter(x => x.id !== id); D.records = D.records.filter(x => x.mid !== id);
-    save(); closeSheet(); toast("削除しました"); render();
-  });
-}
-
-/* 生徒をえらぶ・教材をえらぶ（ホームの「学習を記録する」） */
+/* 生徒をえらぶ（ホームの「学習を記録する」） */
 function pickStudent(title, then) {
-  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
-  if (!act.length) { toast("先に生徒を追加してください"); return go("students"); }
-  sheet(title, `<label class="search">${I.search}<input type="search" id="pkQ" placeholder="名前で検索" data-first></label><div class="pick" id="pkL"></div>`);
-  const draw = () => { const q = $("#pkQ").value.trim(); $("#pkL").innerHTML = act.filter(s => !q || s.name.includes(q)).map(s =>
+  const act = D.students.filter(isActive);
+  if (!act.length) return toast("まだ生徒がいません（追加は Claude に頼んでください）");
+  sheet(title, `<label class="search">${I.search}<input type="search" id="pkQ" placeholder="名前で検索"></label><div class="pick" id="pkL"></div>`);
+  const draw = () => { const q = $("#pkQ").value.trim().toLowerCase(); $("#pkL").innerHTML = act.filter(s => !q || (s.name + s.id).toLowerCase().includes(q)).map(s =>
     `<button type="button" class="srow" data-pk="${s.id}"><span class="av sm">${I.person}</span><span class="b"><span class="n" style="font-size:18px">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}</span></span><span class="ch">›</span></button>`).join("") || '<div class="empty">見つかりません</div>'; };
   draw(); $("#pkQ").oninput = draw;
   $("#pkL").onclick = e => { const b = e.target.closest("[data-pk]"); if (b) then(stu(b.dataset.pk)); };
@@ -500,21 +536,21 @@ function pickStudent(title, then) {
 function quickRecord() {
   pickStudent("だれの記録ですか？", s => {
     const ms = matsOf(s.id).filter(m => matStatus(m) === "学習中");
-    if (!ms.length) { sheet(s.name, `<div class="empty">学習中の教材がありません</div>`, `<button type="button" class="btn pri" id="qa">＋ この生徒に教材を追加</button>`); $("#qa").onclick = () => matForm(null, s.id); return; }
+    if (!ms.length) return sheet(s.name, `<div class="empty">学習中のプリントがありません。<br>プリントの追加は Claude に頼んでください。</div>`);
     if (ms.length === 1) return updateSheet(ms[0].id);
-    sheet(`${s.name}：どの教材？`, `<div class="pick">${ms.map(m => { const nx = nextRange(m);
-      return `<button type="button" class="srow" data-pm="${m.id}"><span class="b"><span class="m"><span class="subj">${esc(m.subject)}</span></span><span class="n" style="font-size:19px">${esc(m.title)}</span><span class="m">P.${done(m) < m.start ? "—" : done(m)} / ${m.end}　次：${nx ? pg(nx[0], nx[1]) : "—"}</span></span><span class="ch">›</span></button>`; }).join("")}</div>`);
+    sheet(`${s.name}：どのプリント？`, `<div class="pick">${ms.map(m => { const nx = nextRange(m);
+      return `<button type="button" class="srow" data-pm="${m.id}"><span class="b"><span class="m"><span class="subj">${esc(m.subject || "")}</span></span><span class="n" style="font-size:19px;white-space:normal">${esc(m.title)}</span><span class="m">P.${done(m) < m.start ? "—" : done(m)} / ${m.end}　次：${nx ? pg(nx[0], nx[1]) : "—"}</span></span><span class="ch">›</span></button>`; }).join("")}</div>`);
     SH.querySelector(".pick").onclick = e => { const b = e.target.closest("[data-pm]"); if (b) updateSheet(b.dataset.pm); };
   });
 }
 
-/* ページ進捗の更新（いちばん大事な画面。数タップで記録） */
+/* ページ進捗の更新（数タップで記録） */
 function updateSheet(mid, rid) {
   const m = mat(mid), s = stu(m.sid), r = rid ? D.records.find(x => x.id === rid) : null;
   const nx = nextRange(m) || [m.end, m.end];
-  let A = r ? r.from : nx[0], B = r ? r.to : nx[1];
+  const A = r ? r.from : nx[0], B = r ? r.to : nx[1];
   sheet(r ? "記録を直す" : "ページ進捗の更新", `<div class="up">
-    <div class="who">${esc(s.name)} / ${esc(m.subject)}</div><div class="ttl">${esc(m.title)}</div>
+    <div class="who">${esc(s.name)} / ${esc(m.subject || "")}</div><div class="ttl">${esc(m.title)}</div>
     ${r ? "" : `<div class="now"><span>現在の進捗</span><b>P.${done(m) < m.start ? "—" : done(m)}</b><small>次に取り組むページ：P.${nx[0]}（全 ${m.end} ページ）</small></div>`}
     <div class="fld" style="margin-bottom:6px"><span>今回取り組んだページ</span></div>
     <div class="range">
@@ -522,10 +558,10 @@ function updateSheet(mid, rid) {
       <span class="arrow">→</span>
       <div class="pbox"><span>終了</span><input type="number" inputmode="numeric" id="pB" value="${B}"><div class="pm"><button type="button" data-pb="-1">−</button><button type="button" data-pb="1">＋</button></div></div>
     </div>
-    <div class="quick">${[1, 2, 3, 4, 5, 10].map(n => `<button type="button" data-pn="${n}">${n}ページ</button>`).join("")}</div>
+    <div class="quick">${[1, 2, 3, 4].filter(n => n < m.end - m.start + 1).map(n => `<button type="button" data-pn="${n}">${n}ページ</button>`).join("")}<button type="button" data-pend="1">最後まで（P.${m.end}）</button></div>
     <div class="result"><span>今回の学習結果</span><b id="pRes"></b></div>
     <div class="two"><label class="fld"><span>日付</span><input type="date" id="pDate" value="${r ? r.date : iso()}"></label><div></div></div>
-    <label class="fld"><span>指導メモ（任意）</span><input type="text" id="pMemo" value="${esc(r ? r.memo || "" : "")}" placeholder="例：一次関数のグラフは理解できている。" autocomplete="off"></label>
+    <label class="fld"><span>指導メモ（任意・本名は書かない）</span><input type="text" id="pMemo" value="${esc(r ? r.memo || "" : "")}" placeholder="例：一次関数のグラフは理解できている。" autocomplete="off"></label>
     ${r ? '<button type="button" class="btn danger wide" id="delRec">この記録を消す</button>' : ""}</div>`,
     `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn blue" id="saveRec" style="font-size:18px">学習記録を保存</button>`);
   const a = $("#pA"), b = $("#pB");
@@ -537,56 +573,35 @@ function updateSheet(mid, rid) {
     if (db) { b.value = clamp(+b.value + +db.dataset.pb); if (+b.value < +a.value) a.value = b.value; }
     show();
   };
-  SH.querySelector(".quick").onclick = e => { const q = e.target.closest("[data-pn]"); if (q) { b.value = clamp(+a.value + +q.dataset.pn - 1); show(); } };
+  SH.querySelector(".quick").onclick = e => { const q = e.target.closest("[data-pn]"), en = e.target.closest("[data-pend]");
+    if (q) b.value = clamp(+a.value + +q.dataset.pn - 1); if (en) b.value = m.end; show(); };
   a.oninput = b.oninput = show; show();
   $("#saveRec").onclick = () => {
     const x = parseInt(a.value, 10), y = parseInt(b.value, 10), date = $("#pDate").value || iso();
     if (!(x >= m.start && y <= m.end && y >= x)) return err(`ページは ${m.start}〜${m.end} の間で、開始 ≦ 終了 にしてください`);
     const v = {from: x, to: y, date, memo: $("#pMemo").value.trim()};
-    if (r) Object.assign(r, v); else D.records.push({id: uid(), sid: s.id, mid, ...v, at: new Date().toISOString()});
-    save(); closeSheet(); toast(r ? "直しました" : `${s.name}：${pg(x, y)} を記録しました`); render();
+    busy($("#saveRec"), async () => {
+      if (r) await commit(d => { const t = d.records.find(z => z.id === r.id); if (!t) throw new Error("その記録はもうありません"); Object.assign(t, v); }, `記録を直す（学習管理）：${s.id} ${m.title} ${pg(x, y)}`);
+      else { const n = {id: uid(), sid: s.id, mid, ...v, at: new Date().toISOString()}; await commit(d => { d.records.push(n); }, `記録（学習管理）：${s.id} ${date} ${m.title} ${pg(x, y)}`); }
+      closeSheet(); toast(r ? "直しました" : `${s.name}：${pg(x, y)} を記録しました`); render();
+    });
   };
-  if (r) $("#delRec").onclick = () => confirmSheet("記録を消す", `${md(r.date)} ${esc(m.title)} ${pg(r.from, r.to)} の記録を消します。`, "消す", () => {
-    D.records = D.records.filter(x => x.id !== r.id); save(); closeSheet(); toast("消しました"); render();
+  if (r) $("#delRec").onclick = () => confirmSheet("記録を消す", `${md(r.date)} ${esc(m.title)} ${pg(r.from, r.to)} の記録を消します。`, "消す", async () => {
+    await commit(d => { d.records = d.records.filter(z => z.id !== r.id); }, `記録を消す（学習管理）：${s.id} ${r.date} ${m.title}`);
+    closeSheet(); toast("消しました"); render();
   });
 }
 
-/* ============ バックアップ ============ */
-function backup() {
-  const blob = new Blob([JSON.stringify(D, null, 1)], {type: "application/json"});
-  const name = `gakushu-kanri-${iso()}.json`;
-  const file = new File([blob], name, {type: "application/json"});
-  const done_ = () => { D.lastBackup = iso(); save(); render(); toast("書き出しました"); };
-  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files: [file]})) {
-    navigator.share({files: [file], title: name}).then(done_).catch(() => {});
-  } else {
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); done_();
-  }
-}
-$("#fileIn").addEventListener("change", async e => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  try {
-    const x = JSON.parse(await f.text());
-    if (!x || x.v !== 1 || !Array.isArray(x.students)) throw 0;
-    confirmSheet("バックアップから読みこむ", `生徒 ${x.students.length}名・教材 ${(x.materials || []).length}件・記録 ${(x.records || []).length}件のデータで、<b>いまのデータを置きかえます</b>。`, "置きかえる", () => {
-      D = {...empty(), ...x}; save(); closeSheet(); toast("読みこみました"); go("home");
-    });
-  } catch (er) { toast("このファイルは読みこめませんでした"); }
-});
-
-/* お試しのサンプル */
-function sample() {
-  const t = new Date(), d = n => iso(new Date(t.getTime() - n * 864e5));
-  const S = [["田中 太郎", "中2"], ["佐藤 花子", "中1"], ["山本 健太", "高1"], ["鈴木 美咲", "中3"]].map(([name, grade]) => ({id: uid(), name, grade, status: "在籍中", note: "", at: new Date().toISOString()}));
-  D.students.push(...S);
-  const M = [[0, "数学", "中学数学ワーク", 1, 120, 37], [0, "英語", "中学英単語帳", 1, 160, 26], [1, "数学", "計算ドリル", 1, 80, 12], [2, "数学", "数学Ⅰ 問題集", 1, 100, 40], [3, "理科", "理科のまとめ", 1, 100, 62]]
-    .map(([i, subject, title, start, end, base]) => ({id: uid(), sid: S[i].id, subject, title, start, end, base, memo: "", status: "学習中", at: new Date().toISOString()}));
-  D.materials.push(...M);
-  const R = [[0, 38, 40, 5], [0, 41, 41, 3], [0, 42, 42, 0], [1, 27, 28, 0], [2, 13, 15, 2], [4, 63, 65, 1]]
-    .map(([i, from, to, ago]) => ({id: uid(), sid: M[i].sid, mid: M[i].id, from, to, date: d(ago), memo: "", at: new Date(t.getTime() - ago * 864e5).toISOString()}));
-  D.records.push(...R);
-  save(); toast("サンプルを入れました（設定の「データを全部消す」で消せます）"); render();
+/* 名前をほかの端末に移す */
+const nameCode = () => "学習管理の名前:" + btoa(unescape(encodeURIComponent(JSON.stringify(L.names))));
+function namePaste() {
+  sheet("コピーした名前を読みこむ", `<label class="fld"><span>ほかの端末でコピーした文字を貼る</span><textarea id="ncIn"></textarea></label>`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="ncGo">読みこむ</button>`);
+  $("#ncGo").onclick = () => {
+    const m = $("#ncIn").value.match(/学習管理の名前:([A-Za-z0-9+/=]+)/);
+    try { const o = JSON.parse(decodeURIComponent(escape(atob(m[1])))); L.names = {...L.names, ...o}; saveL(); D.students.forEach(x => { x.name = nameOf(x.id); }); closeSheet(); render(); toast("読みこみました"); }
+    catch (e) { err("読みこめませんでした。コピーした文字をそのまま貼ってください"); }
+  };
 }
 
 /* ============ 操作 ============ */
@@ -597,31 +612,45 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-act]"); if (!a || SH.contains(a)) return;
   const k = a.dataset.act;
   if (k === "quick") quickRecord();
-  else if (k === "addStudent") studentForm(null);
-  else if (k === "editStudent") studentForm(a.dataset.id);
-  else if (k === "addMat") matForm(null, a.dataset.sid);
-  else if (k === "editMat") { e.stopPropagation(); matForm(a.dataset.id); }
   else if (k === "update") updateSheet(a.dataset.id);
   else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
-  else if (k === "addMemo") { const t = $("#memoIn").value.trim(); if (!t) return toast("メモを入れてください"); D.memos.push({id: uid(), sid: a.dataset.sid, date: iso(), text: t, at: new Date().toISOString()}); save(); render(); toast("メモを残しました"); }
-  else if (k === "delMemo") confirmSheet("メモを消す", "このメモを消します。", "消す", () => { D.memos = D.memos.filter(x => x.id !== a.dataset.id); save(); closeSheet(); render(); });
-  else if (k === "backup") backup();
-  else if (k === "restore") $("#fileIn").click();
-  else if (k === "sample") sample();
-  else if (k === "wipe") confirmSheet("データを全部消す", "生徒・教材・記録・メモをすべて消します。<b>元にもどせません。</b>先にバックアップを書き出しておくと安心です。", "全部消す", () => { const j = D.juku; D = empty(); D.juku = j; save(); closeSheet(); toast("消しました"); go("home"); });
+  else if (k === "nameForm") nameForm(a.dataset.id);
+  else if (k === "key") keySheet();
+  else if (k === "reload") { LOADED = false; render(); load(); }
+  else if (k === "addMemo") {
+    const t = $("#memoIn").value.trim(); if (!t) return toast("メモを入れてください");
+    if (!tok()) return keySheet();
+    const n = {id: uid(), sid: a.dataset.sid, date: iso(), text: t, at: new Date().toISOString()};
+    a.disabled = true; a.textContent = "保存中…";
+    commit(d => { d.memos.push(n); }, `指導メモ（学習管理）：${n.sid} ${n.date}`).then(() => { render(); toast("メモを残しました"); })
+      .catch(er => { a.disabled = false; a.textContent = "メモを残す"; toast(er.message || String(er)); });
+  }
+  else if (k === "delMemo") confirmSheet("メモを消す", "このメモを消します。", "消す", async () => {
+    await commit(d => { d.memos = d.memos.filter(x => x.id !== a.dataset.id); }, "指導メモを消す（学習管理）");
+    closeSheet(); render();
+  });
+  else if (k === "nameCopy") {
+    const c = nameCode();
+    (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => toast("コピーしました。ほかの端末で「読みこむ」に貼ってください"))
+      .catch(() => sheet("この文字をコピー", `<textarea class="fld" style="width:100%;min-height:100px">${esc(c)}</textarea>`));
+  }
+  else if (k === "namePaste") namePaste();
 });
 document.addEventListener("input", e => {
+  const nmk = e.target.dataset && e.target.dataset.name;
+  if (nmk) { const v = e.target.value.trim().slice(0, 30); if (v) L.names[nmk] = v; else delete L.names[nmk]; saveL(); const s = stu(nmk); if (s) s.name = nameOf(nmk); return; }
   const k = e.target.dataset && e.target.dataset.in; if (!k) return;
   if (k === "q" || k === "mq") { UI[k] = e.target.value; const l = $("#lst"); if (l) l.innerHTML = k === "q" ? studentsList() : materialsList(); }
   else if (k === "hs") { UI.hs = e.target.value; render(); }
-  else if (k === "juku") { D.juku = e.target.value.trim(); save(); $("#juku").textContent = D.juku; }
-  else if (k === "span") { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 50) { D.span = v; save(); } }
+  else if (k === "juku") { L.juku = e.target.value.trim(); saveL(); $("#juku").textContent = L.juku; }
+  else if (k === "span") { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 50) { L.span = v; saveL(); } }
 });
 let tt;
-function toast(x) { const n = $("#toast"); n.textContent = x; n.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => n.classList.remove("on"), 2600); }
-/* ほかのタブで変えたときに合わせる */
-window.addEventListener("storage", e => { if (e.key === KEY) { D = loadData(); render(); } });
-render();
+function toast(x) { const n = $("#toast"); n.textContent = x; n.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => n.classList.remove("on"), 2800); }
+/* しばらく閉じていて開きなおしたら、最新にする */
+let hid = 0;
+document.addEventListener("visibilitychange", () => { if (document.hidden) hid = Date.now(); else if (hid && Date.now() - hid > 3 * 60e3) load(); });
+render(); load();
 </script>
 </body>
 </html>
