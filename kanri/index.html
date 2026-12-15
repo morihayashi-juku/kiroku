@@ -139,7 +139,7 @@ h3.sub .r{margin-left:auto;font-size:14px;color:var(--sub);font-weight:600}
 .filters select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 /* 下のタブ */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex}
-.bnav a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:14px;text-decoration:none;color:var(--sub);font-size:13px;font-weight:700}
+.bnav a{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:14px;text-decoration:none;color:var(--sub);font-size:13px;font-weight:700}
 .bnav a[aria-current]{color:var(--blue);background:var(--blue-s)}
 /* 小窓（シート） */
 dialog.sheet{border:0;padding:0;border-radius:22px;width:min(620px,96vw);max-height:92vh;background:var(--card);color:var(--ink)}
@@ -352,6 +352,7 @@ const I = {
   book: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/><path d="M12 6v14"/></svg>',
   hist: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>',
   person: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  cal: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
 };
 const askClaude = t => `<div class="card empty small" style="margin-top:14px">${t}</div>`;
@@ -365,13 +366,13 @@ function render() {
   const r = route();
   $("#juku").textContent = L.juku || "";
   const tab = r.p === "student" ? "students" : r.p;
-  $("#bnav").innerHTML = [["home", "ホーム", I.home], ["students", "生徒管理", I.users], ["materials", "教材管理", I.book], ["history", "学習履歴", I.hist]]
+  $("#bnav").innerHTML = [["home", "ホーム", I.home], ["lesson", "授業", I.cal], ["students", "生徒管理", I.users], ["materials", "教材管理", I.book], ["history", "学習履歴", I.hist]]
     .map(([h, l, ic]) => `<a href="#${h}"${tab === h ? ' aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("");
   if (r.p !== "settings" && !LOADED) {
     $("#main").innerHTML = LOADERR ? `<div class="card empty">${esc(LOADERR)}<br><button type="button" class="btn" data-act="reload" style="margin-top:12px">もう一度読みこむ</button></div>` : '<div class="card empty">読みこみ中…</div>';
     return;
   }
-  const V = {home: vHome, students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: vHistory, settings: vSettings}[r.p] || vHome;
+  const V = {home: vHome, lesson: () => vLesson(r.a), students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: vHistory, settings: vSettings}[r.p] || vHome;
   $("#main").innerHTML = V();
 }
 
@@ -403,6 +404,46 @@ function vHome() {
     ${wait.length ? `<div class="list">${wait.map(stuRow).join("")}</div>` : '<div class="card empty">確認待ちの生徒はいません</div>'}
   </div></div>
   ${D.students.length ? "" : askClaude("まだ生徒が登録されていません。<br>生徒やプリントの追加は、Claude に「中2の○○さんを追加して」のように頼んでください。")}`;
+}
+
+/* ---------- 授業（曜日ごとのこたえ。12/15 先生の希望） ----------
+   中学＝月・木、高校＝火・金。その曜日に来る学年の生徒の「まだ済んでいないプリント」を出す。
+   プリントの曜日：materials の day（mon/tue/thu/fri）か、note の頭の「月 」「木 12/17」などで決まる。
+   曜日が書いていないもの（宿題など）は、その学年のどの授業日にも出す。 */
+const DAYS = [["mon", "月", 1], ["tue", "火", 2], ["thu", "木", 4], ["fri", "金", 5]];
+const DAYGRADE = {mon: /^中/, thu: /^中/, tue: /^高/, fri: /^高/};
+const JD = {"月": "mon", "火": "tue", "木": "thu", "金": "fri"};
+function matDay(m) { if (m.day) return m.day; const x = (m.note || "").match(/^([月火木金])(\s|曜|$)/); return x ? JD[x[1]] : ""; }
+function defaultDay() { const t = new Date().getDay(); for (let i = 0; i < 7; i++) { const d = DAYS.find(x => x[2] === (t + i) % 7); if (d) return d[0]; } return "mon"; }
+function dayPrints(day, students) {
+  const m = new Map();
+  for (const s of students) for (const x of matsOf(s.id)) {
+    if (matStatus(x) !== "学習中") continue;
+    const md_ = matDay(x); if (md_ && md_ !== day) continue;
+    const key = x.pdf || x.id;
+    if (!m.has(key)) m.set(key, {url: x.pdf, ans: x.ans, title: x.title, subject: x.subject, pages: x.end - x.start + 1, who: [], copies: 0, mids: []});
+    const e = m.get(key); e.who.push(s.name); e.copies++; e.mids.push(x.id);
+  }
+  return [...m.values()];
+}
+function vLesson(day) {
+  if (!DAYGRADE[day]) day = defaultDay();
+  const lab = DAYS.find(d => d[0] === day)[1];
+  const act = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade));
+  const gs = GRADES.filter(g => act.some(s => s.grade === g));
+  const all = dayPrints(day, act), an = ansList(all);
+  const tabs = `<div class="chips">${DAYS.map(([k, l]) => `<button type="button" class="chip" data-go="lesson/${k}" aria-pressed="${k === day}" style="min-width:64px;font-size:17px">${l}</button>`).join("")}</div>`;
+  const grade = g => { const ss = act.filter(s => s.grade === g), ps = dayPrints(day, ss), a = ansList(ps);
+    return `<div class="card gblk"><div class="h"><b>${esc(g)}</b><span>${ss.map(s => esc(s.name)).join("・")}</span></div>
+      ${ps.length ? ps.map(p => `<div class="prow"><span class="t">${esc(p.title)}<small>${esc(p.subject || "")}・${esc(p.who.join("・"))}${p.pages ? "・" + p.pages + "ページ" : ""}</small></span>
+        ${p.url ? `<button type="button" class="sbtn" data-act="view" data-url="${esc(p.url)}" data-title="${esc(p.title)}">見る</button>` : ""}
+        ${p.ans ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(p.ans)}" data-title="${esc(p.title)}（こたえ）">こたえ</button>` : ""}</div>`).join("")
+        : '<div class="empty" style="padding:12px">この曜日の、まだ済んでいないプリントはありません</div>'}
+      ${a.length ? `<div class="bt" style="margin-top:10px"><button type="button" class="btn red" data-act="ansDay" data-day="${day}" data-g="${esc(g)}">${esc(g)}のこたえを見る（${a.length}）</button></div>` : ""}</div>`; };
+  return `<h2 class="sec">授業<span class="cnt">${lab}曜・${/中/.test(DAYGRADE[day].source) ? "中学生" : "高校生"}</span></h2>${tabs}
+    <button type="button" class="btn red wide" data-act="ansDay" data-day="${day}" style="min-height:58px;font-size:18px;margin-bottom:14px"${an.length ? "" : " disabled"}>${lab}曜のこたえを見る（${an.length}）</button>
+    ${gs.map(grade).join("") || `<div class="card empty">${lab}曜に来る生徒はいません</div>`}
+    <p class="small muted">済んだプリントは出ません（進捗の記録で最後まで、または「全部済」）。曜日が決まっていないプリント（宿題など）は、その学年のどの授業日にも出ます。</p>`;
 }
 
 /* ---------- 生徒一覧 ---------- */
@@ -830,6 +871,7 @@ document.addEventListener("click", e => {
   else if (k === "view") openViewer([{url: a.dataset.url, title: a.dataset.title || ""}]);
   else if (k === "print1") printSheet("印刷", [{url: a.dataset.url, title: a.dataset.title || "", copies: 1}]);
   else if (k === "printGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); printSheet(`${a.dataset.g} のプリントを印刷`, openPrints(ss)); }
+  else if (k === "ansDay") { const day = a.dataset.day, g = a.dataset.g; const ss = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!g || s.grade === g)); openViewer(ansList(dayPrints(day, ss))); }
   else if (k === "ansGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); openViewer(ansList(openPrints(ss))); }
   else if (k === "printStu") { const s = stu(a.dataset.id); printSheet(`${s.name} のプリントを印刷`, openPrints([s])); }
   else if (k === "ansStu") { const s = stu(a.dataset.id); openViewer(ansList(openPrints([s]))); }
