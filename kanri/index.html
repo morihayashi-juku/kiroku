@@ -260,6 +260,10 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 /* ---------- この端末だけの設定（塾名・次のページ数・生徒の本名） ---------- */
 let L = (() => { try { return {juku: "いつき塾", span: 3, names: {}, ...JSON.parse(localStorage.getItem(LK) || "{}")}; } catch (e) { return {juku: "いつき塾", span: 3, names: {}}; } })();
 const saveL = () => { try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {} };
+/* 12/15 に呼び名を「学年＋名字と名前のイニシャル」に変えた。前の呼び名で入れた本名を新しい呼び名へ移す（1回だけ） */
+(() => { const MV = {"K": "中1HK", "U": "中1KU", "Y": "中1TY", "R": "高1MR", "高2K": "高2TK"}; let ch = false;
+  for (const [o, n] of Object.entries(MV)) if (L.names[o] && !L.names[n]) { L.names[n] = L.names[o]; delete L.names[o]; ch = true; }
+  if (ch) saveL(); })();
 const nameOf = id => (L.names[id] || "").trim() || id;
 
 /* ---------- GitHub ---------- */

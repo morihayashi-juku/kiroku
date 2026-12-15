@@ -3,34 +3,34 @@
  "updated": "2026-12-15",
  "students": [
   {
-   "id": "K",
+   "id": "中1HK",
    "grade": "中1",
    "status": "在籍中",
    "note": "月・木"
   },
   {
-   "id": "U",
+   "id": "中1KU",
    "grade": "中1",
    "status": "在籍中",
    "note": "月・木"
   },
   {
-   "id": "Y",
+   "id": "中1TY",
    "grade": "中1",
    "status": "在籍中",
    "note": "木のみ（宿題あり）"
   },
   {
-   "id": "R",
+   "id": "高1MR",
    "grade": "高1",
    "status": "在籍中",
    "note": "火・金"
   },
   {
-   "id": "高2K",
+   "id": "高2TK",
    "grade": "高2",
    "status": "在籍中",
-   "note": "火・金（中1の K と同じイニシャルなので、呼び名に学年を付けた）"
+   "note": "火・金"
   }
  ]
 }

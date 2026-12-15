@@ -3,8 +3,8 @@
  "updated": "2026-12-15",
  "materials": [
   {
-   "id": "K-1217-yougo2",
-   "sid": "K",
+   "id": "中1HK-1217-yougo2",
+   "sid": "中1HK",
    "subject": "数学",
    "title": "図形の用語・記号を覚える（3回目）＋加減と乗除の計算",
    "start": 1,
@@ -16,8 +16,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "K-1218-sugaku-hw",
-   "sid": "K",
+   "id": "中1HK-1218-sugaku-hw",
+   "sid": "中1HK",
    "subject": "数学",
    "title": "宿題 図形のことば＋計算（6日分・2回目）",
    "start": 1,
@@ -29,8 +29,8 @@
    "note": "宿題 12/18〜12/23（1日1ページ）"
   },
   {
-   "id": "K-1217-tango",
-   "sid": "K",
+   "id": "中1HK-1217-tango",
+   "sid": "中1HK",
    "subject": "英語",
    "title": "単語20個をおぼえよう ②",
    "start": 1,
@@ -42,8 +42,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "K-1217-tango-test",
-   "sid": "K",
+   "id": "中1HK-1217-tango-test",
+   "sid": "中1HK",
    "subject": "英語",
    "title": "単語20問テスト",
    "start": 1,
@@ -55,8 +55,8 @@
    "note": "木 12/17（授業の最後）"
   },
   {
-   "id": "K-1218-eigo-hw",
-   "sid": "K",
+   "id": "中1HK-1218-eigo-hw",
+   "sid": "中1HK",
    "subject": "英語",
    "title": "単語の宿題（6日分）",
    "start": 1,
@@ -68,8 +68,8 @@
    "note": "宿題 12/18〜12/23（A4 1枚に2日分）"
   },
   {
-   "id": "U-1217-yougo2",
-   "sid": "U",
+   "id": "中1KU-1217-yougo2",
+   "sid": "中1KU",
    "subject": "数学",
    "title": "図形の用語・記号を覚える（3回目）＋比例の定着",
    "start": 1,
@@ -81,8 +81,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "U-1217-tango",
-   "sid": "U",
+   "id": "中1KU-1217-tango",
+   "sid": "中1KU",
    "subject": "英語",
    "title": "単語20個をおぼえよう ②",
    "start": 1,
@@ -94,8 +94,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "U-1217-tango-test",
-   "sid": "U",
+   "id": "中1KU-1217-tango-test",
+   "sid": "中1KU",
    "subject": "英語",
    "title": "単語20問テスト",
    "start": 1,
@@ -107,8 +107,8 @@
    "note": "木 12/17（授業の最後）"
   },
   {
-   "id": "U-1218-eigo-hw",
-   "sid": "U",
+   "id": "中1KU-1218-eigo-hw",
+   "sid": "中1KU",
    "subject": "英語",
    "title": "単語の宿題（6日分）",
    "start": 1,
@@ -120,8 +120,8 @@
    "note": "宿題 12/18〜12/23（A4 1枚に2日分）"
   },
   {
-   "id": "Y-1217-yougo2",
-   "sid": "Y",
+   "id": "中1TY-1217-yougo2",
+   "sid": "中1TY",
    "subject": "数学",
    "title": "図形の用語・記号を覚える（3回目）＋比例の定着",
    "start": 1,
@@ -133,8 +133,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "Y-1218-sugaku-hw",
-   "sid": "Y",
+   "id": "中1TY-1218-sugaku-hw",
+   "sid": "中1TY",
    "subject": "数学",
    "title": "宿題 図形のことば＋比例（6日分・2回目）",
    "start": 1,
@@ -146,8 +146,8 @@
    "note": "宿題 12/18〜12/23（1日1ページ）"
   },
   {
-   "id": "Y-1217-sanshou2",
-   "sid": "Y",
+   "id": "中1TY-1217-sanshou2",
+   "sid": "中1TY",
    "subject": "英語",
    "title": "三人称単数をもう一度（授業プリント）",
    "start": 1,
@@ -159,8 +159,8 @@
    "note": "木 12/17"
   },
   {
-   "id": "Y-1218-eigo-hw",
-   "sid": "Y",
+   "id": "中1TY-1218-eigo-hw",
+   "sid": "中1TY",
    "subject": "英語",
    "title": "三人称単数をもう一度（宿題 6日分）",
    "start": 1,
