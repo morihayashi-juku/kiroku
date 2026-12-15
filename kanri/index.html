@@ -223,6 +223,9 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 .bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
 .bigchips .chip{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding:0 4px}
+/* こたえを「しまう」と右下に出るボタン（押すと、さっきのこたえ・ページの場所にもどる） */
+#vfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;min-height:58px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgb(0 0 0/.25);display:flex;align-items:center;gap:6px}
+#vfab small{font-size:13px;opacity:.9}
 </style>
 </head>
 <body>
@@ -232,7 +235,8 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 <nav class="bnav" id="bnav"></nav>
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast"></div>
-<dialog id="viewer"><div class="vh"><div class="vt" id="vt"></div><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vClose" style="min-width:64px">閉じる</button></div><div class="vb" id="vb"></div></dialog>
+<dialog id="viewer"><div class="vh"><div class="vt" id="vt"></div><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vWin" style="min-width:64px;font-size:13px">別画面</button><button type="button" class="z" id="vMin" style="min-width:64px;font-size:14px">しまう</button><button type="button" class="z" id="vClose" style="min-width:58px;font-size:14px">閉じる</button></div><div class="vb" id="vb"></div></dialog>
+<button type="button" id="vfab" hidden>こたえ<small id="vfabN"></small></button>
 <div id="print-root"></div>
 
 
@@ -793,10 +797,13 @@ async function drawPage(url, n, w, ratio) {
   const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
   await pgp.render({canvasContext: cx, viewport: vp}).promise; return c;
 }
+let VSCROLL = 0;
+$("#vfab").addEventListener("click", () => { if (!VL.length) return; $("#vfab").hidden = true; VW.showModal(); requestAnimationFrame(() => { $("#vb").scrollTop = VSCROLL; }); });
 const VW = $("#viewer"), ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2];
 let VL = [], VI = 0, VTOK = 0, ZM = (() => { try { const z = +localStorage.getItem("kanri-zoom"); return ZOOMS.includes(z) ? z : 1; } catch (e) { return 1; } })();
 function openViewer(list, i = 0) {
   if (!list.length) return;
+  $("#vfab").hidden = true;
   VL = list; VI = i;
   $("#vt").innerHTML = list.map((x, k) => `<button type="button" data-vi="${k}">${esc((x.who ? x.who + "・" : "") + x.title)}</button>`).join("");
   VW.showModal(); drawViewer();
@@ -814,7 +821,13 @@ async function drawViewer() {
 VW.addEventListener("click", e => {
   const v = e.target.closest("[data-vi]"); if (v) { VI = +v.dataset.vi; drawViewer(); return; }
   const z = e.target.closest("[data-z]"); if (z) { ZM = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(ZM) + +z.dataset.z))]; try { localStorage.setItem("kanri-zoom", ZM); } catch (er) {} drawViewer(); return; }
-  if (e.target.id === "vClose") { VTOK++; VW.close(); $("#vb").innerHTML = ""; }
+  if (e.target.id === "vClose") { VTOK++; VW.close(); $("#vb").innerHTML = ""; VL = []; $("#vfab").hidden = true; }
+  if (e.target.id === "vMin") { VSCROLL = $("#vb").scrollTop; VW.close(); $("#vfabN").textContent = VL.length > 1 ? `（${VI + 1}/${VL.length}）` : ""; $("#vfab").hidden = false; }
+  if (e.target.id === "vWin") {
+    /* 別の画面（新しいタブ）で開く。iPad なら Safari のタブを並べて（Split View）、こたえを見ながら印刷できる */
+    const w = window.open("viewer.html#" + encodeURIComponent(JSON.stringify({i: VI, list: VL.map(x => ({url: x.url, title: x.title, who: x.who || ""}))})), "kanri-answers");
+    if (!w) toast("新しい画面を開けませんでした（ポップアップの設定を確かめてください）");
+  }
 });
 /* 印刷：えらんで部数を決める → PDF を画像にして印刷画面 */
 function printSheet(title, list) {
