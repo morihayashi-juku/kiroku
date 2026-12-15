@@ -32,6 +32,9 @@ a{color:inherit}
 [data-k=en]{--c:var(--en)}[data-k=ma]{--c:var(--ma)}[data-k=sha]{--c:var(--sha)}
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:10px max(3vw,12px)}
 .row1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* 生徒の棚（アプリの形）のホームにもどるボタン（12/15 先生の希望） */
+.homebtn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;font-size:15px;flex:none}
+.homebtn .ic{font-size:20px;line-height:1}
 .today{margin-right:auto;display:grid;gap:0}
 .today h1{font-size:13px;font-weight:700;color:var(--sub);font-family:"BIZ UDPGothic",sans-serif}
 .dt{font:900 30px/1.15 "Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
@@ -231,6 +234,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max
 </style></head><body>
 <div class="top">
   <div class="row1">
+    <a class="homebtn" href="../tana/" id="goHome" aria-label="生徒の棚のホームにもどる"><span class="ic">⌂</span><span>ホーム</span></a>
     <div class="today"><h1>プリント進度ボード</h1><div class="dt" id="todayDt"></div><div class="tc" id="todayCome"></div></div>
     <div class="rt"><nav class="tabs" aria-label="表示の切りかえ"><a href="#now" id="tNow">いまどこ</a><a href="#tana" id="tTana">生徒の棚</a><a href="#viz" id="tViz">見える化</a><a href="#cal" id="tCal">カレンダー</a><a href="#log" id="tLog">記録</a><a href="#find" id="tFind">プリントをさがす</a></nav>
     <span class="stamp-t"><span id="loadedAt"></span><button class="lk" id="reload" type="button">最新にする</button><button class="lk" id="openSet" type="button">設定</button></span></div>
@@ -242,6 +246,7 @@ footer{color:var(--sub);font-size:13px;text-align:center;padding:0 16px 30px;max
 <div class="modal" id="modal" hidden></div>
 <div class="note" id="note" hidden role="status"></div>
 <script src="../tana/tana.js"></script>
+<script>document.addEventListener('click',e=>{if(e.target.closest('#goHome')){try{localStorage.setItem('tana-view','"home"')}catch(x){}}});</script>
 <script>
 {
 /* 読みに行く教材サイト。教科を足すときはここに1つ足す */
