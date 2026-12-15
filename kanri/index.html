@@ -490,7 +490,7 @@ function gradeBlocks() {
 function vStudents() {
   if (!LVS.includes(UI.lv)) UI.lv = "すべて";
   return `<div class="chips bigchips">${LVS.map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
-    ${gradeBlocks()}<h2 class="sec" style="margin-top:22px">生徒一覧<span class="cnt">${D.students.filter(inLv).length}名</span></h2>
+    <h2 class="sec" style="margin-top:6px">生徒一覧<span class="cnt">${D.students.filter(inLv).length}名</span></h2>
     <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
     <div id="lst">${studentsList()}</div>
     ${askClaude("生徒の追加・学年や状態（休塾・退塾）の変更は、Claude に頼んでください。")}`;
