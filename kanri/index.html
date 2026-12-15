@@ -426,22 +426,30 @@ function dayPrints(day, students) {
   }
   return [...m.values()];
 }
+/* 教科ごとに分ける（12/15 先生の希望「中学の答えは英語と数学で分けて」）。並びは 英語 → 数学 → ほか */
+const SUBJORDER = ["英語", "数学", "国語", "理科", "社会", "その他"];
+const subjects = ps => [...new Set(ps.map(p => p.subject || "その他"))].sort((x, y) => (SUBJORDER.indexOf(x) + 99) % 99 - (SUBJORDER.indexOf(y) + 99) % 99);
 function vLesson(day) {
   if (!DAYGRADE[day]) day = defaultDay();
   const lab = DAYS.find(d => d[0] === day)[1];
   const act = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade));
   const gs = GRADES.filter(g => act.some(s => s.grade === g));
-  const all = dayPrints(day, act), an = ansList(all);
+  const all = dayPrints(day, act);
   const tabs = `<div class="chips">${DAYS.map(([k, l]) => `<button type="button" class="chip" data-go="lesson/${k}" aria-pressed="${k === day}" style="min-width:64px;font-size:17px">${l}</button>`).join("")}</div>`;
-  const grade = g => { const ss = act.filter(s => s.grade === g), ps = dayPrints(day, ss), a = ansList(ps);
-    return `<div class="card gblk"><div class="h"><b>${esc(g)}</b><span>${ss.map(s => esc(s.name)).join("・")}</span></div>
-      ${ps.length ? ps.map(p => `<div class="prow"><span class="t">${esc(p.title)}<small>${esc(p.subject || "")}・${esc(p.who.join("・"))}${p.pages ? "・" + p.pages + "ページ" : ""}</small></span>
+  const ansBtn = (ps, sub, g, big) => { const n = ansList(ps.filter(p => (p.subject || "その他") === sub)).length;
+    return n ? `<button type="button" class="btn red" data-act="ansDay" data-day="${day}" data-sub="${esc(sub)}"${g ? ` data-g="${esc(g)}"` : ""}${big ? ' style="min-height:58px;font-size:18px"' : ""}>${g ? esc(g) + " " : lab + "曜 "}${esc(sub)}のこたえ（${n}）</button>` : ""; };
+  const top = subjects(all).map(sub => ansBtn(all, sub, "", true)).filter(Boolean);
+  const row = p => `<div class="prow"><span class="t">${esc(p.title)}<small>${esc(p.who.join("・"))}${p.pages ? "・" + p.pages + "ページ" : ""}</small></span>
         ${p.url ? `<button type="button" class="sbtn" data-act="view" data-url="${esc(p.url)}" data-title="${esc(p.title)}">見る</button>` : ""}
-        ${p.ans ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(p.ans)}" data-title="${esc(p.title)}（こたえ）">こたえ</button>` : ""}</div>`).join("")
-        : '<div class="empty" style="padding:12px">この曜日の、まだ済んでいないプリントはありません</div>'}
-      ${a.length ? `<div class="bt" style="margin-top:10px"><button type="button" class="btn red" data-act="ansDay" data-day="${day}" data-g="${esc(g)}">${esc(g)}のこたえを見る（${a.length}）</button></div>` : ""}</div>`; };
+        ${p.ans ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(p.ans)}" data-title="${esc(p.title)}（こたえ）">こたえ</button>` : ""}</div>`;
+  const grade = g => { const ss = act.filter(s => s.grade === g), ps = dayPrints(day, ss);
+    return `<div class="card gblk"><div class="h"><b>${esc(g)}</b><span>${ss.map(s => esc(s.name)).join("・")}</span></div>
+      ${ps.length ? subjects(ps).map(sub => { const sp = ps.filter(p => (p.subject || "その他") === sub);
+        return `<div class="cats" style="margin-top:12px"><span class="subj">${esc(sub)}</span></div>${sp.map(row).join("")}
+          <div class="bt" style="margin:8px 0 4px">${ansBtn(ps, sub, g, false)}</div>`; }).join("")
+        : '<div class="empty" style="padding:12px">この曜日の、まだ済んでいないプリントはありません</div>'}</div>`; };
   return `<h2 class="sec">授業<span class="cnt">${lab}曜・${/中/.test(DAYGRADE[day].source) ? "中学生" : "高校生"}</span></h2>${tabs}
-    <button type="button" class="btn red wide" data-act="ansDay" data-day="${day}" style="min-height:58px;font-size:18px;margin-bottom:14px"${an.length ? "" : " disabled"}>${lab}曜のこたえを見る（${an.length}）</button>
+    ${top.length ? `<div class="bt" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">${top.join("").replace(/class="btn red"/g, 'class="btn red" style="flex:1;min-width:200px;min-height:58px;font-size:18px"')}</div>` : ""}
     ${gs.map(grade).join("") || `<div class="card empty">${lab}曜に来る生徒はいません</div>`}
     <p class="small muted">済んだプリントは出ません（進捗の記録で最後まで、または「全部済」）。曜日が決まっていないプリント（宿題など）は、その学年のどの授業日にも出ます。</p>`;
 }
@@ -871,7 +879,7 @@ document.addEventListener("click", e => {
   else if (k === "view") openViewer([{url: a.dataset.url, title: a.dataset.title || ""}]);
   else if (k === "print1") printSheet("印刷", [{url: a.dataset.url, title: a.dataset.title || "", copies: 1}]);
   else if (k === "printGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); printSheet(`${a.dataset.g} のプリントを印刷`, openPrints(ss)); }
-  else if (k === "ansDay") { const day = a.dataset.day, g = a.dataset.g; const ss = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!g || s.grade === g)); openViewer(ansList(dayPrints(day, ss))); }
+  else if (k === "ansDay") { const day = a.dataset.day, g = a.dataset.g, sub = a.dataset.sub; const ss = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!g || s.grade === g)); openViewer(ansList(dayPrints(day, ss).filter(p => !sub || (p.subject || "その他") === sub))); }
   else if (k === "ansGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); openViewer(ansList(openPrints(ss))); }
   else if (k === "printStu") { const s = stu(a.dataset.id); printSheet(`${s.name} のプリントを印刷`, openPrints([s])); }
   else if (k === "ansStu") { const s = stu(a.dataset.id); openViewer(ansList(openPrints([s]))); }
