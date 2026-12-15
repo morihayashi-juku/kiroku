@@ -6,55 +6,89 @@
    "id": "中1HK",
    "grade": "中1",
    "status": "在籍中",
-   "note": "月・木"
+   "note": "月・木",
+   "days": [
+    "mon",
+    "thu"
+   ]
   },
   {
    "id": "中1KU",
    "grade": "中1",
    "status": "在籍中",
-   "note": "月・木"
+   "note": "月・木",
+   "days": [
+    "mon",
+    "thu"
+   ]
   },
   {
    "id": "中1TY",
    "grade": "中1",
    "status": "在籍中",
-   "note": "木のみ（宿題あり）"
+   "note": "木のみ（宿題あり）",
+   "days": [
+    "thu"
+   ]
   },
   {
    "id": "高1MR",
    "grade": "高1",
    "status": "在籍中",
-   "note": "火・金"
+   "note": "火・金",
+   "days": [
+    "tue",
+    "fri"
+   ]
   },
   {
    "id": "高2TK",
    "grade": "高2",
    "status": "在籍中",
-   "note": "火・金"
+   "note": "火・金",
+   "days": [
+    "tue",
+    "fri"
+   ]
   },
   {
    "id": "中2MS",
    "grade": "中2",
    "status": "在籍中",
-   "note": "月・木"
+   "note": "月・木",
+   "days": [
+    "mon",
+    "thu"
+   ]
   },
   {
    "id": "中2KK",
    "grade": "中2",
    "status": "在籍中",
-   "note": "月・木"
+   "note": "月・木",
+   "days": [
+    "mon",
+    "thu"
+   ]
   },
   {
    "id": "中2OK",
    "grade": "中2",
    "status": "在籍中",
-   "note": "月・木"
+   "note": "月・木",
+   "days": [
+    "mon",
+    "thu"
+   ]
   },
   {
    "id": "中2KH",
    "grade": "中2",
    "status": "在籍中",
-   "note": "月のみ"
+   "note": "月のみ",
+   "days": [
+    "mon"
+   ]
   }
  ]
 }

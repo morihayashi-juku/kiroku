@@ -434,7 +434,8 @@ const subjects = ps => [...new Set(ps.map(p => p.subject || "その他"))].sort(
 function vLesson(day) {
   if (!DAYGRADE[day]) day = defaultDay();
   const lab = DAYS.find(d => d[0] === day)[1];
-  const act = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade));
+  /* 来る曜日：students の days（なければ学年の曜日）。来ない子はその曜日に出さない（例：中2KH は月のみ） */
+  const act = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!s.days || s.days.includes(day)));
   const gs = GRADES.filter(g => act.some(s => s.grade === g));
   const all = dayPrints(day, act);
   const tabs = `<div class="chips">${DAYS.map(([k, l]) => `<button type="button" class="chip" data-go="lesson/${k}" aria-pressed="${k === day}" style="min-width:64px;font-size:17px">${l}</button>`).join("")}</div>`;
@@ -885,7 +886,7 @@ document.addEventListener("click", e => {
   else if (k === "view") openViewer([{url: a.dataset.url, title: a.dataset.title || ""}]);
   else if (k === "print1") printSheet("印刷", [{url: a.dataset.url, title: a.dataset.title || "", copies: 1}]);
   else if (k === "printGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); printSheet(`${a.dataset.g} のプリントを印刷`, openPrints(ss)); }
-  else if (k === "ansDay") { const day = a.dataset.day, g = a.dataset.g, sub = a.dataset.sub; const ss = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!g || s.grade === g)); openViewer(ansList(dayPrints(day, ss).filter(p => !sub || (p.subject || "その他") === sub))); }
+  else if (k === "ansDay") { const day = a.dataset.day, g = a.dataset.g, sub = a.dataset.sub; const ss = D.students.filter(s => isActive(s) && DAYGRADE[day].test(s.grade) && (!s.days || s.days.includes(day)) && (!g || s.grade === g)); openViewer(ansList(dayPrints(day, ss).filter(p => !sub || (p.subject || "その他") === sub))); }
   else if (k === "ansGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); openViewer(ansList(openPrints(ss))); }
   else if (k === "printStu") { const s = stu(a.dataset.id); printSheet(`${s.name} のプリントを印刷`, openPrints([s])); }
   else if (k === "ansStu") { const s = stu(a.dataset.id); openViewer(ansList(openPrints([s]))); }
