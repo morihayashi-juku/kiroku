@@ -31,6 +31,30 @@
    "grade": "高2",
    "status": "在籍中",
    "note": "火・金"
+  },
+  {
+   "id": "中2MS",
+   "grade": "中2",
+   "status": "在籍中",
+   "note": "月・木"
+  },
+  {
+   "id": "中2KK",
+   "grade": "中2",
+   "status": "在籍中",
+   "note": "月・木"
+  },
+  {
+   "id": "中2OK",
+   "grade": "中2",
+   "status": "在籍中",
+   "note": "月・木"
+  },
+  {
+   "id": "中2KH",
+   "grade": "中2",
+   "status": "在籍中",
+   "note": "月・木"
   }
  ]
 }
