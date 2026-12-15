@@ -95,8 +95,9 @@ dialog#tana-viewer[open]{display:flex;flex-direction:column}
 #tana-viewer .vbody{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 #tana-viewer .vbody canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4);max-width:none}
 #tana-print{display:none}
+@page{size:A4 portrait;margin:0}
 @media print{
-  @page{size:A4 portrait;margin:0}
+  html,body{margin:0!important}
   body.tana-printing{background:#fff !important;margin:0;padding:0}
   body.tana-printing>*:not(#tana-print){display:none !important}
   body.tana-printing #tana-print{display:block}

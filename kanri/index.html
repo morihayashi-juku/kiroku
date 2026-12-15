@@ -212,12 +212,14 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 #viewer .vb{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 #viewer .vb canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.4)}
 #print-root{display:none}
-@media print{@page{size:A4 portrait;margin:0}
+/* @page は @media print の外に書く（中に書くと iPad の Safari が余白を付けて、1枚ずつはみ出して白いページが入る） */
+@page{size:A4 portrait;margin:0}
+@media print{html,body{margin:0!important;padding:0!important}
   body.printing{background:#fff!important;padding:0!important}
   body.printing>*:not(#print-root){display:none!important}
   body.printing #print-root{display:block}
-  #print-root .sheet{width:210mm;height:296.5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;break-after:page}
-  #print-root .sheet:last-child{break-after:auto}
+  #print-root .sheet{width:210mm;height:296mm;display:flex;align-items:center;justify-content:center;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid}
+  #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 </style>
 </head>
