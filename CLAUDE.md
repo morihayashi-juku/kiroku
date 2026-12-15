@@ -21,6 +21,7 @@
 ### ファイル
 - `kanri/data/students.json`：`{updated, students:[{id, grade, status, note}]}`
   - `id`＝呼び名（かぶらないように）。`grade`＝`中1`〜`中3`・`高1`〜`高3`・`その他`（**小学生は入れない**）。`status`＝`在籍中`・`休塾`・`退塾`。`note`＝ひとこと（曜日など。本名・家庭のことは書かない）。
+  - **同じイニシャルの子がいたら、呼び名の前に学年を付けて区別する**（例：中1に K がいるので、高2の K は `高2K`）。画面の表示は先生が端末で入れた本名になるので、呼び名がかぶらないことだけ気をつける。
   - 生徒をやめさせるときは消さずに `status: "退塾"`（記録が残る）。
 - `kanri/data/materials.json`：`{updated, materials:[{id, sid, subject, title, start, end, base, pdf, ans, status, note}]}`
   - **教材は基本はプリント**。1件＝1つのプリント。`sid`＝生徒の id。`start`〜`end`＝ページ（プリントなら `1`〜ページ数）。`base`＝登録したときにもう終わっていたページ（ふつうは `0`＝まだ）。
