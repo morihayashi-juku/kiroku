@@ -433,8 +433,7 @@ function gradeBlocks() {
   return `<h3 class="sub" style="margin-top:0">学年ごとのプリント<span class="r">まだ済んでいないもの</span></h3>${gs.map(g => {
     const ss = act.filter(s => s.grade === g), ps = openPrints(ss), an = ansList(ps);
     return `<div class="card gblk"><div class="h"><b>${esc(g)}</b><span>${ss.map(s => esc(s.name)).join("・")}　／　プリント ${ps.length}種類</span></div>
-      <div class="bt"><button type="button" class="btn pri" data-act="printGrade" data-g="${esc(g)}"${ps.some(p => p.url) ? "" : " disabled"}>まとめて印刷</button>
-        <button type="button" class="btn red" data-act="ansGrade" data-g="${esc(g)}"${an.length ? "" : " disabled"}>こたえを見る（${an.length}）</button></div></div>`;
+      <div class="bt"><button type="button" class="btn red" data-act="ansGrade" data-g="${esc(g)}"${an.length ? "" : " disabled"}>こたえを見る（${an.length}）</button></div></div>`;
   }).join("")}`;
 }
 function vStudents() {
