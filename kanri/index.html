@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="学習管理">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>学習管理システム</title>
+<style>
+/* 学習管理システム（12/15 先生の希望：ChatGPT の案をそのまま、教材棚・進度ボードとはつなげずに作る）
+   画面：ホーム（本日の学習状況）／生徒管理（一覧・個別カルテ）／教材管理（生徒ごとに登録）／学習履歴。
+   データはこの端末のブラウザの中だけに保存（生徒の本名を書いてよい）。ほかの端末へはバックアップの書き出し・読みこみで移す。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f4f7,#0c0d10);--card:light-dark(#fff,#17191e);--ink:light-dark(#151821,#eceef3);--sub:light-dark(#646b7a,#9aa1af);
+  --line:light-dark(#e3e6ec,#2a2d35);--soft:light-dark(#eef0f4,#22252c);--navy:light-dark(#22304a,#26324a);
+  --blue:light-dark(#2f6fe0,#6f9cff);--blue-s:light-dark(#e4edff,#16264a);--green:light-dark(#1f9d55,#4cc47c);--green-s:light-dark(#e2f5ea,#143222);
+  --orange:light-dark(#d9690f,#ff9a4d);--orange-s:light-dark(#fdeedf,#3a2413);--red:light-dark(#d23b30,#ff7a6e);--red-s:light-dark(#fde5e3,#3b1715);
+  --sh:0 1px 2px rgb(0 0 0/.05)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",system-ui,sans-serif;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(3.5vw,14px)}
+/* 上の帯 */
+.appbar{background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 0 14px}
+.appbar .wrap{display:flex;align-items:center;gap:12px}
+.appbar h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.02em}
+.appbar .juku{margin-left:auto;font-size:14px;opacity:.75}
+.appbar .gear{width:42px;height:42px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.08);color:#fff;font-size:19px;display:grid;place-items:center}
+main{padding-top:16px}
+h2.sec{font-size:22px;font-weight:800;margin:6px 0 12px;display:flex;align-items:center;gap:10px}
+h2.sec .cnt{margin-left:auto;font-size:14px;font-weight:700;color:var(--blue);background:var(--blue-s);border-radius:999px;padding:4px 14px}
+h3.sub{font-size:17px;font-weight:800;margin:22px 0 10px;display:flex;align-items:center}
+h3.sub .r{margin-left:auto;font-size:14px;color:var(--sub);font-weight:600}
+.muted{color:var(--sub)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.empty{padding:26px 16px;text-align:center;color:var(--sub);font-size:15px;line-height:1.7}
+/* ボタン */
+.btn{min-height:50px;padding:0 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.wide{width:100%}
+.btn.danger{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.btn:disabled{opacity:.4}
+.addbtn{width:100%;min-height:56px;border-radius:999px;border:0;background:light-dark(#151821,#eceef3);color:light-dark(#fff,#151821);font-size:17px;font-weight:800;margin-top:14px}
+.addbtn.light{background:var(--soft);color:var(--ink)}
+/* バッジ */
+.badge{display:inline-flex;align-items:center;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.b-study{background:var(--green-s);color:var(--green)}.b-wait{background:var(--orange-s);color:var(--orange)}
+.b-off{background:var(--soft);color:var(--sub)}.b-done{background:var(--blue-s);color:var(--blue)}.b-stop{background:var(--red-s);color:var(--red)}
+.subj{display:inline-flex;font-size:13px;font-weight:700;border-radius:8px;padding:3px 10px;background:var(--blue-s);color:var(--blue)}
+/* 検索・しぼりこみ */
+.search{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:0 14px;min-height:52px;margin-bottom:12px}
+.search input{flex:1;border:0;background:transparent;font-size:17px;outline:none;min-height:50px}
+.search svg{flex:none;opacity:.55}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--soft);font-weight:700;color:var(--sub)}
+.chip[aria-pressed=true]{background:var(--blue-s);color:var(--blue)}
+/* 生徒の行 */
+.list{display:grid;gap:10px}
+.srow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh)}
+.av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--sub)}
+.av.sm{width:40px;height:40px}
+.srow .b{flex:1;display:grid;gap:2px}
+.srow .n{font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .m{font-size:14px;color:var(--sub)}
+.srow .ch{font-size:26px;color:var(--sub);line-height:1}
+/* ホーム */
+.hero{padding:18px 20px;margin-bottom:12px}
+.hero .d{font-size:15px;color:var(--sub);font-weight:700}
+.hero .t{font-size:24px;font-weight:800;margin:2px 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:14px;border-radius:16px;background:var(--soft)}
+.stat b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.stat span{font-size:13px;color:var(--sub);font-weight:700}
+.stat.wait b{color:var(--orange)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:grid;gap:6px;align-content:start;text-align:left;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);min-height:130px}
+.tile svg{color:var(--blue)}
+.tile b{font-size:20px;font-weight:800}
+.tile span{font-size:14px;color:var(--sub)}
+.rec{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.rec:first-child{border-top:0}
+.rec .w{font-weight:800;min-width:5.5em}
+.rec .c{flex:1;font-size:15px}
+.rec .c small{display:block;color:var(--sub);font-size:13px}
+.rec .p{font-weight:800;white-space:nowrap}
+/* カルテ */
+.back{border:0;background:none;color:var(--blue);font-size:16px;font-weight:700;padding:4px 0 10px;display:inline-flex;align-items:center;gap:4px}
+.khead{padding:18px 20px}
+.khead .top{display:flex;align-items:flex-start;gap:12px}
+.khead .n{font-size:30px;font-weight:800;line-height:1.2}
+.khead .g{font-size:15px;color:var(--sub);margin-top:2px}
+.khead .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icobtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1;display:grid;place-items:center;color:var(--sub)}
+.tabs{display:flex;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.tab{min-height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--soft);font-weight:700;color:var(--sub)}
+.tab[aria-pressed=true]{background:var(--blue-s);color:var(--blue)}
+.knote{margin-top:12px;font-size:14px;color:var(--sub);white-space:pre-wrap}
+/* 教材カード */
+.mats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:820px){.mats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mat{padding:16px 18px;text-align:left;width:100%;border-radius:18px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh);display:block;color:inherit}
+.mat .top{display:flex;align-items:center;gap:8px}
+.mat .who{font-size:13px;color:var(--sub);font-weight:700}
+.mat .more{margin-left:auto;width:40px;height:36px;border-radius:10px;border:0;background:transparent;color:var(--sub);font-size:22px;line-height:1}
+.mat .ttl{font-size:21px;font-weight:800;margin:8px 0 6px;line-height:1.3}
+.mat .pg{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;color:var(--sub)}
+.mat .pct{font-weight:800;color:var(--green)}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;margin:8px 0 12px}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--green)}
+.mat .nx{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--sub)}
+.mat .go{display:flex;margin-top:12px;min-height:48px;border-radius:12px;align-items:center;justify-content:center;background:var(--blue-s);color:var(--blue);font-weight:800}
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--sub);padding:10px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl td.p{white-space:nowrap;font-weight:700}
+.tbl tr.clk{cursor:pointer}
+.tbl td .memo{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.memo-in{display:grid;gap:8px;padding:14px;margin-bottom:12px}
+.memo-in textarea{width:100%;min-height:84px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:10px 12px;font-size:16px;resize:vertical}
+.mrow{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.mrow:first-child{border-top:0}
+.mrow .d{color:var(--sub);font-size:14px;white-space:nowrap;min-width:3.4em}
+.mrow .t{flex:1;white-space:pre-wrap}
+.mrow .x{border:0;background:none;color:var(--sub);font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filters select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+/* 下のタブ */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex}
+.bnav a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:14px;text-decoration:none;color:var(--sub);font-size:13px;font-weight:700}
+.bnav a[aria-current]{color:var(--blue);background:var(--blue-s)}
+/* 小窓（シート） */
+dialog.sheet{border:0;padding:0;border-radius:22px;width:min(620px,96vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog.sheet::backdrop{background:rgb(0 0 0/.45)}
+dialog.sheet[open]{display:flex;flex-direction:column}
+.sh-h{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh-h b{font-size:19px;flex:1}
+.sh-b{padding:16px 18px;overflow:auto}
+.sh-f{display:flex;gap:10px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sh-f .btn{flex:1}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld>span{font-size:14px;color:var(--sub);font-weight:700}
+.fld input,.fld select,.fld textarea{min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--soft);padding:0 14px;font-size:18px;width:100%}
+.fld textarea{padding:12px 14px;min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--red);font-size:14px;margin:0 0 8px}
+.pick{display:grid;gap:8px}
+/* 進捗の更新 */
+.up .who{font-size:15px;color:var(--sub);font-weight:700}
+.up .ttl{font-size:26px;font-weight:800;margin:2px 0 14px;line-height:1.3}
+.up .now{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}
+.up .now span{font-size:14px;color:var(--sub);font-weight:700}
+.up .now b{display:block;font-size:44px;line-height:1.15;color:var(--green);font-weight:800}
+.up .now small{color:var(--sub)}
+.range{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pbox{background:var(--soft);border-radius:18px;padding:10px;text-align:center}
+.pbox span{font-size:14px;color:var(--sub);font-weight:700}
+.pbox input{width:100%;border:0;background:transparent;text-align:center;font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;outline:none;padding:0}
+.pbox .pm{display:flex;gap:8px;justify-content:center}
+.pbox .pm button{width:56px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:800}
+.range .arrow{font-size:22px;color:var(--sub)}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.quick button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.result{margin:14px 0;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.result span{font-size:14px;color:var(--sub);font-weight:700}
+.result b{display:block;font-size:24px;font-weight:800}
+.menu{display:grid;gap:8px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.warnbox{padding:12px 14px;border-radius:14px;background:var(--orange-s);color:var(--orange);font-weight:700;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.warnbox button{margin-left:auto;border:0;background:var(--orange);color:#fff;border-radius:10px;min-height:38px;padding:0 12px;font-weight:800}
+@media (min-width:900px){.homegrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}.homegrid h3.sub:first-child{margin-top:0}}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="wrap"><h1>学習管理システム</h1><span class="juku" id="juku"></span>
+  <button class="gear" type="button" data-go="settings" aria-label="設定">⚙</button></div></header>
+<main class="wrap" id="main"></main>
+<nav class="bnav" id="bnav"></nav>
+<dialog class="sheet" id="sheet"></dialog>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+
+<script>
+"use strict";
+/* ============ データ（この端末のブラウザの中） ============ */
+const KEY = "kanri-data-v1", PREV = "kanri-data-prev", WD = ["日","月","火","水","木","金","土"];
+const GRADES = ["小1","小2","小3","小4","小5","小6","中1","中2","中3","高1","高2","高3","その他"];
+const SUBJECTS = ["数学","英語","国語","理科","社会","算数","その他"];
+const empty = () => ({v: 1, juku: "いつき塾", span: 3, students: [], materials: [], records: [], memos: [], lastBackup: ""});
+let D = loadData();
+function loadData() {
+  try { const x = JSON.parse(localStorage.getItem(KEY) || "null"); if (x && x.v === 1) return {...empty(), ...x}; } catch (e) {}
+  return empty();
+}
+function save() {
+  try { const cur = localStorage.getItem(KEY); if (cur) localStorage.setItem(PREV, cur); localStorage.setItem(KEY, JSON.stringify(D)); }
+  catch (e) { toast("保存できませんでした（容量がいっぱいかもしれません）"); }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = (d = new Date()) => d.toLocaleDateString("sv-SE");
+const md = s => { if (!s) return ""; const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
+const mdw = s => { if (!s) return ""; const d = new Date(s + "T00:00"); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
+const daysAgo = s => s ? Math.floor((new Date(iso()) - new Date(s)) / 864e5) : Infinity;
+const $ = s => document.querySelector(s);
+
+/* ============ 計算 ============ */
+const stu = id => D.students.find(s => s.id === id);
+const mat = id => D.materials.find(m => m.id === id);
+const matsOf = sid => D.materials.filter(m => m.sid === sid);
+const recsOf = mid => D.records.filter(r => r.mid === mid);
+/* 完了したページ＝登録したときの進捗（base）と、記録の終わりのページのうち大きいほう */
+function done(m) { return Math.max(m.base ?? (m.start - 1), ...recsOf(m.id).map(r => r.to)); }
+function pct(m) { const all = m.end - m.start + 1; return all > 0 ? Math.max(0, Math.min(100, Math.round(100 * (done(m) - m.start + 1) / all))) : 0; }
+function lastSpan(m) { const r = recsOf(m.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at))[0]; return r ? r.to - r.from + 1 : (D.span || 3); }
+function nextRange(m) { const a = done(m) + 1; if (a > m.end) return null; return [a, Math.min(m.end, a + lastSpan(m) - 1)]; }
+function matStatus(m) { if (m.status === "中断") return "中断"; return done(m) >= m.end ? "完了" : "学習中"; }
+function lastRecDate(sid) { return D.records.filter(r => r.sid === sid).map(r => r.date).sort().pop() || ""; }
+/* 生徒の状況：在籍中なら、14日より前から記録がない子を「確認待ち」 */
+function stuStatus(s) {
+  if (s.status && s.status !== "在籍中") return s.status;
+  const act = matsOf(s.id).filter(m => matStatus(m) === "学習中");
+  if (!act.length) return "確認待ち";
+  return daysAgo(lastRecDate(s.id)) > 14 ? "確認待ち" : "学習中";
+}
+const BCLS = {"学習中": "b-study", "確認待ち": "b-wait", "休塾": "b-off", "退塾": "b-off", "在籍中": "b-study", "完了": "b-done", "中断": "b-stop"};
+const badge = t => `<span class="badge ${BCLS[t] || "b-off"}">${esc(t)}</span>`;
+const pg = (a, b) => a === b ? `P.${a}` : `P.${a}〜${b}`;
+const gradeLong = g => /^小/.test(g) ? `小学${g[1]}年` : /^中/.test(g) ? `中学${g[1]}年` : /^高/.test(g) ? `高校${g[1]}年` : g || "";
+const level = g => /^小/.test(g) ? "小学生" : /^中/.test(g) ? "中学生" : /^高/.test(g) ? "高校生" : "その他";
+
+/* ============ アイコン ============ */
+const I = {
+  home: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  users: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.7"/><path d="M17 14c2.8 0 4.5 2 4.5 5"/></svg>',
+  book: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/><path d="M12 6v14"/></svg>',
+  hist: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>',
+  person: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+  search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'
+};
+
+/* ============ 画面の切りかえ（#home #students #student/ID/tab #materials #history #settings） ============ */
+const UI = {q: "", lv: "すべて", mq: "", hs: "", hp: "month"};
+function route() { const [p, a, b] = decodeURIComponent(location.hash.slice(1) || "home").split("/"); return {p, a, b}; }
+function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; }
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+function render() {
+  const r = route();
+  $("#juku").textContent = D.juku || "";
+  const tab = r.p === "student" ? "students" : r.p;
+  $("#bnav").innerHTML = [["home", "ホーム", I.home], ["students", "生徒管理", I.users], ["materials", "教材管理", I.book], ["history", "学習履歴", I.hist]]
+    .map(([h, l, ic]) => `<a href="#${h}"${tab === h ? ' aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("");
+  const V = {home: vHome, students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: vHistory, settings: vSettings}[r.p] || vHome;
+  $("#main").innerHTML = V();
+}
+
+/* ---------- ホーム（本日の学習状況） ---------- */
+function vHome() {
+  const t = iso(), now = new Date();
+  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
+  const todays = D.records.filter(r => r.date === t).sort((a, b) => b.at.localeCompare(a.at));
+  const wait = act.filter(s => stuStatus(s) === "確認待ち");
+  const backupWarn = D.students.length && daysAgo(D.lastBackup) > 14;
+  return `
+  ${backupWarn ? `<div class="warnbox">バックアップを${D.lastBackup ? "14日以上" : "まだ"}とっていません<button type="button" data-act="backup">いま書き出す</button></div>` : ""}
+  <div class="card hero">
+    <div class="d">${now.getMonth() + 1}月${now.getDate()}日（${WD[now.getDay()]}）</div>
+    <div class="t">本日の学習状況</div>
+    <div class="stats">
+      <div class="stat"><b>${act.length}</b><span>在籍中の生徒</span></div>
+      <div class="stat"><b>${todays.length}</b><span>今日の記録</span></div>
+      <div class="stat wait"><b>${wait.length}</b><span>確認待ち</span></div>
+    </div>
+    <button type="button" class="btn blue wide" data-act="quick" style="min-height:58px;font-size:18px">＋ 学習を記録する</button>
+  </div>
+  <div class="homegrid"><div>
+    <h3 class="sub">今日の記録<span class="r">${todays.length}件</span></h3>
+    <div class="card">${todays.length ? todays.map(r => { const s = stu(r.sid), m = mat(r.mid);
+      return `<div class="rec"><span class="w">${esc(s ? s.name : "（削除）")}</span><span class="c">${esc(m ? m.title : "（削除した教材）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}</span></div>`; }).join("")
+      : '<div class="empty">今日の記録はまだありません。<br>「学習を記録する」から、終わったページを入れます。</div>'}</div>
+  </div><div>
+    <h3 class="sub">確認待ちの生徒<span class="r">${wait.length}名</span></h3>
+    ${wait.length ? `<div class="list">${wait.map(stuRow).join("")}</div>` : '<div class="card empty">確認待ちの生徒はいません</div>'}
+  </div></div>
+  ${D.students.length ? "" : `<div class="card empty" style="margin-top:14px">まだ生徒が登録されていません。<br><button type="button" class="btn pri" data-act="addStudent" style="margin-top:12px">＋ 生徒を追加</button>
+    <div class="small" style="margin-top:10px">お試しの生徒で使い方を見たいときは <button type="button" class="btn" data-act="sample" style="min-height:40px">サンプルを入れる</button></div></div>`}`;
+}
+
+/* ---------- 生徒一覧 ---------- */
+function stuRow(s) {
+  const st = stuStatus(s), n = matsOf(s.id).filter(m => matStatus(m) !== "中断").length;
+  return `<button type="button" class="srow" data-go="student/${s.id}"><span class="av">${I.person}</span>
+    <span class="b"><span class="n">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}　・　${n}教材</span></span>${badge(st)}<span class="ch">›</span></button>`;
+}
+function vStudents() {
+  return `<h2 class="sec">生徒一覧<span class="cnt">${D.students.length}名登録</span></h2>
+    <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
+    <div class="chips">${["すべて", "小学生", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
+    <div id="lst">${studentsList()}</div>
+    <button type="button" class="addbtn" data-act="addStudent">＋　生徒を追加</button>`;
+}
+function studentsList() {
+  const q = UI.q.trim().toLowerCase();
+  const order = s => [(s.status || "在籍中") === "在籍中" ? 0 : 1, GRADES.indexOf(s.grade), s.name];
+  const list = D.students.filter(s => (UI.lv === "すべて" || level(s.grade) === UI.lv) &&
+      (!q || (s.name + " " + (s.kana || "") + " " + gradeLong(s.grade) + " " + s.grade).toLowerCase().includes(q)))
+    .sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], "ja"); });
+  return `<div class="list">${list.map(stuRow).join("") || `<div class="card empty">${D.students.length ? "見つかりません" : "まだ生徒が登録されていません"}</div>`}</div>`;
+}
+
+/* ---------- 生徒個別画面（カルテ） ---------- */
+function vStudent(id, tab = "mats") {
+  const s = stu(id); if (!s) return '<div class="card empty">この生徒は見つかりません</div>';
+  const st = (s.status || "在籍中");
+  const tabs = [["mats", "教材一覧"], ["hist", "学習履歴"], ["memo", "指導メモ"]];
+  let body = "";
+  if (tab === "hist") body = histTable(D.records.filter(r => r.sid === id), false);
+  else if (tab === "memo") body = memoView(s);
+  else {
+    const ms = matsOf(id).sort((a, b) => (matStatus(a) === "学習中" ? 0 : 1) - (matStatus(b) === "学習中" ? 0 : 1));
+    body = `<h3 class="sub">登録教材<span class="r">${ms.length}件</span></h3>
+      <div class="mats">${ms.map(m => matCard(m, false)).join("") || '<div class="card empty">まだ教材がありません</div>'}</div>
+      <button type="button" class="addbtn light" data-act="addMat" data-sid="${id}">＋　この生徒に教材を追加</button>`;
+  }
+  return `<button type="button" class="back" data-go="students">‹ 生徒一覧</button>
+    <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生</div></div>
+      <div class="r">${badge(st)}<button type="button" class="icobtn" data-act="editStudent" data-id="${id}" aria-label="生徒の編集">⋯</button></div></div>
+      ${s.note ? `<div class="knote">${esc(s.note)}</div>` : ""}
+      <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab" data-go="student/${id}/${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div></div>
+    ${body}`;
+}
+function matCard(m, showWho) {
+  const d = done(m), nx = nextRange(m), ms = matStatus(m), s = stu(m.sid);
+  return `<div class="mat"><div class="top"><span class="subj">${esc(m.subject)}</span>${showWho && s ? `<span class="who">${esc(s.name)}</span>` : ""}
+      <button type="button" class="more" data-act="editMat" data-id="${m.id}" aria-label="教材の編集">⋯</button></div>
+    <div class="ttl">${esc(m.title)}</div>
+    <div class="pg"><span>P.${Math.max(d, m.start - 1) < m.start ? "—" : d} / ${m.end}</span><span class="pct">${pct(m)}%</span></div>
+    <div class="bar"><i style="width:${pct(m)}%"></i></div>
+    <div class="nx"><span>${nx ? "次：" + pg(nx[0], nx[1]) : "最後まで終わりました"}</span>${badge(ms)}</div>
+    ${ms === "学習中" ? `<button type="button" class="go btn wide" data-act="update" data-id="${m.id}" style="border:0">進捗を記録する</button>` : ""}</div>`;
+}
+function memoView(s) {
+  const ms = D.memos.filter(x => x.sid === s.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
+  return `<h3 class="sub">指導メモ</h3>
+    <div class="card memo-in"><textarea id="memoIn" placeholder="例：一次関数のグラフは理解できている。文章題は式を立てるところで止まる。"></textarea>
+      <button type="button" class="btn pri" data-act="addMemo" data-sid="${s.id}">メモを残す</button></div>
+    <div class="card">${ms.map(x => `<div class="mrow"><span class="d">${md(x.date)}</span><span class="t">${esc(x.text)}</span><button type="button" class="x" data-act="delMemo" data-id="${x.id}">消す</button></div>`).join("") || '<div class="empty">まだメモはありません</div>'}</div>`;
+}
+
+/* ---------- 教材管理 ---------- */
+function vMaterials() {
+  const total = D.materials.filter(m => { const s = stu(m.sid); return s && (s.status || "在籍中") === "在籍中"; }).length;
+  return `<h2 class="sec">教材管理<span class="cnt">${total}教材</span></h2>
+    <label class="search">${I.search}<input type="search" data-in="mq" value="${esc(UI.mq)}" placeholder="生徒名・教科・教材名で検索"></label>
+    <div id="lst">${materialsList()}</div>
+    <button type="button" class="addbtn" data-act="addMat">＋　教材を登録</button>`;
+}
+function materialsList() {
+  const q = UI.mq.trim().toLowerCase();
+  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
+  const groups = act.map(s => [s, matsOf(s.id).filter(m => !q || (s.name + m.subject + m.title).toLowerCase().includes(q))]).filter(([, ms]) => ms.length);
+  return `${groups.map(([s, ms]) => `<h3 class="sub"><a href="#student/${s.id}" style="color:inherit;text-decoration:none">${esc(s.name)}</a><span class="r">${esc(gradeLong(s.grade))}・${ms.length}教材</span></h3>
+      <div class="mats">${ms.map(m => matCard(m, false)).join("")}</div>`).join("") || `<div class="card empty">${q ? "見つかりません" : "まだ教材がありません"}</div>`}`;
+}
+
+/* ---------- 学習履歴 ---------- */
+function histTable(recs, showWho) {
+  recs = recs.slice().sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
+  if (!recs.length) return '<div class="card empty">まだ記録はありません</div>';
+  return `<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="tbl"><thead><tr><th>日付</th>${showWho ? "<th>生徒</th>" : ""}<th>教材</th><th>学習内容</th></tr></thead><tbody>
+    ${recs.map(r => { const s = stu(r.sid), m = mat(r.mid);
+      return `<tr class="clk" data-act="editRec" data-id="${r.id}"><td class="d">${md(r.date)}</td>${showWho ? `<td><b>${esc(s ? s.name : "")}</b></td>` : ""}
+        <td>${esc(m ? m.title : "（削除した教材）")}${r.memo ? `<span class="memo">${esc(r.memo)}</span>` : ""}</td><td class="p">${pg(r.from, r.to)}</td></tr>`; }).join("")}
+    </tbody></table></div><p class="small muted">行を押すと、記録を直したり消したりできます。</p>`;
+}
+function vHistory() {
+  const since = {week: iso(new Date(Date.now() - 6 * 864e5)), month: iso(new Date(Date.now() - 30 * 864e5)), all: ""}[UI.hp];
+  const recs = D.records.filter(r => (!UI.hs || r.sid === UI.hs) && (!since || r.date >= since));
+  return `<h2 class="sec">学習履歴<span class="cnt">${recs.length}件</span></h2>
+    <div class="filters"><select data-in="hs"><option value="">全員</option>${D.students.map(s => `<option value="${s.id}"${UI.hs === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
+      ${[["week", "1週間"], ["month", "1か月"], ["all", "すべて"]].map(([k, l]) => `<button type="button" class="chip" data-hp="${k}" aria-pressed="${UI.hp === k}">${l}</button>`).join("")}</div>
+    ${histTable(recs, true)}`;
+}
+
+/* ---------- 設定 ---------- */
+function vSettings() {
+  return `<h2 class="sec">設定</h2>
+    <div class="card" style="padding:18px">
+      <label class="fld"><span>塾の名前（上の帯に出ます）</span><input type="text" data-in="juku" value="${esc(D.juku || "")}"></label>
+      <label class="fld"><span>「次：」に出すページ数（記録がまだない教材）</span><input type="number" inputmode="numeric" min="1" max="50" data-in="span" value="${D.span || 3}"></label>
+    </div>
+    <h3 class="sub">バックアップ（データの保存・復元）</h3>
+    <div class="card" style="padding:18px">
+      <p class="small" style="margin-top:0;line-height:1.7">データは<b>この端末のこのブラウザの中だけ</b>に保存されています（インターネットには送っていません）。iPad をなくしたときや、ほかの端末で使うときのために、ときどき<b>ファイルに書き出して</b>おいてください。<br>最後に書き出した日：<b>${D.lastBackup ? mdw(D.lastBackup) : "まだ"}</b></p>
+      <div class="menu"><button type="button" class="btn pri" data-act="backup">バックアップを書き出す</button>
+        <button type="button" class="btn" data-act="restore">バックアップから読みこむ</button></div>
+    </div>
+    <h3 class="sub">データ</h3>
+    <div class="card" style="padding:18px"><p class="small muted" style="margin-top:0">生徒 ${D.students.length}名・教材 ${D.materials.length}件・記録 ${D.records.length}件・メモ ${D.memos.length}件</p>
+      <button type="button" class="btn danger wide" data-act="wipe">データを全部消す</button></div>
+    <p class="small muted" style="margin-top:16px;line-height:1.7">iPad の Safari で開いて「共有 → ホーム画面に追加」すると、アプリのように使えます（ホーム画面から開くと、データが消えにくくなります）。</p>`;
+}
+
+/* ============ 小窓（シート） ============ */
+const SH = $("#sheet");
+function sheet(title, body, foot) {
+  SH.innerHTML = `<div class="sh-h"><b>${esc(title)}</b><button type="button" class="icobtn" data-close aria-label="閉じる">✕</button></div><div class="sh-b">${body}</div>${foot ? `<div class="sh-f">${foot}</div>` : ""}`;
+  if (!SH.open) SH.showModal();
+  const f = SH.querySelector("[data-first]"); if (f && !matchMedia("(pointer:coarse)").matches) f.focus();
+}
+const closeSheet = () => SH.open && SH.close();
+SH.addEventListener("click", e => { if (e.target === SH || e.target.closest("[data-close]")) closeSheet(); });
+function err(msg) { let p = SH.querySelector(".err"); if (!p) { p = document.createElement("p"); p.className = "err"; SH.querySelector(".sh-b").prepend(p); } p.textContent = msg; }
+function confirmSheet(title, text, okLabel, onOk) {
+  sheet(title, `<p style="margin:0;line-height:1.7">${text}</p>`, `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn danger" id="okBtn">${esc(okLabel)}</button>`);
+  $("#okBtn").onclick = onOk;
+}
+
+/* 生徒の登録・編集 */
+function studentForm(id) {
+  const s = id ? stu(id) : {name: "", grade: "中1", status: "在籍中", note: ""};
+  sheet(id ? "生徒の編集" : "生徒を追加", `
+    <label class="fld"><span>名前</span><input type="text" id="fName" value="${esc(s.name)}" placeholder="例：田中 太郎" data-first autocomplete="off"></label>
+    <div class="two"><label class="fld"><span>学年</span><select id="fGrade">${GRADES.map(g => `<option${g === s.grade ? " selected" : ""}>${g}</option>`).join("")}</select></label>
+      <label class="fld"><span>状態</span><select id="fStat">${["在籍中", "休塾", "退塾"].map(g => `<option${g === (s.status || "在籍中") ? " selected" : ""}>${g}</option>`).join("")}</select></label></div>
+    <label class="fld"><span>メモ（任意）</span><textarea id="fNote" placeholder="例：週2回（月・木）。部活で遅れる日あり">${esc(s.note || "")}</textarea></label>
+    ${id ? '<button type="button" class="btn danger wide" id="delStu">この生徒を削除</button>' : ""}`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="saveStu">${id ? "保存" : "追加"}</button>`);
+  $("#saveStu").onclick = () => {
+    const name = $("#fName").value.trim(); if (!name) return err("名前を入れてください");
+    const v = {name, grade: $("#fGrade").value, status: $("#fStat").value, note: $("#fNote").value.trim()};
+    if (id) Object.assign(stu(id), v); else { const n = {id: uid(), ...v, at: new Date().toISOString()}; D.students.push(n); id = n.id; }
+    save(); closeSheet(); toast("保存しました"); go("student/" + id);
+  };
+  if (id) $("#delStu").onclick = () => confirmSheet("生徒を削除", `「${esc(s.name)}」と、その生徒の教材・記録・メモをすべて消します。元にもどせません。`, "削除する", () => {
+    D.students = D.students.filter(x => x.id !== id); D.materials = D.materials.filter(x => x.sid !== id);
+    D.records = D.records.filter(x => x.sid !== id); D.memos = D.memos.filter(x => x.sid !== id);
+    save(); closeSheet(); toast("削除しました"); go("students");
+  });
+}
+
+/* 教材の登録・編集 */
+function matForm(id, sid) {
+  if (!id && !sid) return pickStudent("どの生徒の教材ですか？", s => matForm(null, s.id));
+  const m = id ? mat(id) : {subject: "数学", title: "", start: 1, end: "", base: 0, memo: "", status: "学習中"};
+  const s = stu(id ? m.sid : sid);
+  const doneV = id ? done(m) : "";
+  sheet(id ? "教材の編集" : "教材を登録する", `
+    <div class="small muted" style="margin-bottom:10px">${esc(s.name)}（${esc(gradeLong(s.grade))}）</div>
+    <label class="fld"><span>教科</span><select id="mSub">${[...new Set([...SUBJECTS, m.subject])].map(g => `<option${g === m.subject ? " selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
+    <label class="fld"><span>教材名</span><input type="text" id="mTitle" value="${esc(m.title)}" placeholder="例：中学数学ワーク" data-first autocomplete="off"></label>
+    <div class="two"><label class="fld"><span>開始ページ</span><input type="number" inputmode="numeric" id="mStart" value="${m.start}"></label>
+      <label class="fld"><span>最終ページ</span><input type="number" inputmode="numeric" id="mEnd" value="${m.end}" placeholder="120"></label></div>
+    <label class="fld"><span>現在の進捗（何ページまで完了？ まだなら空のまま）</span><input type="number" inputmode="numeric" id="mDone" value="${id && doneV >= m.start ? doneV : ""}" placeholder="例：42"></label>
+    <label class="fld"><span>メモ（任意）</span><input type="text" id="mMemo" value="${esc(m.memo || "")}" placeholder="例：学校の授業に合わせて進める"></label>
+    ${id ? `<label class="fld"><span>状態</span><select id="mStat">${["学習中", "中断"].map(g => `<option${g === (m.status || "学習中") ? " selected" : ""}>${g}</option>`).join("")}</select></label>
+      <button type="button" class="btn danger wide" id="delMat">この教材を削除</button>` : ""}`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="saveMat">${id ? "保存" : "教材を登録"}</button>`);
+  $("#saveMat").onclick = () => {
+    const title = $("#mTitle").value.trim(), start = parseInt($("#mStart").value, 10), end = parseInt($("#mEnd").value, 10);
+    const dv = $("#mDone").value.trim(), dn = dv === "" ? start - 1 : parseInt(dv, 10);
+    if (!title) return err("教材名を入れてください");
+    if (!(start >= 0) || !(end >= start)) return err("開始ページと最終ページを確かめてください（最終ページ ≧ 開始ページ）");
+    if (!(dn >= start - 1 && dn <= end)) return err(`現在の進捗は ${start}〜${end} の数にしてください`);
+    const v = {subject: $("#mSub").value, title, start, end, base: dn, memo: $("#mMemo").value.trim()};
+    if (id) { Object.assign(m, v, {status: $("#mStat").value}); }
+    else D.materials.push({id: uid(), sid: s.id, ...v, status: "学習中", at: new Date().toISOString()});
+    save(); closeSheet(); toast("保存しました"); if (route().p === "student") render(); else go("student/" + s.id);
+  };
+  if (id) $("#delMat").onclick = () => confirmSheet("教材を削除", `「${esc(m.title)}」と、その記録（${recsOf(id).length}件）を消します。元にもどせません。`, "削除する", () => {
+    D.materials = D.materials.filter(x => x.id !== id); D.records = D.records.filter(x => x.mid !== id);
+    save(); closeSheet(); toast("削除しました"); render();
+  });
+}
+
+/* 生徒をえらぶ・教材をえらぶ（ホームの「学習を記録する」） */
+function pickStudent(title, then) {
+  const act = D.students.filter(s => (s.status || "在籍中") === "在籍中");
+  if (!act.length) { toast("先に生徒を追加してください"); return go("students"); }
+  sheet(title, `<label class="search">${I.search}<input type="search" id="pkQ" placeholder="名前で検索" data-first></label><div class="pick" id="pkL"></div>`);
+  const draw = () => { const q = $("#pkQ").value.trim(); $("#pkL").innerHTML = act.filter(s => !q || s.name.includes(q)).map(s =>
+    `<button type="button" class="srow" data-pk="${s.id}"><span class="av sm">${I.person}</span><span class="b"><span class="n" style="font-size:18px">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}</span></span><span class="ch">›</span></button>`).join("") || '<div class="empty">見つかりません</div>'; };
+  draw(); $("#pkQ").oninput = draw;
+  $("#pkL").onclick = e => { const b = e.target.closest("[data-pk]"); if (b) then(stu(b.dataset.pk)); };
+}
+function quickRecord() {
+  pickStudent("だれの記録ですか？", s => {
+    const ms = matsOf(s.id).filter(m => matStatus(m) === "学習中");
+    if (!ms.length) { sheet(s.name, `<div class="empty">学習中の教材がありません</div>`, `<button type="button" class="btn pri" id="qa">＋ この生徒に教材を追加</button>`); $("#qa").onclick = () => matForm(null, s.id); return; }
+    if (ms.length === 1) return updateSheet(ms[0].id);
+    sheet(`${s.name}：どの教材？`, `<div class="pick">${ms.map(m => { const nx = nextRange(m);
+      return `<button type="button" class="srow" data-pm="${m.id}"><span class="b"><span class="m"><span class="subj">${esc(m.subject)}</span></span><span class="n" style="font-size:19px">${esc(m.title)}</span><span class="m">P.${done(m) < m.start ? "—" : done(m)} / ${m.end}　次：${nx ? pg(nx[0], nx[1]) : "—"}</span></span><span class="ch">›</span></button>`; }).join("")}</div>`);
+    SH.querySelector(".pick").onclick = e => { const b = e.target.closest("[data-pm]"); if (b) updateSheet(b.dataset.pm); };
+  });
+}
+
+/* ページ進捗の更新（いちばん大事な画面。数タップで記録） */
+function updateSheet(mid, rid) {
+  const m = mat(mid), s = stu(m.sid), r = rid ? D.records.find(x => x.id === rid) : null;
+  const nx = nextRange(m) || [m.end, m.end];
+  let A = r ? r.from : nx[0], B = r ? r.to : nx[1];
+  sheet(r ? "記録を直す" : "ページ進捗の更新", `<div class="up">
+    <div class="who">${esc(s.name)} / ${esc(m.subject)}</div><div class="ttl">${esc(m.title)}</div>
+    ${r ? "" : `<div class="now"><span>現在の進捗</span><b>P.${done(m) < m.start ? "—" : done(m)}</b><small>次に取り組むページ：P.${nx[0]}（全 ${m.end} ページ）</small></div>`}
+    <div class="fld" style="margin-bottom:6px"><span>今回取り組んだページ</span></div>
+    <div class="range">
+      <div class="pbox"><span>開始</span><input type="number" inputmode="numeric" id="pA" value="${A}"><div class="pm"><button type="button" data-pa="-1">−</button><button type="button" data-pa="1">＋</button></div></div>
+      <span class="arrow">→</span>
+      <div class="pbox"><span>終了</span><input type="number" inputmode="numeric" id="pB" value="${B}"><div class="pm"><button type="button" data-pb="-1">−</button><button type="button" data-pb="1">＋</button></div></div>
+    </div>
+    <div class="quick">${[1, 2, 3, 4, 5, 10].map(n => `<button type="button" data-pn="${n}">${n}ページ</button>`).join("")}</div>
+    <div class="result"><span>今回の学習結果</span><b id="pRes"></b></div>
+    <div class="two"><label class="fld"><span>日付</span><input type="date" id="pDate" value="${r ? r.date : iso()}"></label><div></div></div>
+    <label class="fld"><span>指導メモ（任意）</span><input type="text" id="pMemo" value="${esc(r ? r.memo || "" : "")}" placeholder="例：一次関数のグラフは理解できている。" autocomplete="off"></label>
+    ${r ? '<button type="button" class="btn danger wide" id="delRec">この記録を消す</button>' : ""}</div>`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn blue" id="saveRec" style="font-size:18px">学習記録を保存</button>`);
+  const a = $("#pA"), b = $("#pB");
+  const clamp = v => Math.max(m.start, Math.min(m.end, v));
+  const show = () => { const x = +a.value, y = +b.value; $("#pRes").textContent = x && y && y >= x ? `${pg(x, y)} 完了` : "ページを確かめてください"; };
+  SH.querySelector(".range").onclick = e => {
+    const da = e.target.closest("[data-pa]"), db = e.target.closest("[data-pb]");
+    if (da) { a.value = clamp(+a.value + +da.dataset.pa); if (+b.value < +a.value) b.value = a.value; }
+    if (db) { b.value = clamp(+b.value + +db.dataset.pb); if (+b.value < +a.value) a.value = b.value; }
+    show();
+  };
+  SH.querySelector(".quick").onclick = e => { const q = e.target.closest("[data-pn]"); if (q) { b.value = clamp(+a.value + +q.dataset.pn - 1); show(); } };
+  a.oninput = b.oninput = show; show();
+  $("#saveRec").onclick = () => {
+    const x = parseInt(a.value, 10), y = parseInt(b.value, 10), date = $("#pDate").value || iso();
+    if (!(x >= m.start && y <= m.end && y >= x)) return err(`ページは ${m.start}〜${m.end} の間で、開始 ≦ 終了 にしてください`);
+    const v = {from: x, to: y, date, memo: $("#pMemo").value.trim()};
+    if (r) Object.assign(r, v); else D.records.push({id: uid(), sid: s.id, mid, ...v, at: new Date().toISOString()});
+    save(); closeSheet(); toast(r ? "直しました" : `${s.name}：${pg(x, y)} を記録しました`); render();
+  };
+  if (r) $("#delRec").onclick = () => confirmSheet("記録を消す", `${md(r.date)} ${esc(m.title)} ${pg(r.from, r.to)} の記録を消します。`, "消す", () => {
+    D.records = D.records.filter(x => x.id !== r.id); save(); closeSheet(); toast("消しました"); render();
+  });
+}
+
+/* ============ バックアップ ============ */
+function backup() {
+  const blob = new Blob([JSON.stringify(D, null, 1)], {type: "application/json"});
+  const name = `gakushu-kanri-${iso()}.json`;
+  const file = new File([blob], name, {type: "application/json"});
+  const done_ = () => { D.lastBackup = iso(); save(); render(); toast("書き出しました"); };
+  if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({files: [file]})) {
+    navigator.share({files: [file], title: name}).then(done_).catch(() => {});
+  } else {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); done_();
+  }
+}
+$("#fileIn").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const x = JSON.parse(await f.text());
+    if (!x || x.v !== 1 || !Array.isArray(x.students)) throw 0;
+    confirmSheet("バックアップから読みこむ", `生徒 ${x.students.length}名・教材 ${(x.materials || []).length}件・記録 ${(x.records || []).length}件のデータで、<b>いまのデータを置きかえます</b>。`, "置きかえる", () => {
+      D = {...empty(), ...x}; save(); closeSheet(); toast("読みこみました"); go("home");
+    });
+  } catch (er) { toast("このファイルは読みこめませんでした"); }
+});
+
+/* お試しのサンプル */
+function sample() {
+  const t = new Date(), d = n => iso(new Date(t.getTime() - n * 864e5));
+  const S = [["田中 太郎", "中2"], ["佐藤 花子", "中1"], ["山本 健太", "高1"], ["鈴木 美咲", "中3"]].map(([name, grade]) => ({id: uid(), name, grade, status: "在籍中", note: "", at: new Date().toISOString()}));
+  D.students.push(...S);
+  const M = [[0, "数学", "中学数学ワーク", 1, 120, 37], [0, "英語", "中学英単語帳", 1, 160, 26], [1, "数学", "計算ドリル", 1, 80, 12], [2, "数学", "数学Ⅰ 問題集", 1, 100, 40], [3, "理科", "理科のまとめ", 1, 100, 62]]
+    .map(([i, subject, title, start, end, base]) => ({id: uid(), sid: S[i].id, subject, title, start, end, base, memo: "", status: "学習中", at: new Date().toISOString()}));
+  D.materials.push(...M);
+  const R = [[0, 38, 40, 5], [0, 41, 41, 3], [0, 42, 42, 0], [1, 27, 28, 0], [2, 13, 15, 2], [4, 63, 65, 1]]
+    .map(([i, from, to, ago]) => ({id: uid(), sid: M[i].sid, mid: M[i].id, from, to, date: d(ago), memo: "", at: new Date(t.getTime() - ago * 864e5).toISOString()}));
+  D.records.push(...R);
+  save(); toast("サンプルを入れました（設定の「データを全部消す」で消せます）"); render();
+}
+
+/* ============ 操作 ============ */
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
+  const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
+  const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
+  const a = e.target.closest("[data-act]"); if (!a || SH.contains(a)) return;
+  const k = a.dataset.act;
+  if (k === "quick") quickRecord();
+  else if (k === "addStudent") studentForm(null);
+  else if (k === "editStudent") studentForm(a.dataset.id);
+  else if (k === "addMat") matForm(null, a.dataset.sid);
+  else if (k === "editMat") { e.stopPropagation(); matForm(a.dataset.id); }
+  else if (k === "update") updateSheet(a.dataset.id);
+  else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
+  else if (k === "addMemo") { const t = $("#memoIn").value.trim(); if (!t) return toast("メモを入れてください"); D.memos.push({id: uid(), sid: a.dataset.sid, date: iso(), text: t, at: new Date().toISOString()}); save(); render(); toast("メモを残しました"); }
+  else if (k === "delMemo") confirmSheet("メモを消す", "このメモを消します。", "消す", () => { D.memos = D.memos.filter(x => x.id !== a.dataset.id); save(); closeSheet(); render(); });
+  else if (k === "backup") backup();
+  else if (k === "restore") $("#fileIn").click();
+  else if (k === "sample") sample();
+  else if (k === "wipe") confirmSheet("データを全部消す", "生徒・教材・記録・メモをすべて消します。<b>元にもどせません。</b>先にバックアップを書き出しておくと安心です。", "全部消す", () => { const j = D.juku; D = empty(); D.juku = j; save(); closeSheet(); toast("消しました"); go("home"); });
+});
+document.addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+  if (k === "q" || k === "mq") { UI[k] = e.target.value; const l = $("#lst"); if (l) l.innerHTML = k === "q" ? studentsList() : materialsList(); }
+  else if (k === "hs") { UI.hs = e.target.value; render(); }
+  else if (k === "juku") { D.juku = e.target.value.trim(); save(); $("#juku").textContent = D.juku; }
+  else if (k === "span") { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 50) { D.span = v; save(); } }
+});
+let tt;
+function toast(x) { const n = $("#toast"); n.textContent = x; n.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => n.classList.remove("on"), 2600); }
+/* ほかのタブで変えたときに合わせる */
+window.addEventListener("storage", e => { if (e.key === KEY) { D = loadData(); render(); } });
+render();
+</script>
+</body>
+</html>
