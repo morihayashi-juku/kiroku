@@ -170,6 +170,19 @@
    "ans": "https://morihayashi-juku.github.io/eigo/pdf/n04_homework_answers.pdf",
    "status": "学習中",
    "note": "宿題 12/18〜12/23（A4 1枚に2日分・自学ノート）"
+  },
+  {
+   "id": "高1MR-1215-ceva3",
+   "sid": "高1MR",
+   "subject": "数学",
+   "title": "チェバの定理・メネラウスの定理 練習3",
+   "start": 1,
+   "end": 4,
+   "base": 0,
+   "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k1_ceva_mene_3.pdf",
+   "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_ceva_mene_3_ans.pdf",
+   "status": "学習中",
+   "note": "火 12/15"
   }
  ]
 }
