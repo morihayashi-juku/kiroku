@@ -182,6 +182,43 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 .warnbox{padding:12px 14px;border-radius:14px;background:var(--orange-s);color:var(--orange);font-weight:700;font-size:14px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
 .warnbox button{margin-left:auto;border:0;background:var(--orange);color:#fff;border-radius:10px;min-height:38px;padding:0 12px;font-weight:800}
 @media (min-width:900px){.homegrid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:start}.homegrid h3.sub:first-child{margin-top:0}}
+/* 学年ごと・プリントの行・見る／印刷（12/15 追加） */
+.gblk{padding:16px 18px;margin-bottom:10px}
+.gblk .h{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.gblk .h b{font-size:20px;font-weight:800}
+.gblk .h span{font-size:14px;color:var(--sub)}
+.gblk .bt{display:flex;gap:10px;flex-wrap:wrap}
+.gblk .bt .btn{flex:1;min-width:150px}
+.btn.red{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.prow{display:flex;align-items:center;gap:8px;padding:10px 4px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow .t{flex:1;font-size:15px;line-height:1.45}
+.prow .t small{display:block;color:var(--sub);font-size:12px}
+.prow .t.ans{color:var(--red)}
+.sbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;white-space:nowrap}
+.sbtn.red{color:var(--red)}
+.catu{margin-bottom:10px;padding:4px 14px}
+.catu>summary{cursor:pointer;font-weight:800;font-size:17px;padding:12px 0;list-style-position:outside}
+.catu>summary small{font-weight:600;color:var(--sub);font-size:13px;margin-left:6px}
+.cats{font-size:13px;font-weight:800;color:var(--blue);margin:10px 0 2px}
+.mlinks{display:flex;gap:6px;margin-left:auto}
+#viewer{width:100vw;height:100vh;max-width:100vw;max-height:100vh;margin:0;border:0;padding:0;border-radius:0;background:#555}
+#viewer[open]{display:flex;flex-direction:column}
+#viewer .vh{display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:#1a1c22;color:#fff}
+#viewer .vt{flex:1;display:flex;gap:4px;overflow-x:auto}
+#viewer .vt button{white-space:nowrap;border:1px solid #444;background:#2a2d35;color:#ddd;border-radius:10px;padding:0 12px;min-height:42px;font-size:13px}
+#viewer .vt button.on{background:#fff;color:#111;font-weight:800}
+#viewer .z{min-width:46px;min-height:42px;border:1px solid #444;background:#2a2d35;color:#fff;border-radius:10px;font-size:18px}
+#viewer .vb{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+#viewer .vb canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.4)}
+#print-root{display:none}
+@media print{@page{size:A4 portrait;margin:0}
+  body.printing{background:#fff!important;padding:0!important}
+  body.printing>*:not(#print-root){display:none!important}
+  body.printing #print-root{display:block}
+  #print-root .sheet{width:210mm;height:296.5mm;display:flex;align-items:center;justify-content:center;overflow:hidden;break-after:page}
+  #print-root .sheet:last-child{break-after:auto}
+  #print-root img{width:100%;height:100%;object-fit:contain}}
 </style>
 </head>
 <body>
@@ -191,6 +228,8 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 <nav class="bnav" id="bnav"></nav>
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast"></div>
+<dialog id="viewer"><div class="vh"><div class="vt" id="vt"></div><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vClose" style="min-width:64px">閉じる</button></div><div class="vb" id="vb"></div></dialog>
+<div id="print-root"></div>
 
 
 <script>
@@ -266,6 +305,9 @@ function load() {
       const [s, m, r] = await Promise.all(["students.json", "materials.json", "records.json"].map(readJSON));
       D = {students: s.students || [], materials: m.materials || [], records: r.records || [], memos: r.memos || []};
       D.students.forEach(x => { x.name = nameOf(x.id); });
+      /* 同じサイトの PDF は「/sugaku/pdf/…」の形で開く（教材棚のプリントをそのまま読む） */
+      const rel = u => (u || "").replace(/^https:\/\/morihayashi-juku\.github\.io(?=\/)/, "");
+      D.materials.forEach(x => { x.pdf = rel(x.pdf); x.ans = rel(x.ans); });
       LOADED = true; LOADERR = "";
     } catch (e) { LOADERR = e.message || String(e); }
     LOADING = null; render();
@@ -363,8 +405,34 @@ function stuRow(s) {
   return `<button type="button" class="srow" data-go="student/${s.id}"><span class="av">${I.person}</span>
     <span class="b"><span class="n">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}　・　${n}教材</span></span>${badge(st)}<span class="ch">›</span></button>`;
 }
+/* まだ済んでいないプリント（学習中）と、そのこたえ。同じプリントは1つにまとめて、部数＝使う生徒の数 */
+function openPrints(students) {
+  const m = new Map();
+  for (const s of students) for (const x of matsOf(s.id)) {
+    if (matStatus(x) !== "学習中") continue;
+    const key = x.pdf || x.id;
+    if (!m.has(key)) m.set(key, {url: x.pdf, ans: x.ans, title: x.title, subject: x.subject, pages: x.end - x.start + 1, who: [], copies: 0});
+    const e = m.get(key); e.who.push(s.name); e.copies++;
+  }
+  return [...m.values()];
+}
+function ansList(prints) {
+  const seen = new Set(), out = [];
+  for (const p of prints) if (p.ans && !seen.has(p.ans)) { seen.add(p.ans); out.push({url: p.ans, title: p.title, who: p.who.join("・")}); }
+  return out;
+}
+function gradeBlocks() {
+  const act = D.students.filter(isActive), gs = GRADES.filter(g => act.some(s => s.grade === g));
+  if (!gs.length) return "";
+  return `<h3 class="sub" style="margin-top:0">学年ごとのプリント<span class="r">まだ済んでいないもの</span></h3>${gs.map(g => {
+    const ss = act.filter(s => s.grade === g), ps = openPrints(ss), an = ansList(ps);
+    return `<div class="card gblk"><div class="h"><b>${esc(g)}</b><span>${ss.map(s => esc(s.name)).join("・")}　／　プリント ${ps.length}種類</span></div>
+      <div class="bt"><button type="button" class="btn pri" data-act="printGrade" data-g="${esc(g)}"${ps.some(p => p.url) ? "" : " disabled"}>まとめて印刷</button>
+        <button type="button" class="btn red" data-act="ansGrade" data-g="${esc(g)}"${an.length ? "" : " disabled"}>こたえを見る（${an.length}）</button></div></div>`;
+  }).join("")}`;
+}
 function vStudents() {
-  return `<h2 class="sec">生徒一覧<span class="cnt">${D.students.length}名登録</span></h2>
+  return `${gradeBlocks()}<h2 class="sec" style="margin-top:22px">生徒一覧<span class="cnt">${D.students.length}名登録</span></h2>
     <label class="search">${I.search}<input type="search" data-in="q" value="${esc(UI.q)}" placeholder="生徒名・学年で検索"></label>
     <div class="chips">${["すべて", "中学生", "高校生"].map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
     <div id="lst">${studentsList()}</div>
@@ -388,9 +456,12 @@ function vStudent(id, tab = "mats") {
   else if (tab === "memo") body = memoView(s);
   else {
     const ms = matsOf(id), act = ms.filter(m => matStatus(m) === "学習中"), fin = ms.filter(m => matStatus(m) !== "学習中").reverse();
-    body = `<h3 class="sub">登録教材<span class="r">学習中 ${act.length}件</span></h3>
+    const an = act.filter(m => m.ans).length;
+    body = `<div class="card gblk" style="margin-top:14px"><div class="bt"><button type="button" class="btn pri" data-act="printStu" data-id="${id}"${act.some(m => m.pdf) ? "" : " disabled"}>やるプリントを印刷</button>
+        <button type="button" class="btn red" data-act="ansStu" data-id="${id}"${an ? "" : " disabled"}>こたえを見る（${an}）</button></div></div>
+      <h3 class="sub">登録教材<span class="r">学習中 ${act.length}件</span></h3>
       <div class="mats">${act.map(matCard).join("") || '<div class="card empty">学習中のプリントはありません</div>'}</div>
-      ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">終わった・中断したプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
+      ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">済のプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
       ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
   }
   return `<button type="button" class="back" data-go="students">‹ 生徒一覧</button>
@@ -403,14 +474,14 @@ function vStudent(id, tab = "mats") {
 function matCard(m) {
   const d = done(m), nx = nextRange(m), ms = matStatus(m);
   return `<div class="mat"><div class="top"><span class="subj">${esc(m.subject || "")}</span>
-      ${m.pdf ? `<a class="more" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;display:grid;place-items:center;text-decoration:none" href="${esc(m.pdf)}" target="_blank" rel="noopener">プリント</a>` : ""}
-      ${m.ans ? `<a class="more" style="width:auto;margin-left:0;padding:0 10px;font-size:14px;font-weight:700;display:grid;place-items:center;text-decoration:none;color:var(--red)" href="${esc(m.ans)}" target="_blank" rel="noopener">こたえ</a>` : ""}</div>
+      <span class="mlinks">${m.pdf ? `<button type="button" class="sbtn" data-act="view" data-url="${esc(m.pdf)}" data-title="${esc(m.title)}">見る</button><button type="button" class="sbtn" data-act="print1" data-url="${esc(m.pdf)}" data-title="${esc(m.title)}">印刷</button>` : ""}
+      ${m.ans && ms !== "完了" ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(m.ans)}" data-title="${esc(m.title)}（こたえ）">こたえ</button>` : ""}</span></div>
     <div class="ttl">${esc(m.title)}</div>
     <div class="pg"><span>P.${d < m.start ? "—" : d} / ${m.end}</span><span class="pct">${pct(m)}%</span></div>
     <div class="bar"><i style="width:${pct(m)}%"></i></div>
     <div class="nx"><span>${nx ? "次：" + pg(nx[0], nx[1]) : "最後まで終わりました"}</span>${badge(ms)}</div>
     ${m.note ? `<div class="small muted" style="margin-top:8px">${esc(m.note)}</div>` : ""}
-    ${ms === "学習中" ? `<button type="button" class="go btn wide" data-act="update" data-id="${m.id}" style="border:0">進捗を記録する</button>` : ""}</div>`;
+    ${ms === "学習中" ? `<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="go btn" data-act="update" data-id="${m.id}" style="border:0;flex:1;margin-top:0">進捗を記録する</button><button type="button" class="btn" data-act="doneAll" data-id="${m.id}" style="flex:none">全部済</button></div>` : ""}</div>`;
 }
 function memoView(s) {
   const ms = D.memos.filter(x => x.sid === s.id).sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
@@ -421,19 +492,66 @@ function memoView(s) {
     <div class="card">${ms.map(x => `<div class="mrow"><span class="d">${md(x.date)}</span><span class="t">${esc(x.text)}</span><button type="button" class="x" data-act="delMemo" data-id="${x.id}">消す</button></div>`).join("") || '<div class="empty">まだメモはありません</div>'}</div>`;
 }
 
-/* ---------- 教材管理 ---------- */
-function vMaterials() {
-  const total = D.materials.filter(m => { const s = stu(m.sid); return s && isActive(s) && matStatus(m) === "学習中"; }).length;
-  return `<h2 class="sec">教材管理<span class="cnt">学習中 ${total}件</span></h2>
-    <label class="search">${I.search}<input type="search" data-in="mq" value="${esc(UI.mq)}" placeholder="生徒名・教科・プリント名で検索"></label>
-    <div id="lst">${materialsList()}</div>
-    ${askClaude("プリントの追加・変更は、Claude に頼んでください。")}`;
+/* ---------- 教材管理（数学・英語の教材棚にあるプリント。12/15 先生の希望） ---------- */
+const SUB = {sugaku: "/sugaku/", eigo: "/eigo/"};
+const LIBG = {"library": "中1", "library-c2": "中2", "library-c3": "中3", "library-k1": "高1", "library-k2": "高2"};
+let CAT = null, CATLOADING = null;
+const CU = {subj: "sugaku", g: "中1", e: "futari", q: ""};
+function loadCat() {
+  if (CATLOADING) return CATLOADING;
+  CATLOADING = (async () => {
+    const J = u => fetch(u, {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status + " " + u); return r.json(); });
+    const c = await J(SUB.sugaku + "data/common.json"), libs = c.libraries || ["library"];
+    const items = (await Promise.all(libs.map(l => J(SUB.sugaku + "data/" + l + ".json").then(d => (d.items || []).map(it => ({...it, lib: l}))).catch(() => [])))).flat();
+    const stepInfo = new Map();
+    for (const u of c.units || []) (u.steps || []).forEach(st => stepInfo.set(st.id, {unit: u.name, grade: u.grade, step: st.name, uid: u.id}));
+    const byFile = new Map(items.map(it => [it.file, it]));
+    const math = items.filter(it => !it.ans).map(it => {
+      const si = stepInfo.get(it.step), af = it.file.replace(/\.pdf$/, "_ans.pdf");
+      return {title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.sugaku + "pdf/" + it.file, ans: byFile.has(af) ? SUB.sugaku + "pdf/" + af : "",
+        grade: (si && si.grade) || LIBG[it.lib] || "その他", unit: si ? si.unit : "実力テスト・入試過去問など", step: si ? si.step : "", uorder: si ? [...stepInfo.keys()].indexOf(it.step) : 99999};
+    });
+    const eg = {};
+    for (const [id, name] of [["futari", "2人（K・U）"], ["hitori", "新しく入った子（Y）"]]) {
+      const d = await J(SUB.eigo + "data/" + id + ".json").catch(() => ({sets: []}));
+      eg[id] = {name, sets: (d.sets || []).map(st => ({label: st.label || "", title: st.title || "",
+        items: (st.groups || []).filter(g => g.kind !== "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.eigo + "pdf/" + it.file, isAns: /answers/.test(it.file), grp: g.label || ""}))),
+        ans: (st.groups || []).filter(g => g.kind === "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, url: SUB.eigo + "pdf/" + it.file})))})).reverse()};
+    }
+    CAT = {math, eg};
+  })();
+  CATLOADING.catch(() => { CATLOADING = null; });
+  return CATLOADING;
 }
-function materialsList() {
-  const q = UI.mq.trim().toLowerCase();
-  const groups = D.students.filter(isActive).map(s => [s, matsOf(s.id).filter(m => matStatus(m) === "学習中" && (!q || (s.name + s.id + (m.subject || "") + m.title).toLowerCase().includes(q)))]).filter(([, ms]) => ms.length);
-  return `${groups.map(([s, ms]) => `<h3 class="sub"><a href="#student/${s.id}" style="color:inherit;text-decoration:none">${esc(s.name)}</a><span class="r">${esc(gradeLong(s.grade))}・${ms.length}教材</span></h3>
-      <div class="mats">${ms.map(matCard).join("")}</div>`).join("") || `<div class="card empty">${q ? "見つかりません" : "学習中のプリントはありません"}</div>`}`;
+const prow = (x, ansUrl) => `<div class="prow"><span class="t${x.isAns ? " ans" : ""}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ${x.note ? "・" + esc(x.note).slice(0, 60) : ""}</small>` : ""}</span>
+  <button type="button" class="sbtn" data-act="view" data-url="${esc(x.url)}" data-title="${esc(x.title)}">見る</button>
+  <button type="button" class="sbtn" data-act="print1" data-url="${esc(x.url)}" data-title="${esc(x.title)}">印刷</button>
+  ${ansUrl ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(ansUrl)}" data-title="${esc(x.title)}（こたえ）">こたえ</button>` : ""}</div>`;
+function vMaterials() {
+  if (!CAT) { loadCat().then(() => { if (route().p === "materials") render(); }).catch(e => { if (route().p === "materials") $("#main").innerHTML = `<div class="card empty">教材棚を読みこめませんでした（${esc(e.message)}）</div>`; }); return '<div class="card empty">教材棚のプリントを読みこみ中…</div>'; }
+  const tabs = `<div class="chips">${[["sugaku", "数学"], ["eigo", "英語"]].map(([k, l]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${CU.subj === k}">${l}</button>`).join("")}</div>`;
+  const sub = CU.subj === "sugaku"
+    ? `<div class="chips">${["中1", "中2", "中3", "高1", "高2"].map(g => `<button type="button" class="chip" data-catg="${g}" aria-pressed="${CU.g === g}">${g}</button>`).join("")}</div>`
+    : `<div class="chips">${Object.entries(CAT.eg).map(([k, v]) => `<button type="button" class="chip" data-cate="${k}" aria-pressed="${CU.e === k}">${esc(v.name)}</button>`).join("")}</div>`;
+  return `<h2 class="sec">教材管理<span class="cnt">教材棚のプリント</span></h2>${tabs}${sub}
+    <label class="search">${I.search}<input type="search" data-in="cq" value="${esc(CU.q)}" placeholder="プリント名・単元で検索"></label>
+    <div id="lst">${catList()}</div>
+    ${askClaude("プリントは数学・英語の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
+}
+function catList() {
+  const q = CU.q.trim().toLowerCase(), hit = x => !q || (x.title + " " + (x.unit || "") + " " + (x.step || "") + " " + (x.note || "")).toLowerCase().includes(q);
+  if (CU.subj === "sugaku") {
+    const list = CAT.math.filter(x => x.grade === CU.g && hit(x)).sort((a, b) => a.uorder - b.uorder);
+    const units = []; for (const x of list) { let u = units.find(v => v.name === x.unit); if (!u) units.push(u = {name: x.unit, items: []}); u.items.push(x); }
+    return units.map(u => { const steps = []; for (const x of u.items) { let st = steps.find(v => v.name === x.step); if (!st) steps.push(st = {name: x.step, items: []}); st.items.push(x); }
+      return `<details class="card catu"${q ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => prow(x, x.ans)).join("")}</div>`).join("")}</details>`; }).join("")
+      || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
+  }
+  const sets = CAT.eg[CU.e].sets.filter(st => !q || hit({title: st.label + " " + st.title}) || st.items.some(hit));
+  return sets.map((st, i) => `<details class="card catu"${q || i === 0 ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚</small></summary>
+    <div>${st.items.map(x => prow(x, "")).join("")}</div>
+    ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => `<div class="prow"><span class="t ans">${esc(a.title)}</span><button type="button" class="sbtn red" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">見る</button></div>`).join("")}</div>` : ""}</details>`).join("")
+    || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
 }
 
 /* ---------- 学習履歴 ---------- */
@@ -592,6 +710,89 @@ function updateSheet(mid, rid) {
   });
 }
 
+/* ============ PDF を見る（こたえの丸つけ）・印刷 ============ */
+let pdfjsP = null;
+function pdfjs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsP) pdfjsP = new Promise((ok, ng) => { const sc = document.createElement("script"); sc.src = "/sugaku/lib/pdfjs/pdf.min.js";
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = "/sugaku/lib/pdfjs/pdf.worker.min.js"; ok(pdfjsLib); }; sc.onerror = () => { pdfjsP = null; ng(new Error("pdf.js")); }; document.head.append(sc); });
+  return pdfjsP;
+}
+const DOCS = new Map();
+async function getDoc(url) { const lib = await pdfjs(); if (!DOCS.has(url)) { const p = lib.getDocument({url}).promise; p.catch(() => DOCS.delete(url)); DOCS.set(url, p); } return DOCS.get(url); }
+async function drawPage(url, n, w, ratio) {
+  const doc = await getDoc(url), pgp = await doc.getPage(n), base = pgp.getViewport({scale: 1}), vp = pgp.getViewport({scale: w * ratio / base.width});
+  const c = document.createElement("canvas"); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+  const cx = c.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, c.width, c.height);
+  await pgp.render({canvasContext: cx, viewport: vp}).promise; return c;
+}
+const VW = $("#viewer"), ZOOMS = [0.6, 0.8, 1, 1.25, 1.5, 2];
+let VL = [], VI = 0, VTOK = 0, ZM = (() => { try { const z = +localStorage.getItem("kanri-zoom"); return ZOOMS.includes(z) ? z : 1; } catch (e) { return 1; } })();
+function openViewer(list, i = 0) {
+  if (!list.length) return;
+  VL = list; VI = i;
+  $("#vt").innerHTML = list.map((x, k) => `<button type="button" data-vi="${k}">${esc((x.who ? x.who + "・" : "") + x.title)}</button>`).join("");
+  VW.showModal(); drawViewer();
+}
+async function drawViewer() {
+  const tk = ++VTOK, b = $("#vb"), x = VL[VI];
+  VW.querySelectorAll("#vt button").forEach((e, k) => e.classList.toggle("on", k === VI));
+  const on = VW.querySelector("#vt .on"); if (on) on.scrollIntoView({inline: "nearest", block: "nearest"});
+  b.innerHTML = ""; b.scrollTop = 0;
+  const w = Math.floor(Math.min(860, Math.max(240, b.clientWidth - 24)) * ZM), ratio = Math.min(devicePixelRatio || 1, 2);
+  try { const doc = await getDoc(x.url);
+    for (let n = 1; n <= doc.numPages; n++) { if (tk !== VTOK) return; const c = await drawPage(x.url, n, w, ratio); if (tk !== VTOK) return; c.style.width = w + "px"; b.append(c); }
+  } catch (e) { if (tk === VTOK) b.innerHTML = '<p style="color:#fff;text-align:center">PDF が読めませんでした</p>'; }
+}
+VW.addEventListener("click", e => {
+  const v = e.target.closest("[data-vi]"); if (v) { VI = +v.dataset.vi; drawViewer(); return; }
+  const z = e.target.closest("[data-z]"); if (z) { ZM = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(ZM) + +z.dataset.z))]; try { localStorage.setItem("kanri-zoom", ZM); } catch (er) {} drawViewer(); return; }
+  if (e.target.id === "vClose") { VTOK++; VW.close(); $("#vb").innerHTML = ""; }
+});
+/* 印刷：えらんで部数を決める → PDF を画像にして印刷画面 */
+function printSheet(title, list) {
+  list = list.filter(x => x.url);
+  if (!list.length) return toast("印刷できるプリントがありません");
+  sheet(title, `<div class="small muted" style="margin-bottom:6px">同じプリントは1つにまとめて、部数＝使う生徒の数にしています。</div>
+    ${list.map((x, i) => `<label class="prow" style="gap:10px"><input type="checkbox" data-pi="${i}" checked style="width:22px;height:22px">
+      <span class="t">${esc(x.title)}<small>${esc(x.subject || "")}${x.who && x.who.length ? "・" + esc(x.who.join("・")) : ""}${x.pages ? "・" + x.pages + "ページ" : ""}</small></span>
+      <input type="number" min="1" max="20" value="${x.copies || 1}" data-pc="${i}" style="width:58px;min-height:44px;font-size:17px;border-radius:10px;border:1px solid var(--line);background:var(--soft);text-align:center"> 部</label>`).join("")}`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn pri" id="pGo">印刷する</button>`);
+  $("#pGo").onclick = () => {
+    const sel = list.map((x, i) => ({...x, copies: Math.max(1, +SH.querySelector(`[data-pc="${i}"]`).value || 1)})).filter((x, i) => SH.querySelector(`[data-pi="${i}"]`).checked);
+    if (sel.length) doPrint(sel);
+  };
+}
+let LASTSEL = [];
+async function doPrint(sel) {
+  LASTSEL = sel;
+  sheet("印刷の準備", `<div id="pgT">準備しています…</div><div class="bar"><i id="pgB" style="width:0;background:var(--blue)"></i></div>`);
+  const root = $("#print-root"); root.querySelectorAll("img").forEach(im => URL.revokeObjectURL(im.src)); root.innerHTML = "";
+  try {
+    const ns = await Promise.all(sel.map(x => getDoc(x.url).then(d => d.numPages)));
+    const tot = ns.reduce((a, b) => a + b, 0), sheets = ns.reduce((a, n, i) => a + n * sel[i].copies, 0); let dn = 0;
+    for (let j = 0; j < sel.length; j++) { const imgs = [];
+      for (let n = 1; n <= ns[j]; n++) {
+        const d = await getDoc(sel[j].url), pgp = await d.getPage(n), c = await drawPage(sel[j].url, n, pgp.getViewport({scale: 1}).width, 200 / 72);
+        imgs.push(await new Promise(r => c.toBlob(b => r(URL.createObjectURL(b)), "image/png"))); c.width = c.height = 0; dn++;
+        $("#pgB").style.width = (100 * dn / tot) + "%"; $("#pgT").textContent = `${dn} / ${tot} ページ（印刷するのは全部で ${sheets} 枚）`;
+      }
+      for (let c = 0; c < sel[j].copies; c++) for (const u of imgs) { const d = document.createElement("div"); d.className = "sheet"; const im = new Image(); im.src = u; d.append(im); root.append(d); }
+    }
+    await Promise.all([...root.querySelectorAll("img")].map(im => im.decode ? im.decode().catch(() => {}) : null));
+    sheet("印刷", `<p style="margin:0;line-height:1.7">用意ができました（全部で ${sheets} 枚）。印刷画面が出ないとき（iPad など）は「印刷画面を開く」を押してください。</p>`,
+      `<button type="button" class="btn" data-close>閉じる</button>${matchMedia("(pointer:coarse)").matches ? '<button type="button" class="btn" id="pShare">PDFで印刷</button>' : ""}<button type="button" class="btn pri" id="pAgain">印刷画面を開く</button>`);
+    $("#pAgain").onclick = printNow; const sh = $("#pShare"); if (sh) sh.onclick = sharePdf;
+    printNow();
+  } catch (e) { sheet("印刷", `<p class="err">PDF が読めませんでした。もう一度ためしてください。</p>`); }
+}
+function printNow() { document.body.classList.add("printing"); setTimeout(() => window.print(), 60); }
+window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
+async function sharePdf() {
+  try { const files = []; for (const x of LASTSEL) { const b = await (await fetch(x.url)).blob(); const nm = x.url.split("/").pop(); for (let c = 0; c < x.copies; c++) files.push(new File([b], (c ? c + "_" : "") + nm, {type: "application/pdf"})); }
+    if (navigator.canShare && navigator.canShare({files})) await navigator.share({files}); } catch (e) {}
+}
+
 /* 名前をほかの端末に移す */
 const nameCode = () => "学習管理の名前:" + btoa(unescape(encodeURIComponent(JSON.stringify(L.names))));
 function namePaste() {
@@ -609,9 +810,25 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
   const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
+  const ca = e.target.closest("[data-cat]"); if (ca) { CU.subj = ca.dataset.cat; return render(); }
+  const cg = e.target.closest("[data-catg]"); if (cg) { CU.g = cg.dataset.catg; return render(); }
+  const ce = e.target.closest("[data-cate]"); if (ce) { CU.e = ce.dataset.cate; return render(); }
   const a = e.target.closest("[data-act]"); if (!a || SH.contains(a)) return;
   const k = a.dataset.act;
   if (k === "quick") quickRecord();
+  else if (k === "view") openViewer([{url: a.dataset.url, title: a.dataset.title || ""}]);
+  else if (k === "print1") printSheet("印刷", [{url: a.dataset.url, title: a.dataset.title || "", copies: 1}]);
+  else if (k === "printGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); printSheet(`${a.dataset.g} のプリントを印刷`, openPrints(ss)); }
+  else if (k === "ansGrade") { const ss = D.students.filter(s => isActive(s) && s.grade === a.dataset.g); openViewer(ansList(openPrints(ss))); }
+  else if (k === "printStu") { const s = stu(a.dataset.id); printSheet(`${s.name} のプリントを印刷`, openPrints([s])); }
+  else if (k === "ansStu") { const s = stu(a.dataset.id); openViewer(ansList(openPrints([s]))); }
+  else if (k === "doneAll") { const m = mat(a.dataset.id), s = stu(m.sid), nx = nextRange(m);
+    if (!nx) return;
+    confirmSheet("全部済にする", `${esc(s.name)}：「${esc(m.title)}」を ${pg(nx[0], m.end)} まで済にします（今日の記録として残ります）。`, "済にする", async () => {
+      const n = {id: uid(), sid: s.id, mid: m.id, from: nx[0], to: m.end, date: iso(), memo: "", at: new Date().toISOString()};
+      await commit(d => { d.records.push(n); }, `記録（学習管理）：${s.id} ${n.date} ${m.title} ${pg(n.from, n.to)}`);
+      closeSheet(); toast(`${s.name}：済にしました`); render();
+    }); }
   else if (k === "update") updateSheet(a.dataset.id);
   else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
   else if (k === "nameForm") nameForm(a.dataset.id);
@@ -640,7 +857,8 @@ document.addEventListener("input", e => {
   const nmk = e.target.dataset && e.target.dataset.name;
   if (nmk) { const v = e.target.value.trim().slice(0, 30); if (v) L.names[nmk] = v; else delete L.names[nmk]; saveL(); const s = stu(nmk); if (s) s.name = nameOf(nmk); return; }
   const k = e.target.dataset && e.target.dataset.in; if (!k) return;
-  if (k === "q" || k === "mq") { UI[k] = e.target.value; const l = $("#lst"); if (l) l.innerHTML = k === "q" ? studentsList() : materialsList(); }
+  if (k === "q") { UI.q = e.target.value; const l = $("#lst"); if (l) l.innerHTML = studentsList(); }
+  else if (k === "cq") { CU.q = e.target.value; const l = $("#lst"); if (l && CAT) l.innerHTML = catList(); }
   else if (k === "hs") { UI.hs = e.target.value; render(); }
   else if (k === "juku") { L.juku = e.target.value.trim(); saveL(); $("#juku").textContent = L.juku; }
   else if (k === "span") { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 50) { L.span = v; saveL(); } }
