@@ -7,7 +7,7 @@
        数学：study/mon＝月、それ以外（lesson/thu/hw/teacher）＝木　※中学のみ。高校（火・金）は day を書いている前提
        英語：mon＝月、teacher（先生用のこたえ）＝ファイル名に _Mon_ があれば月・なければ木、それ以外＝木
    ・その日の回：グループの見出しに日付（12/17 など）がある回をさがす。なければ「今ここ」（cur）の回。
-   使い方：TANA.mount(要素, 学年)  学年＝'' 全部／'today' 今日／'中1' など。TANA.invalidate() で読みなおし。
+   使い方：TANA.mount(要素, 学年, {app})  学年＝'' 全部／'today' 今日／'中1' など。app＝true でアプリの形（下にタブ）。TANA.invalidate() で読みなおし。
    ============================================================ */
 window.TANA = (() => {
 "use strict";
@@ -31,7 +31,7 @@ const PRINT_DPI = 200;
 const TOUCH = navigator.maxTouchPoints > 1;
 
 let S = null, TR = {}, LIB = new Map(), STEP = new Map(), EUNIT = new Map(), loading = null;
-let EL = null, GRADE = "", VIEW = "list", DATE = null, LASTG = null, REG = [];
+let EL = null, GRADE = "", VIEW = "home", DATE = null, LASTG = null, REG = [];
 
 const getJ = async u => { const r = await fetch(u, {cache: "no-store"}); if (!r.ok) throw new Error(r.status + " " + u); return r.json(); };
 function load() {
@@ -176,10 +176,15 @@ function where(k, set) {
   const u = (set.units || []).map(id => EUNIT.get(id)).find(Boolean); return u ? {unit: u.name, step: "", i: u.i, n: u.n} : null;
 }
 
-function mount(el, grade) {
-  EL = el; GRADE = grade || "";
-  if (GRADE !== LASTG) { VIEW = "list"; DATE = null; LASTG = GRADE; }
-  if (!S) { el.innerHTML = '<p class="hint">生徒の棚を読み込み中…</p>'; load().then(() => { if (EL === el) draw(); }).catch(e => { el.innerHTML = `<p class="hint">生徒の棚を読み込めませんでした（${esc(e.message)}）</p>`; }); return; }
+/* ---------- 画面の切りかえ（12/15 先生の希望「ホーム画面がほしい・使いやすく」） ----------
+   画面は ホーム／授業（印刷・丸つけ）／生徒（一覧→カルテ）／履歴 の4つ。
+   アプリとして開いたとき（tana/index.html・ホーム画面に追加して使う）は下に大きなタブ、進度ボードの中では上にタブ。 */
+let APP = false;
+const NAV = [["home", "ホーム", "⌂"], ["day", "授業", "▤"], ["list", "生徒", "☺"], ["log", "履歴", "≡"]];
+function mount(el, grade, opt = {}) {
+  EL = el; APP = !!opt.app; GRADE = grade || "";
+  if (GRADE !== LASTG) { if (!APP) VIEW = "home"; DATE = null; LASTG = GRADE; }
+  if (!S) { el.innerHTML = '<p class="hint t-loading">読み込み中…</p>'; load().then(() => { if (EL === el) draw(); }).catch(e => { el.innerHTML = `<p class="hint">読み込めませんでした（${esc(e.message)}）。電波を確かめて、もう一度開いてください。</p>`; }); return; }
   draw();
 }
 function draw() {
@@ -190,22 +195,62 @@ function draw() {
     EL.innerHTML = `<div class="tana"><p class="hint">${esc(GRADE)} はまだ生徒の棚に入っていません。今は「いまどこ」で見てください。</p></div>`;
     return;
   }
-  if (VIEW !== "day" && VIEW !== "list" && !list.some(s => s.id === VIEW)) VIEW = "list";
-  if (!DATE) DATE = startDay();
   const st = list.find(s => s.id === VIEW);
-  const sub = `<div class="t-sub">${[["list", "生徒一覧"], ["day", "授業の日"]].map(([v, l]) =>
-    `<button type="button" data-tgo="${v}" aria-pressed="${VIEW === v || (v === "list" && !!st)}">${l}</button>`).join("")}<button type="button" class="t-nmset" data-tact="names" aria-label="生徒の名前の設定">名前</button></div>`;
-  EL.innerHTML = `<div class="tana">${sub}${VIEW === "day" ? dayHTML(list) : st ? karteHTML(st) : listHTML(list)}</div>`;
+  if (!st && !NAV.some(n => n[0] === VIEW)) VIEW = "home";
+  if (!DATE) DATE = startDay();
+  const cur = st ? "list" : VIEW;
+  const nav = `<nav class="${APP ? "t-bnav" : "t-sub"}">${NAV.map(([v, l, ic]) =>
+    `<button type="button" data-tgo="${v}" aria-pressed="${cur === v}">${APP ? `<i>${ic}</i>` : ""}<span>${l}</span></button>`).join("")}${APP ? "" : '<button type="button" class="t-nmset" data-tact="names" aria-label="生徒の名前の設定">名前</button>'}</nav>`;
+  const body = VIEW === "home" ? homeHTML(list) : VIEW === "day" ? dayHTML(list) : VIEW === "log" ? allLogHTML(list) : st ? karteHTML(st) : listHTML(list);
+  EL.innerHTML = `<div class="tana${APP ? " app" : ""}">${APP ? "" : nav}${st ? '<button type="button" class="t-back" data-tgo="list">‹ 生徒一覧</button>' : ""}${body}${APP ? nav : ""}</div>`;
+}
+
+/* ---------- ホーム ---------- */
+function homeHTML(list) {
+  const t = today0(), dk = dayKeyOf(t), come = list.filter(s => s.days.includes(dk));
+  const next = come.length ? t : nextClass(t, 1), nc = list.filter(s => s.days.includes(dayKeyOf(next)));
+  const isT = +next === +t;
+  const lesson = `<div class="t-hero">
+      <div class="h1">${isT ? "今日の授業" : "今日は授業がありません"}</div>
+      ${isT ? "" : '<div class="h2">次の授業</div>'}
+      <div class="hd">${md(next)}<small>（${WJ[next.getDay()]}）</small></div>
+      <div class="hs">${nc.map(s => `<span class="t-av sm">${esc(s.id)}</span><span class="hn">${esc(nm(s.id))}</span>`).join("")}</div>
+      <div class="hb"><button type="button" class="t-btn big" data-tgo="day" data-tdate="${+next}">プリントを見る・印刷</button>
+        <button type="button" class="t-btn big red" data-tgo="day" data-tdate="${+next}" data-tthen="answers">丸つけ</button></div></div>`;
+  const care = [];
+  for (const s of list) for (const [c, l] of status(s)) if (c === "abs" || c === "iss") care.push(`<button type="button" class="t-care" data-tgo="${esc(s.id)}"><span class="t-av sm">${esc(s.id)}</span><span class="n">${esc(nm(s.id))}</span><span class="t-st s-${c}">${esc(l)}</span><span class="ch">›</span></button>`);
+  const tiles = [["day", "授業", "今日の分を印刷・丸つけ", "▤"], ["list", "生徒", "一覧・カルテ・記録する", "☺"], ["log", "履歴", "日付ごとの学習のようす", "≡"], ["board", "進度ボード", "見える化・カレンダー", "▦"]];
+  const recent = list.flatMap(s => ORDER.filter(k => track(s, k)).flatMap(k => myLogs(s, k).slice(0, 6).map(l => ({...l, k, s}))))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "")).filter((l, i, a) => a.findIndex(o => o.date === l.date && o.text === l.text && o.k === l.k) === i).slice(0, 5);
+  return `${lesson}
+    <div class="t-tiles">${tiles.map(([v, l, d, ic]) => v === "board"
+      ? `<a class="t-tile" href="/kiroku/shindo/"><i>${ic}</i><b>${l}</b><span>${d}</span></a>`
+      : `<button type="button" class="t-tile" data-tgo="${v}"><i>${ic}</i><b>${l}</b><span>${d}</span></button>`).join("")}</div>
+    <h2 class="t-gr">気になる子</h2>
+    ${care.length ? `<div class="t-cares">${care.join("")}</div>` : '<p class="t-muted t-small">いまはいません（休みが続く子・つまずきが残っている子がここに出ます）</p>'}
+    <h2 class="t-gr">最近の記録</h2>
+    <ul class="t-logs">${recent.map(l => `<li><span class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</span>${tag(l.k)}<b class="t-who2">${esc(nm(l.s.id))}</b><span>${esc((l.text || "").replace(new RegExp("^" + l.s.id + "："), ""))}</span></li>`).join("") || '<li class="t-muted">まだありません</li>'}</ul>
+    ${APP ? '<div class="t-appfoot"><button type="button" class="t-btn" data-tact="names">名前の設定</button><button type="button" class="t-btn" data-tact="reload">最新にする</button></div>' : ""}`;
+}
+
+/* ---------- 履歴（全員） ---------- */
+let LOGF = "";
+function allLogHTML(list) {
+  const ids = list.map(s => s.id); if (LOGF && !ids.includes(LOGF)) LOGF = "";
+  const rows = list.filter(s => !LOGF || s.id === LOGF).flatMap(s => ORDER.filter(k => track(s, k)).flatMap(k => myLogs(s, k).map(l => ({...l, k, s}))))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const seen = new Set(), out = [];
+  for (const l of rows) { const key = l.k + l.date + l.text; const o = out.find(x => x.key === key); if (o) { o.ids.push(l.s.id); continue; } out.push({...l, key, ids: [l.s.id]}); }
+  const chips = `<div class="t-fchips">${[["", "全員"], ...list.map(s => [s.id, nm(s.id)])].map(([v, l]) => `<button type="button" data-tlogf="${esc(v)}" aria-pressed="${LOGF === v}">${esc(l)}</button>`).join("")}</div>`;
+  const row = l => `<tr class="${isAbs(l) ? "abs" : ""}"><td class="d">${esc((l.date || "").slice(5).replace("-", "/").replace(/^0/, ""))}</td>
+    <td class="w">${esc(l.ids.map(nm).join("・"))}</td><td>${tag(l.k)}</td>
+    <td class="c">${l.issue ? `<b class="t-iss">${l.solved ? "解消" : "つまずき"}</b>` : ""}${esc((l.text || "").replace(/^[A-Z]：/, ""))}</td><td class="rt">${esc(l.rate || "")}</td></tr>`;
+  return `<h2 class="t-gr" style="margin-top:4px">学習履歴</h2>${chips}
+    <table class="t-tbl t-tbl5"><thead><tr><th>日付</th><th>生徒</th><th>教科</th><th>内容</th><th>でき</th></tr></thead><tbody>${out.slice(0, 60).map(row).join("") || '<tr><td colspan="5" class="t-muted">まだありません</td></tr>'}</tbody></table>`;
 }
 
 /* ---------- 生徒一覧 ---------- */
 function listHTML(list) {
-  const t = today0(), dk = dayKeyOf(t), come = list.filter(s => s.days.includes(dk));
-  const next = come.length ? t : nextClass(t, 1), nk = dayKeyOf(next), nc = list.filter(s => s.days.includes(nk));
-  const banner = `<button type="button" class="t-today" data-tgo="day" data-tdate="${+next}">
-      <span class="d">${md(next)}<small>（${WJ[next.getDay()]}）</small></span>
-      <span class="x"><b>${+next === +t ? "今日の授業" : "次の授業"}</b>${nc.map(s => esc(nm(s.id))).join("・") || "なし"}</span>
-      <span class="go">印刷・丸つけ ›</span></button>`;
   const card = s => {
     const cur = ORDER.filter(k => track(s, k)).map(k => { const t2 = track(s, k), x = (t2.sets || [])[curIdx(t2)];
       return `<div class="t-cur">${tag(k)}<span>${esc(shortSet(x))}</span></div>`; }).join("");
@@ -214,7 +259,7 @@ function listHTML(list) {
       <span class="b"><span class="n">${esc(nm(s.id))}</span><span class="m">${esc(s.grade)}・${esc(daysJ(s))}曜</span>${cur}</span>
       <span class="r">${badges(s)}<span class="ch">›</span></span></button>`;
   };
-  return `${banner}<div class="t-lhead"><b>生徒一覧</b><span>${list.length}名</span></div><div class="t-list">${list.map(card).join("")}</div>
+  return `<div class="t-lhead"><b>生徒一覧</b><span>${list.length}名</span></div><div class="t-list">${list.map(card).join("")}</div>
     <p class="t-small t-muted">生徒を足す・外すときはチャットで伝えてください（呼び名・学年・曜日・英語と数学の組）。</p>`;
 }
 
@@ -295,7 +340,55 @@ function dayHTML(list) {
 }
 /* ---------- 授業中に数タップで記録する（進度ボードの書きこみを使う） ----------
    書くのは教材棚の組の JSON の log の先頭に1行だけ（進度ボードと同じ決まり）。回（cur）は動かさない（回を進めるのは教材を作るチャット）。 */
-const API = () => window.SHINDO_API;
+const API = () => window.SHINDO_API || OWN;
+/* アプリとして開いたとき（進度ボードの外）の書きこみ。鍵（shindo-gh-token）と「書きこんだばかりの記録」（shindo-pending）は進度ボードと同じものを使う */
+const OWN = (() => {
+  const TK = "shindo-gh-token", PK = "shindo-pending";
+  const tok = () => { try { return localStorage.getItem(TK) || ""; } catch (e) { return ""; } };
+  const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+  const b64e = s => { const b = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
+  const gh = (p, o = {}) => fetch("https://api.github.com" + p, {...o, cache: "no-store", headers: {Accept: "application/vnd.github+json", Authorization: "Bearer " + tok(), "X-GitHub-Api-Version": "2022-11-28", ...(o.body ? {"Content-Type": "application/json"} : {})}});
+  async function addLog(key, e) {
+    const [repo, id] = key.split("/"), path = `/repos/morihayashi-juku/${repo}/contents/data/${id}.json`;
+    for (let k = 0; k < 3; k++) {
+      const r = await gh(path + "?ref=main");
+      if (r.status === 401) throw new Error("鍵が使えません（まちがい・期限切れ）。「名前の設定」の下の「鍵」から入れ直してください。");
+      if (!r.ok) throw new Error("教材棚のデータを読めませんでした（" + r.status + "）");
+      const j = await r.json(), raw = b64d(j.content), d = JSON.parse(raw);
+      d.log = Array.isArray(d.log) ? d.log : []; d.log.unshift(e); d.updated = new Date().toLocaleDateString("sv-SE");
+      const out = JSON.stringify(d, null, 1) + (raw.endsWith("\n") ? "\n" : "");
+      const w = await gh(path, {method: "PUT", body: JSON.stringify({message: `記録（生徒の棚）：${d.name || id} ${e.date} ${e.text.slice(0, 30)}`, content: b64e(out), sha: j.sha, branch: "main"})});
+      if (w.ok) { try { const p = JSON.parse(localStorage.getItem(PK) || "[]"); p.push({op: "add", src: repo, id, e, upd: d.updated, at: Date.now()}); localStorage.setItem(PK, JSON.stringify(p)); } catch (x) {} return; }
+      if (w.status === 409 || w.status === 422) { await new Promise(z => setTimeout(z, 800)); continue; }
+      if (w.status === 401 || w.status === 403 || w.status === 404) throw new Error("この鍵では " + repo + " に書きこめません。鍵の Repository access と Contents（Read and write）を確かめてください。");
+      throw new Error("書きこめませんでした（" + w.status + "）");
+    }
+    throw new Error("ほかの書きこみと重なりました。少し待ってもう一度押してください。");
+  }
+  function askTok(after) {
+    if (tok()) return false;
+    const d = dlg("tana-key-dlg", `<div class="dh"><span>書きこみの鍵</span><button type="button" class="t-btn" data-tclose>閉じる</button></div><div class="db"></div><div class="df"></div>`);
+    d.querySelector(".db").innerHTML = `<p class="tn-lead">記録を書くには、最初に1回だけ「鍵」を入れます。進度ボードで鍵を入れたことがある端末なら、同じブラウザで開けばそのまま使えます。</p>
+      <p class="tn-lead">鍵の作り方は <a href="/kiroku/shindo/" target="_blank" rel="noopener">進度ボード</a> の「設定」に書いてあります（github_pat_ で始まる文字）。</p>
+      <label class="tr-row col"><span>鍵</span><input type="password" name="tk" autocomplete="off" placeholder="github_pat_…"></label><p class="err" hidden></p>`;
+    d.querySelector(".df").innerHTML = `<button type="button" class="t-btn" data-tclose>やめる</button><button type="button" class="t-btn main" data-tact="keygo">保存</button>`;
+    d._after = after; d.showModal(); return true;
+  }
+  async function keyGo() {
+    const d = document.getElementById("tana-key-dlg"), v = d.querySelector('[name="tk"]').value.trim(), err = d.querySelector(".err");
+    if (!/^(github_pat_|ghp_)/.test(v)) { err.textContent = "github_pat_ で始まる文字を貼ってください"; err.hidden = false; return; }
+    try { localStorage.setItem(TK, v); } catch (e) {}
+    const r = await gh("/repos/morihayashi-juku/sugaku/contents/data/common.json?ref=main");
+    if (r.status === 401) { try { localStorage.removeItem(TK); } catch (e) {} err.textContent = "この鍵は使えませんでした。コピーし直して貼ってください。"; err.hidden = false; return; }
+    d.close(); toast("鍵を保存しました"); if (d._after) setTimeout(d._after, 50);
+  }
+  return {hasTok: () => !!tok(), askTok, addLog, note: x => toast(x), keyGo};
+})();
+function toast(x) {
+  let n = document.getElementById("tana-toast");
+  if (!n) { n = document.createElement("div"); n.id = "tana-toast"; document.body.append(n); }
+  n.textContent = x; n.className = "on"; clearTimeout(n._t); n._t = setTimeout(() => { n.className = ""; }, 3500);
+}
 function lastClass(st) { const x = today0(); for (let i = 0; i < 8; i++) { const y = new Date(x); y.setDate(x.getDate() - i); if (st.days.includes(dayKeyOf(y))) return y; } return x; }
 const isoD = d => d.toLocaleDateString("sv-SE");
 function needKey(after) { const a = API(); if (!a) throw new Error("書きこみの準備ができていません"); return a.askTok(after); }
@@ -553,7 +646,9 @@ function readCode(txt) {
 document.addEventListener("click", e => {
   const t = e.target;
   if (!t.closest || !(t.closest(".tana") || t.closest(".tana-dlg") || t.closest("#tana-viewer"))) return;
-  const go = t.closest("[data-tgo]"); if (go) { VIEW = go.dataset.tgo; if (go.dataset.tdate) DATE = new Date(+go.dataset.tdate); if (VIEW !== "day" && VIEW !== "list") KTAB = "kyozai"; draw(); window.scrollTo(0, 0); return; }
+  const go = t.closest("[data-tgo]"); if (go) { VIEW = go.dataset.tgo; if (go.dataset.tdate) DATE = new Date(+go.dataset.tdate); if (!NAV.some(n => n[0] === VIEW)) KTAB = "kyozai"; if (APP) store.set("tana-view", VIEW); draw(); window.scrollTo(0, 0);
+    if (go.dataset.tthen === "answers") { const l = uniqAns(); if (l.length) openViewer(l, 0); } return; }
+  const lf = t.closest("[data-tlogf]"); if (lf) { LOGF = lf.dataset.tlogf; draw(); return; }
   const kt = t.closest("[data-tktab]"); if (kt) { KTAB = kt.dataset.tktab; draw(); return; }
   const rc = t.closest("[data-trec]"); if (rc) { openRec(rc.dataset.tst, rc.dataset.tk, rc.dataset.trec); return; }
   const dd = t.closest("[data-tday]"); if (dd) { DATE = nextClass(DATE, +dd.dataset.tday); draw(); return; }
@@ -576,7 +671,9 @@ document.addEventListener("click", e => {
   }
   else if (act === "pagain") printNow();
   else if (act === "names") openNames();
+  else if (act === "reload") { loading = null; S = null; mount(EL, GRADE, {app: APP}); }
   else if (act === "abs") openAbsT(a.dataset.tst);
+  else if (act === "keygo") OWN.keyGo();
   else if (act === "recgo") recGo();
   else if (act === "absgo") absGo();
   else if (act === "nsave") {
@@ -603,6 +700,7 @@ document.addEventListener("click", e => {
 
 return {
   mount,
+  setView(v) { VIEW = v || "home"; },
   invalidate() { loading = null; S = null; },
   _state: () => ({S, TR, GRADE, VIEW, DATE})
 };
