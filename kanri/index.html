@@ -222,6 +222,12 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 .bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.swch{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.swlist{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.swlist .chip{min-height:48px;font-size:17px;padding:0 18px}
+.swlist .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
+.swarr{flex:none;width:52px;height:52px;border-radius:14px;border:0;background:var(--soft);font-size:30px;font-weight:800;color:var(--blue);line-height:1}
+.swarr:disabled{opacity:.3}
 .bigchips .chip{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding:0 4px}
 /* こたえを「しまう」と右下に出るボタン（押すと、さっきのこたえ・ページの場所にもどる） */
 #vfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;min-height:58px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgb(0 0 0/.25);display:flex;align-items:center;gap:6px}
@@ -503,12 +509,12 @@ function vStudents() {
 /* 生徒管理の上のタブ（12/15 先生の希望：すべて・中1・中2・中3・高校生、大きく） */
 const LVS = ["すべて", "中1", "中2", "中3", "高校生"];
 const inLv = s => UI.lv === "すべて" || (UI.lv === "高校生" ? /^高/.test(s.grade) : s.grade === UI.lv);
+const stuOrder = (a, b) => { const o = s => [isActive(s) ? 0 : 1, GRADES.indexOf(s.grade), s.name], x = o(a), y = o(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], "ja"); };
 function studentsList() {
   const q = UI.q.trim().toLowerCase();
-  const order = s => [isActive(s) ? 0 : 1, GRADES.indexOf(s.grade), s.name];
   const list = D.students.filter(s => inLv(s) &&
       (!q || (s.name + " " + s.id + " " + gradeLong(s.grade) + " " + s.grade).toLowerCase().includes(q)))
-    .sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || x[2].localeCompare(y[2], "ja"); });
+    .sort(stuOrder);
   return `<div class="list">${list.map(stuRow).join("") || `<div class="card empty">${D.students.length ? "見つかりません" : "まだ生徒が登録されていません"}</div>`}</div>`;
 }
 
@@ -530,11 +536,25 @@ function vStudent(id, tab = "mats") {
       ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
   }
   return `<button type="button" class="back" data-go="students">‹ 生徒一覧</button>
+    ${stuSwitch(s, tab)}
     <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生${s.name !== s.id ? `　<span class="small">（呼び名 ${esc(s.id)}）</span>` : ""}</div></div>
       <div class="r">${badge(s.status || "在籍中")}<button type="button" class="icobtn" data-act="nameForm" data-id="${id}" aria-label="名前">⋯</button></div></div>
       ${s.note ? `<div class="knote">${esc(s.note)}</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab" data-go="student/${id}/${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div></div>
     ${body}`;
+}
+/* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに、となりの子へ）。上のタブ（中1・中2…）でえらんだ学年の、在籍中の子をならべる。教材一覧・学習履歴・指導メモのどれを見ているかはそのまま */
+function stuSwitch(s, tab) {
+  let ss = D.students.filter(x => isActive(x) && inLv(x));
+  if (!ss.some(x => x.id === s.id)) ss = D.students.filter(x => isActive(x) && x.grade === s.grade);
+  ss.sort(stuOrder);
+  if (ss.length < 2) return "";
+  const i = ss.findIndex(x => x.id === s.id), to = x => `student/${x.id}/${tab || "mats"}`;
+  const pv = i > 0 ? ss[i - 1] : null, nx = i >= 0 && i < ss.length - 1 ? ss[i + 1] : null;
+  return `<div class="swch">
+    <button type="button" class="swarr" ${pv ? `data-go="${to(pv)}"` : "disabled"} aria-label="前の生徒">‹</button>
+    <div class="swlist">${ss.map(x => `<button type="button" class="chip" data-go="${to(x)}" aria-pressed="${x.id === s.id}">${esc(x.name)}</button>`).join("")}</div>
+    <button type="button" class="swarr" ${nx ? `data-go="${to(nx)}"` : "disabled"} aria-label="次の生徒">›</button></div>`;
 }
 function matCard(m) {
   const d = done(m), nx = nextRange(m), ms = matStatus(m);
