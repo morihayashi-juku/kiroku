@@ -195,6 +195,9 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 .prow{display:flex;align-items:center;gap:8px;padding:10px 4px;border-top:1px solid var(--line)}
 .prow:first-child{border-top:0}
 .prow .t{flex:1;font-size:15px;line-height:1.45}
+.prow button.t{border:0;background:none;padding:6px 6px;margin:-6px 0 -6px -6px;border-radius:10px;text-align:left;color:var(--blue);font-weight:700;cursor:pointer}
+.prow button.t:active{background:var(--soft)}
+.prow button.t small{font-weight:400}
 .prow .t small{display:block;color:var(--sub);font-size:12px}
 .prow .t.ans{color:var(--red)}
 .sbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;white-space:nowrap}
@@ -637,8 +640,8 @@ function loadCat() {
   CATLOADING.catch(() => { CATLOADING = null; });
   return CATLOADING;
 }
-const prow = (x, ansUrl) => `<div class="prow"><span class="t${x.isAns ? " ans" : ""}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ${x.note ? "・" + esc(x.note).slice(0, 60) : ""}</small>` : ""}</span>
-  <button type="button" class="sbtn" data-act="view" data-url="${esc(x.url)}" data-title="${esc(x.title)}">見る</button>
+/* 教材管理の1行。プリントの名前を押すと見られる（12/16 先生の希望。「見る」ボタンはなくした） */
+const prow = (x, ansUrl) => `<div class="prow"><button type="button" class="t${x.isAns ? " ans" : ""}" data-act="view" data-url="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ${x.note ? "・" + esc(x.note).slice(0, 60) : ""}</small>` : ""}</button>
   <button type="button" class="sbtn" data-act="print1" data-url="${esc(x.url)}" data-title="${esc(x.title)}">印刷</button>
   ${ansUrl ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(ansUrl)}" data-title="${esc(x.title)}（こたえ）">こたえ</button>` : ""}</div>`;
 function vMaterials() {
@@ -665,7 +668,7 @@ function catList() {
   const sets = (CAT.eg[CU.eg] || []).filter(st => !q || hit({title: st.label + " " + st.title}) || st.items.some(hit));
   return sets.map((st, i) => `<details class="card catu"${q || i === 0 ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚・${esc(st.who)}</small></summary>
     <div>${st.items.map(x => prow(x, "")).join("")}</div>
-    ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => `<div class="prow"><span class="t ans">${esc(a.title)}</span><button type="button" class="sbtn red" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">見る</button></div>`).join("")}</div>` : ""}</details>`).join("")
+    ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => `<div class="prow"><button type="button" class="t ans" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">${esc(a.title)}</button></div>`).join("")}</div>` : ""}</details>`).join("")
     || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
 }
 
