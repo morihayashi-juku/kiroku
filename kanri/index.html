@@ -236,16 +236,24 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 .bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
-.stop{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.stop .menu{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.08);font-size:17px;font-weight:800;color:var(--blue)}
-.stop .menu b{font-size:22px;line-height:1}
+.stop{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+.stop .menu{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 20px;border-radius:16px;border:0;background:var(--blue);color:#fff;box-shadow:0 2px 6px rgb(0 0 0/.12);font-size:21px;font-weight:800}
+.stop .menu b{font-size:28px;line-height:1}
+.stop .back{font-size:18px}
 .stop .back{margin-left:auto;padding:0}
-#sdrw{margin:0;padding:0;border:0;height:100vh;max-height:100vh;width:min(380px,86vw);max-width:none;background:var(--bg);color:var(--ink);box-shadow:6px 0 30px rgb(0 0 0/.3)}
+#sdrw{margin:0;padding:0;border:0;height:100vh;max-height:100vh;width:min(420px,88vw);max-width:none;background:var(--bg);color:var(--ink);box-shadow:6px 0 30px rgb(0 0 0/.3)}
 #sdrw::backdrop{background:rgb(0 0 0/.35)}
 #sdrw .in{padding:calc(env(safe-area-inset-top) + 14px) 14px 30px;height:100%;overflow:auto;box-sizing:border-box}
 #sdrw .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#sdrw .dh b{font-size:20px}
-#sdrw .chips .chip{min-height:46px;font-size:16px;padding:0 14px}
+#sdrw .dh b{font-size:22px}
+#sdrw .dh .icobtn{width:56px;height:56px;font-size:22px}
+#sdrw .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#sdrw .chips .chip{min-height:58px;font-size:19px;font-weight:800;padding:0 6px;border-radius:14px}
+#sdrw .srow{min-height:80px}
+#sdrw .srow .n{font-size:21px}
+#sdrw .srow .m{white-space:nowrap}
+#sdrw .srow .badge.b-study{display:none}
+#sdrw .srow .av{display:none}
 #sdrw .srow{width:100%}
 #sdrw .srow.cur{outline:3px solid var(--blue);outline-offset:-3px}
 .bigchips .chip{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding:0 4px}
