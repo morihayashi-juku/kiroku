@@ -223,7 +223,13 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 .bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
 .swch{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.swlist{flex:1;display:flex;flex-wrap:wrap;gap:8px}
+.swdd{flex:1;position:relative;min-width:0}
+.swdd summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:14px;background:var(--soft);font-size:17px;font-weight:800;cursor:pointer;padding:0 12px}
+.swdd summary::-webkit-details-marker{display:none}
+.swdd .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swdd .car{color:var(--blue);font-size:15px;transition:transform .15s}
+.swdd[open] .car{transform:rotate(180deg)}
+.swlist{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(15,23,42,.18)}
 .swlist .chip{min-height:48px;font-size:17px;padding:0 18px}
 .swlist .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
 .swarr{flex:none;width:52px;height:52px;border-radius:14px;border:0;background:var(--soft);font-size:30px;font-weight:800;color:var(--blue);line-height:1}
@@ -543,7 +549,7 @@ function vStudent(id, tab = "mats") {
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab" data-go="student/${id}/${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div></div>
     ${body}`;
 }
-/* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに、となりの子へ）。上のタブ（中1・中2…）でえらんだ学年の、在籍中の子をならべる。教材一覧・学習履歴・指導メモのどれを見ているかはそのまま */
+/* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに、となりの子へ。ふだんは名前1つだけ、押すと一覧が出る）。上のタブ（中1・中2…）でえらんだ学年の、在籍中の子をならべる。教材一覧・学習履歴・指導メモのどれを見ているかはそのまま */
 function stuSwitch(s, tab) {
   let ss = D.students.filter(x => isActive(x) && inLv(x));
   if (!ss.some(x => x.id === s.id)) ss = D.students.filter(x => isActive(x) && x.grade === s.grade);
@@ -553,7 +559,8 @@ function stuSwitch(s, tab) {
   const pv = i > 0 ? ss[i - 1] : null, nx = i >= 0 && i < ss.length - 1 ? ss[i + 1] : null;
   return `<div class="swch">
     <button type="button" class="swarr" ${pv ? `data-go="${to(pv)}"` : "disabled"} aria-label="前の生徒">‹</button>
-    <div class="swlist">${ss.map(x => `<button type="button" class="chip" data-go="${to(x)}" aria-pressed="${x.id === s.id}">${esc(x.name)}</button>`).join("")}</div>
+    <details class="swdd"><summary><span class="nm">${esc(s.name)}</span><span class="small muted">（${i + 1}/${ss.length}）</span><span class="car">▾</span></summary>
+      <div class="swlist">${ss.map(x => `<button type="button" class="chip" data-go="${to(x)}" aria-pressed="${x.id === s.id}">${esc(x.name)}</button>`).join("")}</div></details>
     <button type="button" class="swarr" ${nx ? `data-go="${to(nx)}"` : "disabled"} aria-label="次の生徒">›</button></div>`;
 }
 function matCard(m) {
@@ -907,6 +914,7 @@ function namePaste() {
 
 /* ============ 操作 ============ */
 document.addEventListener("click", e => {
+  document.querySelectorAll(".swdd[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
   const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
   const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
