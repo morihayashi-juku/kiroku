@@ -136,6 +136,9 @@ h3.sub .r{margin-left:auto;font-size:14px;color:var(--sub);font-weight:600}
 .mrow .t{flex:1;white-space:pre-wrap}
 .mrow .x{border:0;background:none;color:var(--sub);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.hstu .chip{min-height:52px;font-size:18px;font-weight:800;padding:0 18px;border-radius:14px}
+.hstu .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
+.hsub button{border:0;background:none;padding:0;font:inherit;color:var(--blue);font-weight:800;font-size:19px}
 .filters select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 /* 下のタブ */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex}
@@ -697,22 +700,33 @@ function catList(dr) {
 }
 
 /* ---------- 学習履歴 ---------- */
-function histTable(recs, showWho) {
+function histTable(recs, showWho, noNote) {
   recs = recs.slice().sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
   if (!recs.length) return '<div class="card empty">まだ記録はありません</div>';
   return `<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="tbl"><thead><tr><th>日付</th>${showWho ? "<th>生徒</th>" : ""}<th>教材</th><th>学習内容</th></tr></thead><tbody>
     ${recs.map(r => { const s = stu(r.sid), m = mat(r.mid);
       return `<tr class="clk" data-act="editRec" data-id="${r.id}"><td class="d">${md(r.date)}</td>${showWho ? `<td><b>${esc(s ? s.name : r.sid)}</b></td>` : ""}
         <td>${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<span class="memo">${esc(r.memo)}</span>` : ""}</td><td class="p">${pg(r.from, r.to)}</td></tr>`; }).join("")}
-    </tbody></table></div><p class="small muted">行を押すと、記録を直したり消したりできます。</p>`;
+    </tbody></table></div>${noNote ? "" : '<p class="small muted">行を押すと、記録を直したり消したりできます。</p>'}`;
 }
+/* 学習履歴（12/16 先生の希望：生徒ごとに見る）。学年 → 生徒をボタンでえらぶ。「全員」は生徒ごとに分けて出す */
 function vHistory() {
+  if (!LVS.includes(UI.hlv)) UI.hlv = "すべて";
   const since = {week: iso(new Date(Date.now() - 6 * 864e5)), month: iso(new Date(Date.now() - 30 * 864e5)), all: ""}[UI.hp];
-  const recs = D.records.filter(r => (!UI.hs || r.sid === UI.hs) && (!since || r.date >= since));
-  return `<h2 class="sec">学習履歴<span class="cnt">${recs.length}件</span></h2>
-    <div class="filters"><select data-in="hs"><option value="">全員</option>${D.students.map(s => `<option value="${s.id}"${UI.hs === s.id ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select>
-      ${[["week", "1週間"], ["month", "1か月"], ["all", "すべて"]].map(([k, l]) => `<button type="button" class="chip" data-hp="${k}" aria-pressed="${UI.hp === k}">${l}</button>`).join("")}</div>
-    ${histTable(recs, true)}`;
+  const inH = s => UI.hlv === "すべて" || (UI.hlv === "高校生" ? /^高/.test(s.grade) : s.grade === UI.hlv);
+  const recsOf = sid => D.records.filter(r => r.sid === sid && (!since || r.date >= since));
+  const ss = D.students.filter(s => inH(s) && (isActive(s) || D.records.some(r => r.sid === s.id))).sort(stuOrder);
+  if (UI.hs && !ss.some(s => s.id === UI.hs)) UI.hs = "";
+  const one = UI.hs ? stu(UI.hs) : null;
+  const total = (one ? [one] : ss).reduce((n, s) => n + recsOf(s.id).length, 0);
+  return `<h2 class="sec">学習履歴<span class="cnt">${total}件</span></h2>
+    <div class="chips bigchips">${LVS.map(l => `<button type="button" class="chip" data-hlv="${l}" aria-pressed="${UI.hlv === l}">${l}</button>`).join("")}</div>
+    <div class="chips hstu"><button type="button" class="chip" data-hs="" aria-pressed="${!UI.hs}">全員</button>${ss.map(s => `<button type="button" class="chip" data-hs="${s.id}" aria-pressed="${UI.hs === s.id}">${esc(s.name)}</button>`).join("")}</div>
+    <div class="filters">${[["week", "1週間"], ["month", "1か月"], ["all", "すべて"]].map(([k, l]) => `<button type="button" class="chip" data-hp="${k}" aria-pressed="${UI.hp === k}">${l}</button>`).join("")}</div>
+    ${one ? `<h3 class="sub">${esc(one.name)}<span class="r">${recsOf(one.id).length}件</span></h3>${histTable(recsOf(one.id), false)}`
+      : ss.map(s => { const rs = recsOf(s.id);
+          return `<h3 class="sub hsub"><button type="button" data-hs="${s.id}">${esc(s.name)}</button><span class="r">${rs.length}件</span></h3>${rs.length ? histTable(rs, false, true) : '<div class="card empty small" style="padding:12px">この期間の記録はありません</div>'}`; }).join("")
+        + (ss.length ? '<p class="small muted">行を押すと、記録を直したり消したりできます。名前を押すと、その子だけを出します。</p>' : '<div class="card empty">生徒がいません</div>')}`;
 }
 
 /* ---------- 設定 ---------- */
@@ -985,6 +999,8 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
   const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
+  const hl = e.target.closest("[data-hlv]"); if (hl) { UI.hlv = hl.dataset.hlv; UI.hs = ""; return render(); }
+  const hs = e.target.closest("[data-hs]"); if (hs) { UI.hs = hs.dataset.hs; render(); return window.scrollTo(0, 0); }
   const ca = e.target.closest("[data-cat]"); if (ca) { CU.subj = ca.dataset.cat; return render(); }
   const cg = e.target.closest("[data-catg]"); if (cg) { CU.g = cg.dataset.catg; return render(); }
   const ce = e.target.closest("[data-cate]"); if (ce) { CU.eg = ce.dataset.cate; return render(); }
