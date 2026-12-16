@@ -173,6 +173,8 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 .range .arrow{font-size:22px;color:var(--sub)}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .quick button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.dpick button{min-height:50px;font-size:16px;padding:0 16px}
+.dpick button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .result{margin:14px 0;padding:14px 16px;border-radius:16px;background:var(--soft)}
 .result span{font-size:14px;color:var(--sub);font-weight:700}
 .result b{display:block;font-size:24px;font-weight:800}
@@ -273,6 +275,22 @@ const iso = (d = new Date()) => d.toLocaleDateString("sv-SE");
 const md = s => { if (!s) return ""; const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
 const mdw = s => { if (!s) return ""; const d = new Date(s + "T00:00"); return `${d.getMonth() + 1}/${d.getDate()}（${WD[d.getDay()]}）`; };
 const daysAgo = s => s ? Math.floor((new Date(iso()) - new Date(s)) / 864e5) : Infinity;
+/* 授業の日（12/16 先生の希望：記録の日付は、入れた日ではなく授業のあった日にする） */
+const WDK = {sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6};
+const classDays = s => (s && s.days && s.days.length ? s.days : /^高/.test(s && s.grade || "") ? ["tue", "fri"] : ["mon", "thu"]).map(k => WDK[k]);
+function lastClassDates(s, n = 3) { const w = classDays(s), out = [], d = new Date(); for (let i = 0; i < 28 && out.length < n; i++) { if (w.includes(d.getDay())) out.push(iso(d)); d.setDate(d.getDate() - 1); } return out; }
+const lastClassDate = s => lastClassDates(s, 1)[0] || iso();
+function dateField(s, val) {
+  const ds = lastClassDates(s, 3); val = val || ds[0] || iso();
+  return `<div class="fld"><span>授業の日</span><div class="quick dpick" style="margin:0">${ds.map(d => `<button type="button" data-pd="${d}" aria-pressed="${d === val}">${d === iso() ? "今日 " : ""}${mdw(d)}</button>`).join("")}</div>
+    <input type="date" id="pDate" value="${val}" aria-label="ほかの日"><small class="muted">ほかの日は上の日付を押してえらぶ</small></div>`;
+}
+function wireDate() {
+  const inp = $("#pDate"), box = SH.querySelector(".dpick"); if (!inp || !box) return;
+  const mark = () => box.querySelectorAll("[data-pd]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pd === inp.value));
+  box.onclick = e => { const b = e.target.closest("[data-pd]"); if (b) { inp.value = b.dataset.pd; mark(); } };
+  inp.oninput = inp.onchange = mark;
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- この端末だけの設定（塾名・次のページ数・生徒の本名） ---------- */
@@ -397,7 +415,7 @@ function render() {
 function vHome() {
   const t = iso(), now = new Date();
   const act = D.students.filter(isActive);
-  const todays = D.records.filter(r => r.date === t).sort((a, b) => b.at.localeCompare(a.at));
+  const todays = D.records.filter(r => r.date === t || (r.at && iso(new Date(r.at)) === t)).sort((a, b) => b.at.localeCompare(a.at)); /* 今日の授業の記録と、今日入れた記録（前の授業の分も） */
   const wait = act.filter(s => stuStatus(s) === "プリント待ち");
   return `
   ${tok() ? "" : `<div class="warnbox">記録を保存するには、最初に1回だけ「鍵」を入れます<button type="button" data-act="key">鍵を入れる</button></div>`}
@@ -414,7 +432,7 @@ function vHome() {
   <div class="homegrid"><div>
     <h3 class="sub">今日の記録<span class="r">${todays.length}件</span></h3>
     <div class="card">${todays.length ? todays.map(r => { const s = stu(r.sid), m = mat(r.mid);
-      return `<div class="rec"><span class="w">${esc(s ? s.name : r.sid)}</span><span class="c">${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}</span></div>`; }).join("")
+      return `<div class="rec"><span class="w">${esc(s ? s.name : r.sid)}</span><span class="c">${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}${r.date !== t ? `<small style="display:block;font-weight:600;color:var(--sub)">${mdw(r.date)}の授業</small>` : ""}</span></div>`; }).join("")
       : '<div class="empty">今日の記録はまだありません。<br>「学習を記録する」から、終わったページを入れます。</div>'}</div>
   </div><div>
     <h3 class="sub">プリント待ちの生徒<span class="r">${wait.length}名</span></h3>
@@ -701,7 +719,7 @@ SH.addEventListener("click", e => { if (e.target === SH || e.target.closest("[da
 function err(msg) { let p = SH.querySelector(".err"); if (!p) { p = document.createElement("p"); p.className = "err"; SH.querySelector(".sh-b").prepend(p); } p.textContent = msg; }
 function confirmSheet(title, text, okLabel, onOk) {
   sheet(title, `<p style="margin:0;line-height:1.7">${text}</p>`, `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn danger" id="okBtn">${esc(okLabel)}</button>`);
-  $("#okBtn").onclick = () => busy($("#okBtn"), onOk);
+  $("#okBtn").onclick = () => busy($("#okBtn"), onOk); wireDate();
 }
 /* 書きこみ中はボタンを止めて、失敗したら小窓に出す */
 async function busy(btn, fn) {
@@ -775,7 +793,7 @@ function updateSheet(mid, rid) {
     </div>
     <div class="quick">${[1, 2, 3, 4].filter(n => n < m.end - m.start + 1).map(n => `<button type="button" data-pn="${n}">${n}ページ</button>`).join("")}<button type="button" data-pend="1">最後まで（P.${m.end}）</button></div>
     <div class="result"><span>今回の学習結果</span><b id="pRes"></b></div>
-    <div class="two"><label class="fld"><span>日付</span><input type="date" id="pDate" value="${r ? r.date : iso()}"></label><div></div></div>
+    ${dateField(s, r ? r.date : "")}
     <label class="fld"><span>指導メモ（任意・本名は書かない）</span><input type="text" id="pMemo" value="${esc(r ? r.memo || "" : "")}" placeholder="例：一次関数のグラフは理解できている。" autocomplete="off"></label>
     ${r ? '<button type="button" class="btn danger wide" id="delRec">この記録を消す</button>' : ""}</div>`,
     `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn blue" id="saveRec" style="font-size:18px">学習記録を保存</button>`);
@@ -790,9 +808,9 @@ function updateSheet(mid, rid) {
   };
   SH.querySelector(".quick").onclick = e => { const q = e.target.closest("[data-pn]"), en = e.target.closest("[data-pend]");
     if (q) b.value = clamp(+a.value + +q.dataset.pn - 1); if (en) b.value = m.end; show(); };
-  a.oninput = b.oninput = show; show();
+  a.oninput = b.oninput = show; show(); wireDate();
   $("#saveRec").onclick = () => {
-    const x = parseInt(a.value, 10), y = parseInt(b.value, 10), date = $("#pDate").value || iso();
+    const x = parseInt(a.value, 10), y = parseInt(b.value, 10), date = $("#pDate").value || lastClassDate(s);
     if (!(x >= m.start && y <= m.end && y >= x)) return err(`ページは ${m.start}〜${m.end} の間で、開始 ≦ 終了 にしてください`);
     const v = {from: x, to: y, date, memo: $("#pMemo").value.trim()};
     busy($("#saveRec"), async () => {
@@ -932,8 +950,8 @@ document.addEventListener("click", e => {
   else if (k === "ansStu") { const s = stu(a.dataset.id); openViewer(ansList(openPrints([s]))); }
   else if (k === "doneAll") { const m = mat(a.dataset.id), s = stu(m.sid), nx = nextRange(m);
     if (!nx) return;
-    confirmSheet("全部済にする", `${esc(s.name)}：「${esc(m.title)}」を ${pg(nx[0], m.end)} まで済にします（今日の記録として残ります）。`, "済にする", async () => {
-      const n = {id: uid(), sid: s.id, mid: m.id, from: nx[0], to: m.end, date: iso(), memo: "", at: new Date().toISOString()};
+    confirmSheet("全部済にする", `${esc(s.name)}：「${esc(m.title)}」を ${pg(nx[0], m.end)} まで済にします。</p>${dateField(s)}<p style="margin:0">`, "済にする", async () => {
+      const n = {id: uid(), sid: s.id, mid: m.id, from: nx[0], to: m.end, date: $("#pDate").value || lastClassDate(s), memo: "", at: new Date().toISOString()};
       await commit(d => { d.records.push(n); }, `記録（学習管理）：${s.id} ${n.date} ${m.title} ${pg(n.from, n.to)}`);
       closeSheet(); toast(`${s.name}：済にしました`); render();
     }); }
@@ -945,7 +963,7 @@ document.addEventListener("click", e => {
   else if (k === "addMemo") {
     const t = $("#memoIn").value.trim(); if (!t) return toast("メモを入れてください");
     if (!tok()) return keySheet();
-    const n = {id: uid(), sid: a.dataset.sid, date: iso(), text: t, at: new Date().toISOString()};
+    const n = {id: uid(), sid: a.dataset.sid, date: lastClassDate(stu(a.dataset.sid)), text: t, at: new Date().toISOString()};
     a.disabled = true; a.textContent = "保存中…";
     commit(d => { d.memos.push(n); }, `指導メモ（学習管理）：${n.sid} ${n.date}`).then(() => { render(); toast("メモを残しました"); })
       .catch(er => { a.disabled = false; a.textContent = "メモを残す"; toast(er.message || String(er)); });
