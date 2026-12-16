@@ -1,6 +1,17 @@
 {
  "_memo": "学習管理システムの記録と指導メモ。先生が iPad の画面から書く（鍵を使って GitHub に直接保存）。Claude も読んで次のプリントを決めるのに使う。records：{id, sid, mid, date, from, to, memo, at}、memos：{id, sid, date, text, at}。",
- "updated": "2026-12-15",
- "records": [],
+ "updated": "2026-12-16",
+ "records": [
+  {
+   "id": "mxpj0bnrg439i",
+   "sid": "高1MR",
+   "mid": "高1MR-1215-ceva3",
+   "from": 1,
+   "to": 4,
+   "date": "2026-12-16",
+   "memo": "",
+   "at": "2026-12-16T02:43:29.421Z"
+  }
+ ],
  "memos": []
 }
