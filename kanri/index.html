@@ -215,6 +215,15 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 #viewer .vt button.on{background:#fff;color:#111;font-weight:800}
 #viewer .z{min-width:46px;min-height:42px;border:1px solid #444;background:#2a2d35;color:#fff;border-radius:10px;font-size:18px}
 #viewer .vb{flex:1;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
+#viewer{position:fixed}
+#viewer .vdrw{position:absolute;left:0;top:0;bottom:0;width:min(400px,88vw);background:var(--bg);color:var(--ink);z-index:5;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 12px 24px;box-shadow:6px 0 30px rgb(0 0 0/.35)}
+#viewer .vdrw .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#viewer .vdrw .dh b{font-size:18px}
+#viewer .vdrw .chips{margin-bottom:10px}
+#viewer .vdrw .catu{margin-bottom:10px;padding:10px 12px}
+#viewer .vdrw .prow button.t.cur{background:var(--blue-s);}
+#viewer .vdrw .search{margin-bottom:10px}
+#viewer .vdrw .sbtn.red.on{background:var(--red);color:#fff}
 #viewer .vb canvas{display:block;margin:0 auto 12px;background:#fff;box-shadow:0 1px 6px rgb(0 0 0/.4)}
 #print-root{display:none}
 /* @page は @media print の外に書く（中に書くと iPad の Safari が余白を付けて、1枚ずつはみ出して白いページが入る） */
@@ -252,7 +261,7 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 <nav class="bnav" id="bnav"></nav>
 <dialog class="sheet" id="sheet"></dialog>
 <div class="toast" id="toast"></div>
-<dialog id="viewer"><div class="vh"><div class="vt" id="vt"></div><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vWin" style="min-width:64px;font-size:13px">別画面</button><button type="button" class="z" id="vMin" style="min-width:64px;font-size:14px">しまう</button><button type="button" class="z" id="vClose" style="min-width:58px;font-size:14px">閉じる</button></div><div class="vb" id="vb"></div></dialog>
+<dialog id="viewer"><div class="vh"><button type="button" class="z" id="vMenu" aria-label="教材の一覧" style="font-size:20px">☰</button><div class="vt" id="vt"></div><button type="button" class="z" id="vPrint" style="min-width:58px;font-size:14px">印刷</button><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vWin" style="min-width:64px;font-size:13px">別画面</button><button type="button" class="z" id="vMin" style="min-width:64px;font-size:14px">しまう</button><button type="button" class="z" id="vClose" style="min-width:58px;font-size:14px">閉じる</button></div><div class="vb" id="vb"></div><div class="vdrw" id="vdrw" hidden></div></dialog>
 <button type="button" id="vfab" hidden>こたえ<small id="vfabN"></small></button>
 <div id="print-root"></div>
 
@@ -655,20 +664,26 @@ function vMaterials() {
     <div id="lst">${catList()}</div>
     ${askClaude("プリントは数学・英語の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
 }
-function catList() {
+/* こたえ・プリントを見ている画面の左のメニュー（12/16 先生の希望：開いたところから別のプリントに移れる） */
+const drow = (x, ansUrl) => { const cur = VL[VI] && VL[VI].url;
+  return `<div class="prow"><button type="button" class="t${x.isAns ? " ans" : ""}${x.url === cur ? " cur" : ""}" data-vopen="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ</small>` : ""}</button>
+    ${ansUrl ? `<button type="button" class="sbtn red${ansUrl === cur ? " on" : ""}" data-vopen="${esc(ansUrl)}" data-title="${esc(x.title)}（こたえ）">こたえ</button>` : ""}</div>`; };
+function catList(dr) {
+  const row = dr ? drow : prow, cur = dr && VL[VI] ? VL[VI].url : "", has = xs => cur && xs.some(x => x.url === cur || x.ans === cur);
   const q = CU.q.trim().toLowerCase(), hit = x => !q || (x.title + " " + (x.unit || "") + " " + (x.step || "") + " " + (x.note || "")).toLowerCase().includes(q);
   if (CU.subj === "sugaku") {
     const list = CAT.math.filter(x => x.grade === CU.g && hit(x)).sort((a, b) => a.uorder - b.uorder);
     const units = []; for (const x of list) { let u = units.find(v => v.name === x.unit); if (!u) units.push(u = {name: x.unit, items: []}); u.items.push(x); }
     return units.map(u => { const steps = []; for (const x of u.items) { let st = steps.find(v => v.name === x.step); if (!st) steps.push(st = {name: x.step, items: []}); st.items.push(x); }
-      return `<details class="card catu"${q ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => prow(x, x.ans)).join("")}</div>`).join("")}</details>`; }).join("")
+      return `<details class="card catu"${q || has(u.items) ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => row(x, x.ans)).join("")}</div>`).join("")}</details>`; }).join("")
       || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
   }
   if (!CAT.eg[CU.eg]) CU.eg = Object.keys(CAT.eg)[0] || "中1";
   const sets = (CAT.eg[CU.eg] || []).filter(st => !q || hit({title: st.label + " " + st.title}) || st.items.some(hit));
-  return sets.map((st, i) => `<details class="card catu"${q || i === 0 ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚・${esc(st.who)}</small></summary>
-    <div>${st.items.map(x => prow(x, "")).join("")}</div>
-    ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => `<div class="prow"><button type="button" class="t ans" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">${esc(a.title)}</button></div>`).join("")}</div>` : ""}</details>`).join("")
+  const anyCur = cur && sets.some(st => has(st.items) || has(st.ans));
+  return sets.map((st, i) => `<details class="card catu"${q || (anyCur ? has(st.items) || has(st.ans) : i === 0) ? " open" : ""}><summary>${esc(st.label)} ${esc(st.title)}<small>${st.items.length}枚・${esc(st.who)}</small></summary>
+    <div>${st.items.map(x => row(x, "")).join("")}</div>
+    ${st.ans.length ? `<div class="cats" style="color:var(--red)">こたえ（先生用）</div><div>${st.ans.map(a => dr ? drow({...a, isAns: true}, "") : `<div class="prow"><button type="button" class="t ans" data-act="view" data-url="${esc(a.url)}" data-title="${esc(a.title)}">${esc(a.title)}</button></div>`).join("")}</div>` : ""}</details>`).join("")
     || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
 }
 
@@ -851,7 +866,7 @@ let VL = [], VI = 0, VTOK = 0, ZM = (() => { try { const z = +localStorage.getIt
 function openViewer(list, i = 0) {
   if (!list.length) return;
   $("#vfab").hidden = true;
-  VL = list; VI = i;
+  VL = list; VI = i; $("#vdrw").hidden = true;
   $("#vt").innerHTML = list.map((x, k) => `<button type="button" data-vi="${k}">${esc((x.who ? x.who + "・" : "") + x.title)}</button>`).join("");
   VW.showModal(); drawViewer();
 }
@@ -865,7 +880,31 @@ async function drawViewer() {
     for (let n = 1; n <= doc.numPages; n++) { if (tk !== VTOK) return; const c = await drawPage(x.url, n, w, ratio); if (tk !== VTOK) return; c.style.width = w + "px"; b.append(c); }
   } catch (e) { if (tk === VTOK) b.innerHTML = '<p style="color:#fff;text-align:center">PDF が読めませんでした</p>'; }
 }
+function syncCU(url) { if (!CAT || !url) return;
+  const m = CAT.math.find(x => x.url === url || x.ans === url); if (m) { CU.subj = "sugaku"; CU.g = m.grade; return; }
+  for (const g in CAT.eg) if (CAT.eg[g].some(st => st.items.some(x => x.url === url) || st.ans.some(x => x.url === url))) { CU.subj = "eigo"; CU.eg = g; return; } }
+function drawDrawer() {
+  const d = $("#vdrw"); if (d.hidden) return;
+  if (!CAT) { d.innerHTML = '<div class="empty">教材棚を読みこみ中…</div>'; loadCat().then(drawDrawer).catch(() => { d.innerHTML = '<div class="empty">教材棚を読みこめませんでした</div>'; }); return; }
+  const egs = ["中1", "中2", "中3", "高1", "高2", "高3"].filter(g => CAT.eg[g]); if (!CAT.eg[CU.eg]) CU.eg = egs[0] || "中1";
+  d.innerHTML = `<div class="dh"><b>教材の一覧</b><button type="button" class="z" id="vdClose" style="background:var(--soft);color:var(--ink);border:0">✕</button></div>
+    <div class="chips">${[["sugaku", "数学"], ["eigo", "英語"]].map(([k, l]) => `<button type="button" class="chip" data-dcat="${k}" aria-pressed="${CU.subj === k}">${l}</button>`).join("")}</div>
+    <div class="chips">${(CU.subj === "sugaku" ? ["中1", "中2", "中3", "高1", "高2"] : egs).map(g => `<button type="button" class="chip" data-dg="${g}" aria-pressed="${(CU.subj === "sugaku" ? CU.g : CU.eg) === g}">${g}</button>`).join("")}</div>
+    <label class="search">${I.search}<input type="search" id="vdq" value="${esc(CU.q)}" placeholder="プリント名・単元で検索"></label>
+    <div id="vdl">${catList(true)}</div>`;
+  $("#vdq").oninput = e => { CU.q = e.target.value; $("#vdl").innerHTML = catList(true); };
+  const c = d.querySelector(".cur"); if (c) c.scrollIntoView({block: "center"});
+}
+function toggleDrawer(on) { const d = $("#vdrw"); d.hidden = !on; if (on) { syncCU(VL[VI] && VL[VI].url); drawDrawer(); } }
 VW.addEventListener("click", e => {
+  if (e.target.closest("#vMenu")) return toggleDrawer($("#vdrw").hidden);
+  if (e.target.closest("#vdClose")) return toggleDrawer(false);
+  const dc = e.target.closest("[data-dcat]"); if (dc) { CU.subj = dc.dataset.dcat; drawDrawer(); if (route().p === "materials") render(); return; }
+  const dg = e.target.closest("[data-dg]"); if (dg) { if (CU.subj === "sugaku") CU.g = dg.dataset.dg; else CU.eg = dg.dataset.dg; drawDrawer(); if (route().p === "materials") render(); return; }
+  const vo = e.target.closest("[data-vopen]"); if (vo) { const url = vo.dataset.vopen, k = VL.findIndex(x => x.url === url);
+    if (k >= 0) VI = k; else { VL = [{url, title: vo.dataset.title || ""}]; VI = 0; $("#vt").innerHTML = `<button type="button" data-vi="0">${esc(VL[0].title)}</button>`; }
+    toggleDrawer(false); drawViewer(); return; }
+  if (e.target.closest("#vPrint")) { const x = VL[VI]; if (x) printSheet("印刷", [{url: x.url, title: x.title, copies: 1}]); return; }
   const v = e.target.closest("[data-vi]"); if (v) { VI = +v.dataset.vi; drawViewer(); return; }
   const z = e.target.closest("[data-z]"); if (z) { ZM = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(ZM) + +z.dataset.z))]; try { localStorage.setItem("kanri-zoom", ZM); } catch (er) {} drawViewer(); return; }
   if (e.target.id === "vClose") { VTOK++; VW.close(); $("#vb").innerHTML = ""; VL = []; $("#vfab").hidden = true; }
