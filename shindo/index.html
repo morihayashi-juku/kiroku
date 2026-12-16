@@ -628,7 +628,7 @@ function openSettings(lead,after){
    <li>この端末のブラウザで <a href="https://github.com/settings/personal-access-tokens/new">GitHub の「新しい鍵を作る」ページ</a> を開く（ログインを聞かれたらログイン）。</li>
    <li><b>Token name</b>：「進度ボード（iPad）」「進度ボード（Mac）」のように、端末の名前を入れる。<b>Expiration</b>：Custom で1年後の日付。</li>
    <li><b>Resource owner</b>：morihayashi-juku のまま。</li>
-   <li><b>Repository access</b>：「Only select repositories」→ <b>sugaku</b> と <b>eigo</b> の2つを選ぶ。</li>
+   <li><b>Repository access</b>：「Only select repositories」→ <b>sugaku</b>・<b>eigo</b>・<b>kiroku</b> の3つを選ぶ（kiroku は学習管理システムの記録用）。</li>
    <li><b>Permissions</b> →「Repository permissions」→ <b>Contents</b> を「<b>Read and write</b>」にする（Metadata は自動で Read-only になる）。</li>
    <li>いちばん下の <b>Generate token</b> → 出てきた <code>github_pat_</code> で始まる文字をコピーして、下に貼る。この文字は二度と表示されないので、ここに貼ったら閉じてよい。</li>
   </ol><p class="mh">鍵はこの端末のこのブラウザの中だけにしまわれ、GitHubのページには載りません。端末をなくしたときは、GitHub の Settings → Developer settings → Fine-grained tokens で、その端末の鍵を Delete してください。</p></details>
