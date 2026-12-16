@@ -350,13 +350,12 @@ function lastSpan(m) { const r = recsOf(m.id).sort((a, b) => (b.date + b.at).loc
 function nextRange(m) { const a = done(m) + 1; if (a > m.end) return null; return [a, Math.min(m.end, a + lastSpan(m) - 1)]; }
 function matStatus(m) { if (m.status === "中断") return "中断"; return done(m) >= m.end ? "完了" : "学習中"; }
 function lastRecDate(sid) { return D.records.filter(r => r.sid === sid).map(r => r.date).sort().pop() || ""; }
-/* 在籍中で、学習中のプリントがない子・14日より前から記録がない子は「確認待ち」 */
+/* 在籍中で、学習中のプリントがない子は「プリント待ち」（Claude に次のプリントを頼む合図。12/16 先生と決めた。記録がないだけの子は出さない） */
 function stuStatus(s) {
   if (s.status && s.status !== "在籍中") return s.status;
-  if (!matsOf(s.id).some(m => matStatus(m) === "学習中")) return "確認待ち";
-  return daysAgo(lastRecDate(s.id)) > 14 ? "確認待ち" : "学習中";
+  return matsOf(s.id).some(m => matStatus(m) === "学習中") ? "学習中" : "プリント待ち";
 }
-const BCLS = {"学習中": "b-study", "確認待ち": "b-wait", "休塾": "b-off", "退塾": "b-off", "在籍中": "b-study", "完了": "b-done", "中断": "b-stop"};
+const BCLS = {"学習中": "b-study", "プリント待ち": "b-wait", "休塾": "b-off", "退塾": "b-off", "在籍中": "b-study", "完了": "b-done", "中断": "b-stop"};
 const badge = t => `<span class="badge ${BCLS[t] || "b-off"}">${esc(t)}</span>`;
 const pg = (a, b) => a === b ? `P.${a}` : `P.${a}〜${b}`;
 const gradeLong = g => /^中/.test(g) ? `中学${g[1]}年` : /^高/.test(g) ? `高校${g[1]}年` : g || "";
@@ -399,7 +398,7 @@ function vHome() {
   const t = iso(), now = new Date();
   const act = D.students.filter(isActive);
   const todays = D.records.filter(r => r.date === t).sort((a, b) => b.at.localeCompare(a.at));
-  const wait = act.filter(s => stuStatus(s) === "確認待ち");
+  const wait = act.filter(s => stuStatus(s) === "プリント待ち");
   return `
   ${tok() ? "" : `<div class="warnbox">記録を保存するには、最初に1回だけ「鍵」を入れます<button type="button" data-act="key">鍵を入れる</button></div>`}
   <div class="card hero">
@@ -408,7 +407,7 @@ function vHome() {
     <div class="stats">
       <div class="stat"><b>${act.length}</b><span>在籍中の生徒</span></div>
       <div class="stat"><b>${todays.length}</b><span>今日の記録</span></div>
-      <div class="stat wait"><b>${wait.length}</b><span>確認待ち</span></div>
+      <div class="stat wait"><b>${wait.length}</b><span>プリント待ち</span></div>
     </div>
     <button type="button" class="btn blue wide" data-act="quick" style="min-height:58px;font-size:18px">＋ 学習を記録する</button>
   </div>
@@ -418,8 +417,8 @@ function vHome() {
       return `<div class="rec"><span class="w">${esc(s ? s.name : r.sid)}</span><span class="c">${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<small>${esc(r.memo)}</small>` : ""}</span><span class="p">${pg(r.from, r.to)}</span></div>`; }).join("")
       : '<div class="empty">今日の記録はまだありません。<br>「学習を記録する」から、終わったページを入れます。</div>'}</div>
   </div><div>
-    <h3 class="sub">確認待ちの生徒<span class="r">${wait.length}名</span></h3>
-    ${wait.length ? `<div class="list">${wait.map(stuRow).join("")}</div>` : '<div class="card empty">確認待ちの生徒はいません</div>'}
+    <h3 class="sub">プリント待ちの生徒<span class="r">${wait.length}名</span></h3>
+    ${wait.length ? `<div class="list">${wait.map(stuRow).join("")}</div>` : '<div class="card empty">プリント待ちの生徒はいません</div>'}
   </div></div>
   ${D.students.length ? "" : askClaude("まだ生徒が登録されていません。<br>生徒やプリントの追加は、Claude に「中2の○○さんを追加して」のように頼んでください。")}`;
 }
