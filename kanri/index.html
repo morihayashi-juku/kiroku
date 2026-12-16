@@ -236,18 +236,18 @@ dialog.sheet[open]{display:flex;flex-direction:column}
   #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain}}
 .bigchips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px}
-.swch{display:flex;align-items:center;gap:8px;margin:0 0 12px}
-.swdd{flex:1;position:relative;min-width:0}
-.swdd summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;border-radius:14px;background:var(--soft);font-size:17px;font-weight:800;cursor:pointer;padding:0 12px}
-.swdd summary::-webkit-details-marker{display:none}
-.swdd .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.swdd .car{color:var(--blue);font-size:15px;transition:transform .15s}
-.swdd[open] .car{transform:rotate(180deg)}
-.swlist{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(15,23,42,.18)}
-.swlist .chip{min-height:48px;font-size:17px;padding:0 18px}
-.swlist .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
-.swarr{flex:none;width:52px;height:52px;border-radius:14px;border:0;background:var(--soft);font-size:30px;font-weight:800;color:var(--blue);line-height:1}
-.swarr:disabled{opacity:.3}
+.stop{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.stop .menu{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 18px;border-radius:14px;border:0;background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.08);font-size:17px;font-weight:800;color:var(--blue)}
+.stop .menu b{font-size:22px;line-height:1}
+.stop .back{margin-left:auto;padding:0}
+#sdrw{margin:0;padding:0;border:0;height:100vh;max-height:100vh;width:min(380px,86vw);max-width:none;background:var(--bg);color:var(--ink);box-shadow:6px 0 30px rgb(0 0 0/.3)}
+#sdrw::backdrop{background:rgb(0 0 0/.35)}
+#sdrw .in{padding:calc(env(safe-area-inset-top) + 14px) 14px 30px;height:100%;overflow:auto;box-sizing:border-box}
+#sdrw .dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#sdrw .dh b{font-size:20px}
+#sdrw .chips .chip{min-height:46px;font-size:16px;padding:0 14px}
+#sdrw .srow{width:100%}
+#sdrw .srow.cur{outline:3px solid var(--blue);outline-offset:-3px}
 .bigchips .chip{min-height:58px;font-size:18px;font-weight:800;border-radius:14px;padding:0 4px}
 /* こたえを「しまう」と右下に出るボタン（押すと、さっきのこたえ・ページの場所にもどる） */
 #vfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;min-height:58px;padding:0 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-size:18px;font-weight:800;box-shadow:0 4px 14px rgb(0 0 0/.25);display:flex;align-items:center;gap:6px}
@@ -260,6 +260,7 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 <main class="wrap" id="main"></main>
 <nav class="bnav" id="bnav"></nav>
 <dialog class="sheet" id="sheet"></dialog>
+<dialog id="sdrw"><div class="in" id="sdrwIn"></div></dialog>
 <div class="toast" id="toast"></div>
 <dialog id="viewer"><div class="vh"><button type="button" class="z" id="vMenu" aria-label="教材の一覧" style="font-size:20px">☰</button><div class="vt" id="vt"></div><button type="button" class="z" id="vPrint" style="min-width:58px;font-size:14px">印刷</button><button type="button" class="z" data-z="-1">−</button><button type="button" class="z" data-z="1">＋</button><button type="button" class="z" id="vWin" style="min-width:64px;font-size:13px">別画面</button><button type="button" class="z" id="vMin" style="min-width:64px;font-size:14px">しまう</button><button type="button" class="z" id="vClose" style="min-width:58px;font-size:14px">閉じる</button></div><div class="vb" id="vb"></div><div class="vdrw" id="vdrw" hidden></div></dialog>
 <button type="button" id="vfab" hidden>こたえ<small id="vfabN"></small></button>
@@ -411,6 +412,7 @@ function go(h) { if (location.hash.slice(1) === h) render(); else location.hash 
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 function render() {
   const r = route();
+  { const sd = $("#sdrw"); if (sd && sd.open) sd.close(); }
   $("#juku").textContent = L.juku || "";
   const tab = r.p === "student" ? "students" : r.p;
   $("#bnav").innerHTML = [["home", "ホーム", I.home], ["lesson", "授業", I.cal], ["students", "生徒管理", I.users], ["materials", "教材管理", I.book], ["history", "学習履歴", I.hist]]
@@ -570,27 +572,26 @@ function vStudent(id, tab = "mats") {
       ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">済のプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
       ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
   }
-  return `<button type="button" class="back" data-go="students">‹ 生徒一覧</button>
-    ${stuSwitch(s, tab)}
+  return `<div class="stop"><button type="button" class="menu" data-act="stuMenu" data-id="${id}" data-tab="${tab || "mats"}"><b>☰</b>生徒を切りかえる</button><button type="button" class="back" data-go="students">‹ 生徒一覧</button></div>
     <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生${s.name !== s.id ? `　<span class="small">（呼び名 ${esc(s.id)}）</span>` : ""}</div></div>
       <div class="r">${badge(s.status || "在籍中")}<button type="button" class="icobtn" data-act="nameForm" data-id="${id}" aria-label="名前">⋯</button></div></div>
       ${s.note ? `<div class="knote">${esc(s.note)}</div>` : ""}
       <div class="tabs">${tabs.map(([k, l]) => `<button type="button" class="tab" data-go="student/${id}/${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div></div>
     ${body}`;
 }
-/* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに、となりの子へ。ふだんは名前1つだけ、押すと一覧が出る）。上のタブ（中1・中2…）でえらんだ学年の、在籍中の子をならべる。教材一覧・学習履歴・指導メモのどれを見ているかはそのまま */
-function stuSwitch(s, tab) {
-  let ss = D.students.filter(x => isActive(x) && inLv(x));
-  if (!ss.some(x => x.id === s.id)) ss = D.students.filter(x => isActive(x) && x.grade === s.grade);
-  ss.sort(stuOrder);
-  if (ss.length < 2) return "";
-  const i = ss.findIndex(x => x.id === s.id), to = x => `student/${x.id}/${tab || "mats"}`;
-  const pv = i > 0 ? ss[i - 1] : null, nx = i >= 0 && i < ss.length - 1 ? ss[i + 1] : null;
-  return `<div class="swch">
-    <button type="button" class="swarr" ${pv ? `data-go="${to(pv)}"` : "disabled"} aria-label="前の生徒">‹</button>
-    <details class="swdd"><summary><span class="nm">${esc(s.name)}</span><span class="small muted">（${i + 1}/${ss.length}）</span><span class="car">▾</span></summary>
-      <div class="swlist">${ss.map(x => `<button type="button" class="chip" data-go="${to(x)}" aria-pressed="${x.id === s.id}">${esc(x.name)}</button>`).join("")}</div></details>
-    <button type="button" class="swarr" ${nx ? `data-go="${to(nx)}"` : "disabled"} aria-label="次の生徒">›</button></div>`;
+/* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに切りかえる。左から出るメニュー）。学年のタブは生徒一覧と同じ（UI.lv）。見ているタブ（教材一覧・学習履歴・指導メモ）はそのまま */
+const SD = $("#sdrw");
+function stuMenu(id, tab) {
+  const ss = D.students.filter(inLv).sort(stuOrder), to = x => `student/${x.id}/${tab || "mats"}`;
+  $("#sdrwIn").innerHTML = `<div class="dh"><b>生徒</b><button type="button" class="icobtn" data-sdclose aria-label="閉じる">✕</button></div>
+    <div class="chips">${LVS.map(l => `<button type="button" class="chip" data-slv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
+    <div class="list">${ss.map(x => stuRow(x).replace('class="srow" data-go="student/' + x.id + '"', `class="srow${x.id === id ? " cur" : ""}" data-go="${to(x)}"`)).join("") || '<div class="card empty">この学年の生徒はいません</div>'}</div>`;
+  if (!SD.open) SD.showModal();
+  const c = SD.querySelector(".srow.cur"); if (c) c.scrollIntoView({block: "nearest"});
+  SD.onclick = e => {
+    if (e.target === SD || e.target.closest("[data-sdclose]")) return SD.close();
+    const l = e.target.closest("[data-slv]"); if (l) { UI.lv = l.dataset.slv; stuMenu(id, tab); }
+  };
 }
 function matCard(m) {
   const d = done(m), nx = nextRange(m), ms = matStatus(m);
@@ -973,7 +974,6 @@ function namePaste() {
 
 /* ============ 操作 ============ */
 document.addEventListener("click", e => {
-  document.querySelectorAll(".swdd[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
   const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
   const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
@@ -998,6 +998,7 @@ document.addEventListener("click", e => {
       closeSheet(); toast(`${s.name}：済にしました`); render();
     }); }
   else if (k === "update") updateSheet(a.dataset.id);
+  else if (k === "stuMenu") stuMenu(a.dataset.id, a.dataset.tab);
   else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
   else if (k === "nameForm") nameForm(a.dataset.id);
   else if (k === "key") keySheet();
