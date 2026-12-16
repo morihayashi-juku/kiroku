@@ -136,9 +136,6 @@ h3.sub .r{margin-left:auto;font-size:14px;color:var(--sub);font-weight:600}
 .mrow .t{flex:1;white-space:pre-wrap}
 .mrow .x{border:0;background:none;color:var(--sub);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.hstu .chip{min-height:52px;font-size:18px;font-weight:800;padding:0 18px;border-radius:14px}
-.hstu .chip[aria-pressed="true"]{background:var(--blue);color:#fff}
-.hsub button{border:0;background:none;padding:0;font:inherit;color:var(--blue);font-weight:800;font-size:19px}
 .filters select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
 /* 下のタブ */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex}
@@ -432,7 +429,7 @@ function render() {
     $("#main").innerHTML = LOADERR ? `<div class="card empty">${esc(LOADERR)}<br><button type="button" class="btn" data-act="reload" style="margin-top:12px">もう一度読みこむ</button></div>` : '<div class="card empty">読みこみ中…</div>';
     return;
   }
-  const V = {home: vHome, lesson: () => vLesson(r.a), students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: vHistory, settings: vSettings}[r.p] || vHome;
+  const V = {home: vHome, lesson: () => vLesson(r.a), students: vStudents, student: () => vStudent(r.a, r.b), materials: vMaterials, history: () => vHistory(r.a), settings: vSettings}[r.p] || vHome;
   $("#main").innerHTML = V();
 }
 
@@ -583,7 +580,7 @@ function vStudent(id, tab = "mats") {
       ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">済のプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
       ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
   }
-  return `<div class="stop"><button type="button" class="menu" data-act="stuMenu" data-id="${id}" data-tab="${tab || "mats"}"><b>☰</b>生徒を切りかえる</button><button type="button" class="back" data-go="students">‹ 生徒一覧</button></div>
+  return `<div class="stop"><button type="button" class="menu" data-act="stuMenu" data-id="${id}" data-to="student/{id}/${tab || "mats"}"><b>☰</b>生徒を切りかえる</button><button type="button" class="back" data-go="students">‹ 生徒一覧</button></div>
     <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生${s.name !== s.id ? `　<span class="small">（呼び名 ${esc(s.id)}）</span>` : ""}</div></div>
       <div class="r">${badge(s.status || "在籍中")}<button type="button" class="icobtn" data-act="nameForm" data-id="${id}" aria-label="名前">⋯</button></div></div>
       ${s.note ? `<div class="knote">${esc(s.note)}</div>` : ""}
@@ -592,8 +589,8 @@ function vStudent(id, tab = "mats") {
 }
 /* 生徒の切りかえ（12/16 先生の希望：一覧にもどらずに切りかえる。左から出るメニュー）。学年のタブは生徒一覧と同じ（UI.lv）。見ているタブ（教材一覧・学習履歴・指導メモ）はそのまま */
 const SD = $("#sdrw");
-function stuMenu(id, tab) {
-  const ss = D.students.filter(inLv).sort(stuOrder), to = x => `student/${x.id}/${tab || "mats"}`;
+function stuMenu(id, tpl) {
+  const ss = D.students.filter(inLv).sort(stuOrder), to = x => tpl.replace("{id}", x.id);
   $("#sdrwIn").innerHTML = `<div class="dh"><b>生徒</b><button type="button" class="icobtn" data-sdclose aria-label="閉じる">✕</button></div>
     <div class="chips">${LVS.map(l => `<button type="button" class="chip" data-slv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
     <div class="list">${ss.map(x => stuRow(x).replace('class="srow" data-go="student/' + x.id + '"', `class="srow${x.id === id ? " cur" : ""}" data-go="${to(x)}"`)).join("") || '<div class="card empty">この学年の生徒はいません</div>'}</div>`;
@@ -601,7 +598,7 @@ function stuMenu(id, tab) {
   const c = SD.querySelector(".srow.cur"); if (c) c.scrollIntoView({block: "nearest"});
   SD.onclick = e => {
     if (e.target === SD || e.target.closest("[data-sdclose]")) return SD.close();
-    const l = e.target.closest("[data-slv]"); if (l) { UI.lv = l.dataset.slv; stuMenu(id, tab); }
+    const l = e.target.closest("[data-slv]"); if (l) { UI.lv = l.dataset.slv; stuMenu(id, tpl); }
   };
 }
 function matCard(m) {
@@ -709,24 +706,29 @@ function histTable(recs, showWho, noNote) {
         <td>${esc(m ? m.title : "（なくなったプリント）")}${r.memo ? `<span class="memo">${esc(r.memo)}</span>` : ""}</td><td class="p">${pg(r.from, r.to)}</td></tr>`; }).join("")}
     </tbody></table></div>${noNote ? "" : '<p class="small muted">行を押すと、記録を直したり消したりできます。</p>'}`;
 }
-/* 学習履歴（12/16 先生の希望：生徒ごとに見る）。学年 → 生徒をボタンでえらぶ。「全員」は生徒ごとに分けて出す */
-function vHistory() {
-  if (!LVS.includes(UI.hlv)) UI.hlv = "すべて";
-  const since = {week: iso(new Date(Date.now() - 6 * 864e5)), month: iso(new Date(Date.now() - 30 * 864e5)), all: ""}[UI.hp];
-  const inH = s => UI.hlv === "すべて" || (UI.hlv === "高校生" ? /^高/.test(s.grade) : s.grade === UI.hlv);
-  const recsOf = sid => D.records.filter(r => r.sid === sid && (!since || r.date >= since));
-  const ss = D.students.filter(s => inH(s) && (isActive(s) || D.records.some(r => r.sid === s.id))).sort(stuOrder);
-  if (UI.hs && !ss.some(s => s.id === UI.hs)) UI.hs = "";
-  const one = UI.hs ? stu(UI.hs) : null;
-  const total = (one ? [one] : ss).reduce((n, s) => n + recsOf(s.id).length, 0);
-  return `<h2 class="sec">学習履歴<span class="cnt">${total}件</span></h2>
-    <div class="chips bigchips">${LVS.map(l => `<button type="button" class="chip" data-hlv="${l}" aria-pressed="${UI.hlv === l}">${l}</button>`).join("")}</div>
-    <div class="chips hstu"><button type="button" class="chip" data-hs="" aria-pressed="${!UI.hs}">全員</button>${ss.map(s => `<button type="button" class="chip" data-hs="${s.id}" aria-pressed="${UI.hs === s.id}">${esc(s.name)}</button>`).join("")}</div>
-    <div class="filters">${[["week", "1週間"], ["month", "1か月"], ["all", "すべて"]].map(([k, l]) => `<button type="button" class="chip" data-hp="${k}" aria-pressed="${UI.hp === k}">${l}</button>`).join("")}</div>
-    ${one ? `<h3 class="sub">${esc(one.name)}<span class="r">${recsOf(one.id).length}件</span></h3>${histTable(recsOf(one.id), false)}`
-      : ss.map(s => { const rs = recsOf(s.id);
-          return `<h3 class="sub hsub"><button type="button" data-hs="${s.id}">${esc(s.name)}</button><span class="r">${rs.length}件</span></h3>${rs.length ? histTable(rs, false, true) : '<div class="card empty small" style="padding:12px">この期間の記録はありません</div>'}`; }).join("")
-        + (ss.length ? '<p class="small muted">行を押すと、記録を直したり消したりできます。名前を押すと、その子だけを出します。</p>' : '<div class="card empty">生徒がいません</div>')}`;
+/* 学習履歴（12/16 先生の希望：生徒管理と同じ形）。学年のタブ＋生徒一覧 → 押すとその子の履歴（#history/ID）。個別の画面には「☰ 生徒を切りかえる」 */
+const SINCE = () => ({week: iso(new Date(Date.now() - 6 * 864e5)), month: iso(new Date(Date.now() - 30 * 864e5)), all: ""}[UI.hp]);
+const periodChips = () => `<div class="filters">${[["week", "1週間"], ["month", "1か月"], ["all", "すべて"]].map(([k, l]) => `<button type="button" class="chip" data-hp="${k}" aria-pressed="${UI.hp === k}">${l}</button>`).join("")}</div>`;
+function vHistory(id) {
+  if (id) return vHistoryOne(id);
+  if (!LVS.includes(UI.lv)) UI.lv = "すべて";
+  const ss = D.students.filter(s => inLv(s) && (isActive(s) || D.records.some(r => r.sid === s.id))).sort(stuOrder);
+  return `<div class="chips bigchips">${LVS.map(l => `<button type="button" class="chip" data-lv="${l}" aria-pressed="${UI.lv === l}">${l}</button>`).join("")}</div>
+    <h2 class="sec" style="margin-top:6px">学習履歴<span class="cnt">${ss.length}名</span></h2>
+    <div class="list">${ss.map(s => { const rs = D.records.filter(r => r.sid === s.id), last = rs.map(r => r.date).sort().pop();
+      return `<button type="button" class="srow" data-go="history/${s.id}"><span class="av">${I.hist}</span>
+        <span class="b"><span class="n">${esc(s.name)}</span><span class="m">${esc(gradeLong(s.grade))}　・　記録 ${rs.length}件${last ? "　・　最後 " + mdw(last) : ""}</span></span><span class="ch">›</span></button>`; }).join("")
+      || '<div class="card empty">生徒がいません</div>'}</div>`;
+}
+function vHistoryOne(id) {
+  const s = stu(id); if (!s) return '<div class="card empty">この生徒は見つかりません</div>';
+  const since = SINCE(), rs = D.records.filter(r => r.sid === id && (!since || r.date >= since));
+  return `<div class="stop"><button type="button" class="menu" data-act="stuMenu" data-id="${id}" data-to="history/{id}"><b>☰</b>生徒を切りかえる</button><button type="button" class="back" data-go="history">‹ 一覧</button></div>
+    <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生　の学習履歴</div></div>
+      <div class="r"><button type="button" class="btn" data-go="student/${id}" style="min-height:48px">生徒の画面へ</button></div></div></div>
+    <div style="margin-top:14px">${periodChips()}</div>
+    <h3 class="sub">記録<span class="r">${rs.length}件</span></h3>
+    ${histTable(rs, false)}`;
 }
 
 /* ---------- 設定 ---------- */
@@ -999,8 +1001,6 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g && !SH.contains(g)) { e.preventDefault(); return go(g.dataset.go); }
   const lv = e.target.closest("[data-lv]"); if (lv) { UI.lv = lv.dataset.lv; return render(); }
   const hp = e.target.closest("[data-hp]"); if (hp) { UI.hp = hp.dataset.hp; return render(); }
-  const hl = e.target.closest("[data-hlv]"); if (hl) { UI.hlv = hl.dataset.hlv; UI.hs = ""; return render(); }
-  const hs = e.target.closest("[data-hs]"); if (hs) { UI.hs = hs.dataset.hs; render(); return window.scrollTo(0, 0); }
   const ca = e.target.closest("[data-cat]"); if (ca) { CU.subj = ca.dataset.cat; return render(); }
   const cg = e.target.closest("[data-catg]"); if (cg) { CU.g = cg.dataset.catg; return render(); }
   const ce = e.target.closest("[data-cate]"); if (ce) { CU.eg = ce.dataset.cate; return render(); }
@@ -1022,7 +1022,7 @@ document.addEventListener("click", e => {
       closeSheet(); toast(`${s.name}：済にしました`); render();
     }); }
   else if (k === "update") updateSheet(a.dataset.id);
-  else if (k === "stuMenu") stuMenu(a.dataset.id, a.dataset.tab);
+  else if (k === "stuMenu") stuMenu(a.dataset.id, a.dataset.to);
   else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
   else if (k === "nameForm") nameForm(a.dataset.id);
   else if (k === "key") keySheet();
