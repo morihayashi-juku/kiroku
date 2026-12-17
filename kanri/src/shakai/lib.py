@@ -141,9 +141,11 @@ def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
             elif t=='答':out.append(Q(k,q[1],True,D(q[3])));A.append((k,q[2],D(q[3])))
             elif t=='図':out.append(Q(k,q[2],True,'',tag=q[1]));A.append((k,q[3],q[4]))
             elif t=='語':
+                kana=all(x in list('アイウエ') for x in q[3])
                 r=random.Random(int(g)*1000+uid*37+n+si);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
                 out.append(K(q[1],o,D(q[4])).replace('<div class="k">4</div>',f'<div class="k">{k}</div>'));A.append((k,m+'　'+c,D(q[4])+'の（　）の中に、意味が書いてある'))
             elif t=='選':
+                kana=all(x in list('アイウエ') for x in q[3])
                 r=random.Random(int(g)*1000+uid*37+n*7+si+k);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
                 out.append(f'<div class="q"><div class="k">{k}</div><div class="b"><span class="tag">選ぼう</span>{q[1]}<span class="h">{D(q[4])}</span><br>'+''.join(f'<span style="display:inline-block;margin-right:7mm">{a}　{x}</span>' for a,x in zip('アイウ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,D(q[4])))
             elif t=='書':out.append(W(k,q[1]+'本文の言葉を使って書こう。',D(q[3])));A.append((k,'（例）'+q[2],D(q[3])+'　同じような内容が書けていれば正解'))
@@ -190,15 +192,19 @@ def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
             elif q[0]=='答':out.append(Q(k,rb(q[2]),True,H,tag=q[1]));A.append((k,q[3],q[4]))
             elif q[0]=='並':out.append(Q(k,rb(q[2])+'<br>'+'　'.join(f'{l}<span class="bl" style="width:{q[6]}mm"></span>' for l in q[3]),False,'',tag=q[1]));A.append((k,q[4],q[5]))
             elif q[0]=='選':
+                kana=all(x in list('アイウエ') for x in q[3])
                 r=random.Random(int(g)*1000+uid*37+n*7+k+lap*100);o=list(q[3]);c=o['アイウエ'.index(q[4])];r.shuffle(o);o=sorted(o) if all(len(x)==1 for x in o) else o;m='アイウエ'[o.index(c)]
-                out.append(f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{q[1]}</span>" if q[1] else ""}{rb(q[2])}{hs}<br>'+''.join(f'<span style="display:inline-block;margin-right:6mm">{a}　{x}</span>' for a,x in zip('アイウエ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,q[5]))
+                out.append(f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{q[1]}</span>" if q[1] else ""}{rb(q[2])}{hs}'+('' if kana else '<br>'+''.join(f'<span style="display:inline-block;margin-right:6mm">{a}　{x}</span>' for a,x in zip('アイウエ',o)))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,c if kana else m+'　'+c,q[5]))
             elif q[0]=='書':
                 out.append(f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b"><span class="tag">書こう</span>{rb(q[2])}{hs}<div class="w">{"<div></div>"*q[5]}</div></div></div>');A.append((k,'（例）'+q[3],q[4]+'　同じような内容が書けていれば正解'))
         kb='<div class="kai"><b class="h0">'+('思い出そう' if g==2 else 'ポイント')+'</b>'+''.join(f'<div>{m}　{rb(x)}</div>' for m,x in zip('①②③④⑤',kai))+'</div>'
+        if lap==3:
+            w=list(kai);random.Random(uid*7+n*3+si).shuffle(w)
+            kb='<div class="kai" style="line-height:1.75"><b class="h0">ことばの箱</b>　まず、箱を見ないで答えよう。わからないときは、箱の中から選ぼう。<br><span style="font-weight:700;font-size:11.5pt">'+'　'.join(f'<span style="display:inline-block">{rb(x)}</span>' for x in w)+'</span></div>'
         pages.append(f'''<div class="pg R">{hd(f'{sub}　{unit}　{lap}周目　{n}枚目／{total}枚（{sn}）',title,si==0)}<div class="flow"><div class="top" style="position:static;height:auto">{kb}{''.join(out)}</div></div>
 <div class="ft"><span>{sub}　{unit}　{lap}周目　{n}枚目・{sn}</span><span>{FOOT}</span></div></div>''')
     b=f"""<div class="pg">{hd(f'{sub}　{unit}　{lap}周目　{n}枚目','答え（別の紙で渡す）',False)}<div style="height:1mm"></div><style>.sm .ans{{font-size:10.5pt;line-height:1.45;padding:1.1mm 0}}</style><div class="sm">{ans([(x,y,re.sub(r'^([①-⑤])　?',lambda m:f"「{'思い出そう' if g==2 else 'ポイント'}」の{m[1]}　",z)) for x,y,z in A])}</div>
-<div class="note" style="margin-top:3mm;padding:1.5mm 4mm">まちがえた問題は、「{'思い出そう' if g==2 else 'ポイント'}」と資料をもう一度見て、赤で書き直そう。</div>
+<div class="note" style="margin-top:3mm;padding:1.5mm 4mm">{'まちがえた問題は、答えの下の説明を読んで、赤で書き直そう。' if lap==3 else f"まちがえた問題は、「{'思い出そう' if g==2 else 'ポイント'}」と資料をもう一度見て、赤で書き直そう。"}</div>
 <div class="ft"><span>{sub}　{unit}　{lap}周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
     OUT[f'c{g}_u{uid:02d}_r{lap}_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
 def plain(h,r):
@@ -243,3 +249,9 @@ def cutT(s,t):
 def gz(n,box,drop='',k=1.15):
     """グラフの図：題と出典の文字を消し、字を大きくして、範囲を切り取る"""
     return vb(big(cutT(raw(n),r'[^<]*(?:をもとにした|おおよその|おおまかな)[^<]*'+('|'+drop if drop else '')),k),box)
+def r3(g,uid,sub,unit,n,front,back,total=2):
+    """中2・中3の3周目（解説なし・「ことばの箱」と資料だけ・1面7問くらい・書く問題は1枚に1つ）。front/back＝(題,[箱の言葉…],[中身…])。中身は r2 と同じ"""
+    r2(g,uid,sub,unit,n,total,front,back,lap=3)
+def stp(*xs):
+    """題のない steps（2・3周目の資料用）"""
+    return re.sub(r'<div class="cap".*','',steps(list(xs),''),flags=re.S)
