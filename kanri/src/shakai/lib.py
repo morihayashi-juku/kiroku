@@ -1,0 +1,117 @@
+"""社会の「読んで解く」プリントの型（中1＝表：本文と問題・うら：答え／復習＝両面＋答え）。使い方は README.md"""
+import re,sys
+from playwright.sync_api import sync_playwright
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'
+S=HERE+'figs/'
+FONT=os.environ.get('SHAKAI_FONTS','/home/claude/work/src/')
+def rb(t):
+    t=re.sub(r'｜([^《]+)《([^》]+)》',r'<ruby>\1<rt>\2</rt></ruby>',t)
+    t=re.sub(r'([一-龥々]+)《([^》]+)》',r'<ruby>\1<rt>\2</rt></ruby>',t)
+    return re.sub(r'\[\[(.+?)\]\]',r'<span class="gl">（\1）</span>',t)
+def svg(name,fs=None,two=False,eq=None):
+    s=open(S+name+'.svg',encoding='utf8').read()
+    if fs:
+        s=re.sub(r'font-size="(17|19)"',f'font-size="{fs}"',s)
+        s=s.replace('font-size="13"',f'font-size="{fs-3}"').replace('font-size="15"',f'font-size="{fs}"')
+    s=re.sub(r'(<text )x="302.2" y="194"',r'\1x="408" y="220"',s)
+    if name.endswith('Q'):
+        s=re.sub(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"',lambda m:(lambda x,y,w,h:f'<rect x="{x-7:.1f}" y="{y-7:.1f}" width="{w+14:.1f}" height="{h+14:.1f}"')(*map(float,m.groups())) if float(m[3])<60 else m[0],s)
+        s=re.sub(r'(<circle[^>]* r=")([\d.]+)"',lambda m:m[1]+str(float(m[2])+7)+'"' if 6<float(m[2])<30 else m[0],s)
+    if two:
+        def f(m):
+            x=re.search(r'x="([\d.]+)"',m[1])[1]
+            return f'<text{m[1]}><tspan x="{x}" dy="-0.5em">{m[2]}</tspan><tspan x="{x}" dy="1.05em">大陸</tspan></text>'
+        s=re.sub(r'<text([^>]*)>(北アメリカ|南アメリカ|オーストラリア|アフリカ)大陸</text>',f,s)
+    return s
+CSS='''
+@font-face{font-family:U;src:url(file:///home/claude/work/src/BIZUDPGothic-Regular.ttf);font-weight:400}
+@font-face{font-family:U;src:url(file:///home/claude/work/src/BIZUDPGothic-Bold.ttf);font-weight:700}
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;font-family:U;color:#111;font-size:11.5pt}
+.pg{width:210mm;height:297mm;padding:9mm 13mm 8mm;position:relative;page-break-after:always;overflow:hidden}
+.pg:last-child{page-break-after:auto}
+.hd{display:flex;align-items:flex-end;border-bottom:.7mm solid #111;padding-bottom:1.2mm;height:14mm}
+.hd .s{font-size:8pt;font-weight:700;margin-bottom:.8mm}.hd .t{font-size:14pt;font-weight:700;line-height:1.2}
+.hd .n{margin-left:auto;font-size:9pt;white-space:nowrap}.hd .n i{display:inline-block;width:42mm;border-bottom:.25mm solid #111;margin-left:1mm}
+.top{position:absolute;left:13mm;right:13mm;top:24mm;height:120mm}
+.p{margin:0;line-height:2.0;text-align:justify}.p b.no{margin-right:1mm}
+.A .p{line-height:1.98}.B .top .p{font-size:12pt;line-height:2.02}.B .gl{font-size:9.5pt}
+rt{font-size:5.6pt;font-weight:400}.gl{color:#4a5a66;font-size:9pt}
+.map{text-align:center;margin-top:1mm}.map svg{display:inline-block}
+.cap{font-size:8pt;text-align:left}
+.fold{position:absolute;left:8mm;right:8mm;top:148.5mm;border-top:.25mm dashed #777;text-align:center;height:0}
+.fold span{position:relative;top:-2.2mm;background:#fff;padding:0 3mm;font-size:7.5pt;color:#444}
+.bot{position:absolute;left:13mm;right:13mm;top:152.5mm;bottom:13mm}
+h2{font-size:11pt;margin:0 0 1mm;border-left:1.6mm solid #111;padding-left:2mm;line-height:1.3}h2 small{font-weight:400;font-size:9pt;margin-left:2mm}
+.q{display:flex;align-items:center;border-bottom:.2mm solid #aaa;min-height:12.6mm;padding:1.1mm 0;gap:2.5mm}
+.q .k{flex:none;width:6.4mm;height:6.4mm;border:.3mm solid #111;border-radius:1.2mm;text-align:center;font-size:9pt;font-weight:700;line-height:5.9mm;align-self:flex-start;margin-top:1.4mm}
+.q .b{flex:1;line-height:1.6}.q .a{flex:none;width:56mm;height:9.4mm;border:.35mm solid #111;border-radius:1mm}
+.h{display:inline-block;border:.2mm solid #666;border-radius:3mm;font-size:7.5pt;padding:0 1.6mm;margin-left:1.2mm;color:#333;line-height:1.5;white-space:nowrap}
+.tag{background:#111;color:#fff;font-size:8pt;font-weight:700;border-radius:1mm;padding:.3mm 1.6mm;margin-right:1.5mm;white-space:nowrap}
+.bl{display:inline-block;width:20mm;height:8mm;border:.35mm solid #111;border-radius:1mm;vertical-align:middle;margin:0 1.2mm}
+.w{border:.35mm solid #111;border-radius:1mm;margin-top:1.2mm}.w div{height:9mm;border-bottom:.2mm solid #999}.w div:last-child{border:0}
+.bar{background:#e9ebed;font-size:9pt;font-weight:700;padding:1mm 2.5mm;margin-top:1.5mm;border-radius:1mm}
+.ft{position:absolute;left:13mm;right:13mm;bottom:6mm;font-size:7pt;color:#555;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2mm 4mm;font-size:10pt}.grid div{display:flex;align-items:flex-end;height:8.2mm}.grid b{width:5mm}.grid i{flex:1;border-bottom:.3mm solid #111}
+.ans{font-size:12pt;line-height:1.7;border-bottom:.2mm solid #bbb;padding:2.2mm 0;display:flex;gap:3mm}.ans b{width:8mm;flex:none}.ans span{font-size:9pt;color:#333}
+.note{border:.3mm solid #555;border-radius:2mm;padding:3mm 4mm;margin-top:6mm;font-size:10pt;line-height:1.8}
+'''
+def hd(s,t,name=True):
+    return f'<div class="hd"><div><div class="s">{s}</div><div class="t">{t}</div></div>'+('<div class="n">　　月　　日　　名前<i></i></div>' if name else '')+'</div>'
+def P(n,t):return f'<p class="p"><b class="no">{n}</b>{rb(t)}</p>'
+def Q(k,b,a=True,h='',tag=''):
+    return f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{tag}</span>" if tag else ""}{b}{f"<span class=h>{h}</span>" if h else ""}</div>{"<div class=a></div>" if a else ""}</div>'
+def W(k,b,h,n=2):
+    return f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b"><span class="tag">書こう</span>{b}<span class="h">{h}</span><div class="w">{"<div></div>"*n}</div></div></div>'
+FOLD='<div class="fold"><span>✂ ここで折ると上の文がかくれます</span></div>'
+LAST='<div class="bar">✂ 最後の問題は、点線で折って上の文をかくしてから答えよう。</div>'
+def ans(rows):return ''.join(f'<div class="ans"><b>{k}</b><div>{a}<br><span>{h}</span></div></div>' for k,a,h in rows)
+
+CSS=CSS.replace('/home/claude/work/src/',FONT)
+CSS+='''.A .p{line-height:1.92}.tb{border-collapse:collapse;width:100%;font-size:10.5pt;margin-top:3mm}.tb th,.tb td{border:.3mm solid #444;padding:1.3mm 2mm;text-align:center;line-height:1.35}.tb th{background:#e6eaed}.q .b{font-size:11.5pt}'''
+def mp(s,w,cap,tag='地図'):return f'<div class="map" style="margin-top:2mm"><div style="width:{w}mm;margin:0 auto">{s}</div></div><div class="cap" style="text-align:center">{tag}　{cap}</div>'
+def tb(head,rows,cap):
+    return f'<table class="tb"><tr><th></th>'+''.join(f'<th>{h}</th>' for h in head)+'</tr>'+''.join(f'<tr><th>{r[0]}</th>'+''.join(f'<td>{rb(c)}</td>' for c in r[1:])+'</tr>' for r in rows)+f'</table><div class="cap" style="text-align:center;margin-top:1mm">表　{cap}</div>'
+# 図
+st=svg('statesLabel',25).replace('</svg>','<text x="490" y="200" font-size="25" font-weight="700" text-anchor="middle" fill="#24557a">太平洋</text></svg>')
+bn=open(S+'bunmeiLabel.svg',encoding='utf8').read();bn=re.sub(r'<text.*?</text>','',bn)
+def T(x,y,t,fs=16,c='#7a1410',a='middle'):return f'<text x="{x}" y="{y}" font-size="{fs}" font-weight="700" text-anchor="{a}" fill="{c}" paint-order="stroke" stroke="#fff" stroke-width="3.4" stroke-linejoin="round">{t}</text>'
+B='#1b4f86'
+bn=bn.replace('viewBox="0 0 760 330"','viewBox="150 92 600 180"').replace('</svg>',T(228,164,'エジプト文明')+T(305,122,'メソポタミア文明')+T(440,234,'インダス文明')+T(677,110,'中国文明')+T(222,252,'ナイル川',13,B,'end')+T(338,142,'チグリス川・',13,B,'start')+T(338,157,'ユーフラテス川',13,B,'start')+T(472,200,'インダス川',13,B,'start')+T(632,186,'黄河・長江',13,B)+'</svg>')
+ji=open(S+'jinruiLabel.svg',encoding='utf8').read().replace('viewBox="0 0 760 250"','viewBox="10 10 566 142"')
+data=[('ロシア',1709),('カナダ',998),('アメリカ',983),('中国',960),('ブラジル',851),('オーストラリア',769),('日本',38)]
+bars=''
+for i,(n,v) in enumerate(data):
+    y=2+i*15;w=v/1709*300
+    bars+=f'<text x="96" y="{y+9.5}" font-size="11" text-anchor="end">{n}</text><rect x="101" y="{y}" width="{w:.1f}" height="11" fill="{"#333" if n=="日本" else "#9fb3c2"}" stroke="#333" stroke-width=".5"/><text x="{105+w:.1f}" y="{y+9.5}" font-size="11" font-weight="700">{v}</text>'
+gr=f'<svg viewBox="0 0 440 106" width="100%" font-family="U"><line x1="101" y1="0" x2="101" y2="105" stroke="#333"/>{bars}</svg>'
+def K(w,opts,h):
+    return f'<div class="q"><div class="k">4</div><div class="b"><span class="tag">ことば</span>「{w}」の意味はどれか。記号で答えよう。<span class="h">{h}</span><br>'+''.join(f'<span style="display:inline-block;margin-right:7mm">{a}　{o}</span>' for a,o in zip('アイウ',opts))+'</div><div class="a" style="width:18mm"></div></div>'
+def fill(t):return t.replace('＿','<span class="bl"></span>')
+
+def raw(n):return open(S+n+'.svg',encoding='utf8').read()
+def big(s,k):return re.sub(r'font-size="([\d.]+)"',lambda m:f'font-size="{float(m[1])*k:.1f}"',s)
+def bare(s):return re.sub(r'<text.*?</text>','',s,flags=re.S)
+def vb(s,v):return re.sub(r'viewBox="[^"]+"',f'viewBox="{v}"',s,1)
+def add(s,*t):return s.replace('</svg>',''.join(t)+'</svg>')
+def fl(s,w,cap,tag='図'):return ('float',f'<div style="float:right;width:{w}mm;margin:1.5mm 0 0 5mm">{s}<div class="cap" style="text-align:center">{tag}　{cap}</div></div>')
+CSS+='.step{display:flex;gap:3mm;margin-top:3mm;align-items:stretch}.step div{flex:1;border:.35mm solid #444;border-radius:1.5mm;padding:1.6mm 2.4mm;font-size:10.5pt;line-height:1.55;background:#f3f5f7}.step b{display:block}.row3{display:flex;gap:4mm;justify-content:center;align-items:flex-end;margin-top:2mm}.row3 div{text-align:center;font-size:8.5pt;line-height:1.4}'
+FOOT='中学社会 解いて覚えるプリント'
+OUT={}
+def sheet(uid,sub,unit,n,title,ps,fig,tag,q1,q2,q3,q4,q5,q6,total=7,q3tag=None):
+    """uid＝単元番号（年間予定の順）、n＝何枚目。q＝(問題, 答え, 段落)。q4＝(言葉,[ア,イ,ウ],答え,段落)"""
+    h=f'{sub}　{unit}　1周目　{n}枚目／{total}枚'
+    assert q4[2] in 'アイウ'
+    body=[P(a,t) for a,t in zip('①②③',ps)]
+    if isinstance(fig,tuple): body.insert(1,fig[1])
+    else: body.append(fig)
+    f=f"""<div class="pg A">{hd(h,title)}<div class="top">{''.join(body)}</div>{FOLD}
+<div class="bot"><h2>問題<small>上の文と{tag}を見て答えよう</small></h2>
+{Q(1,fill(q1[0]),False,q1[2]+'の段落')}{Q(2,q2[0],True,q2[2]+'の段落')}{Q(3,q3[0],True,tag,tag=q3tag or tag)}{K(q4[0],q4[1],q4[3]+'の段落')}{W(5,q5[0]+'本文の言葉を使って書こう。',q5[2]+'の段落')}{LAST}{Q(6,q6[0],True,q6[2]+'の段落')}
+</div><div class="ft"><span>{sub}　{unit}　1周目　{n}枚目　{title}</span><span>{FOOT}</span></div></div>"""
+    b=f"""<div class="pg">{hd(h,title+'　答え',False)}<div style="height:4mm"></div>
+{ans([(1,q1[1],q1[2]+'の段落'),(2,q2[1],q2[2]+'の段落'),(3,q3[1],q3[2]),(4,q4[2]+'　'+q4[1]['アイウ'.index(q4[2])],q4[3]+'の段落の（　）の中に、意味が書いてある'),(5,'（例）'+q5[1],q5[2]+'の段落　同じような内容が書けていれば正解'),(6,q6[1],q6[2]+'の段落')])}
+<div class="note"><b>丸つけのしかた</b><br>まちがえた問題は、書いてある段落をもう一度読んで、赤で書き直そう。<br>書き直したら、紙を折って上の文をかくし、もう一度答えられるかためそう。</div>
+<div class="ft"><span>{sub}　{unit}　1周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
+    OUT[f'c1_u{uid:02d}_r1_{n}']=(f,b,title)
+def doc(b):return f'<!doctype html><html lang="ja"><meta charset="utf-8"><style>{CSS}</style><body>{b}</body></html>'
