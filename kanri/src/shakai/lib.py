@@ -121,11 +121,11 @@ def doc(b):return f'<!doctype html><html lang="ja"><meta charset="utf-8"><style>
 # ---------- 中2・中3（両面2ページ・答えは別の紙） ----------
 def steps(xs,cap,tag='図'):return '<div class="step">'+''.join(f'<div><b>{a}</b>{b}</div>' for a,b in xs)+f'</div><div class="cap" style="text-align:center;margin-top:1mm">{tag}　{cap}</div>'
 def box(t,cap):return f'<div style="border:.35mm solid #444;border-radius:1.5mm;background:#f6f7f8;padding:1.5mm 4mm;margin-top:3mm;font-size:11pt;line-height:1.75">{rb(t)}</div><div class="cap" style="text-align:center;margin-top:1mm">資料　{cap}</div>'
-def sheet2(g,uid,sub,unit,n,total,front,back):
+def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
     """g＝学年、uid＝年間予定の単元番号。front/back＝(題, [段落3つ], 図, [問題…])
-    問題：('穴',文＿,答,段落) ('答',文,答,段落) ('図',札,文,答,解説) ('語',言葉,[3つ],答え記号,段落) ('書',文,答,段落) ('並',札,文,[ラベル],答,解説,幅mm) ('折',文,答,段落) ('折並',文,[ラベル],答,解説,幅mm)"""
+    問題：('穴',文＿,答,段落) ('答',文,答,段落) ('図',札,文,答,解説) ('語',言葉,[3つ],答え記号,段落) ('書',文,答,段落) ('並',札,文,[ラベル],答,解説,幅mm) ('選',文,[3つ],答え記号,段落) ('折',文,答,段落) ('折並',文,[ラベル],答,解説,幅mm)"""
     import random
-    A=[];k=0;pages=[]
+    A=[];k=0;pages=[];unit+=sfx
     for si,(title,ps,fig,qs) in enumerate((front,back)):
         sn=('おもて','うら')[si];no='①②③④⑤⑥'[si*3:]
         body=[P(a,t) for a,t in zip(no,ps)]
@@ -141,6 +141,9 @@ def sheet2(g,uid,sub,unit,n,total,front,back):
             elif t=='語':
                 r=random.Random(int(g)*1000+uid*37+n+si);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
                 out.append(K(q[1],o,D(q[4])).replace('<div class="k">4</div>',f'<div class="k">{k}</div>'));A.append((k,m+'　'+c,D(q[4])+'の（　）の中に、意味が書いてある'))
+            elif t=='選':
+                r=random.Random(int(g)*1000+uid*37+n*7+si+k);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
+                out.append(f'<div class="q"><div class="k">{k}</div><div class="b"><span class="tag">選ぼう</span>{q[1]}<span class="h">{D(q[4])}</span><br>'+''.join(f'<span style="display:inline-block;margin-right:7mm">{a}　{x}</span>' for a,x in zip('アイウ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,D(q[4])))
             elif t=='書':out.append(W(k,q[1]+'本文の言葉を使って書こう。',D(q[3])));A.append((k,'（例）'+q[2],D(q[3])+'　同じような内容が書けていれば正解'))
             elif t in('並','折並'):
                 if t=='折並':q=(t,'',)+q[1:];out.append(LAST)
@@ -152,4 +155,4 @@ def sheet2(g,uid,sub,unit,n,total,front,back):
     b=f"""<div class="pg">{hd(f'{sub}　{unit}　1周目　{n}枚目','答え（別の紙で渡す）',False)}<div style="height:2mm"></div><style>.sm .ans{{font-size:11pt;line-height:1.5;padding:1.5mm 0}}</style><div class="sm">{ans(A)}</div>
 <div class="note" style="margin-top:4mm;padding:2mm 4mm">まちがえた問題は、書いてある段落をもう一度読んで、赤で書き直そう。</div>
 <div class="ft"><span>{sub}　{unit}　1周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
-    OUT[f'c{g}_u{uid:02d}_r1_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
+    OUT[key or f'c{g}_u{uid:02d}_r1_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
