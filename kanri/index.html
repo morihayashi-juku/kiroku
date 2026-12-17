@@ -200,6 +200,11 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 .prow button.t small{font-weight:400}
 .prow .t small{display:block;color:var(--sub);font-size:12px}
 .prow .t.ans{color:var(--red)}
+.prow .dn{flex:none;min-width:44px;font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
+.prow.d2{border-top:0;padding-top:0}
+.vdrw .prow:has(.dn){flex-wrap:wrap;gap:2px 8px}.vdrw .prow .dn{width:100%}.vdrw .prow .dn:empty{display:none}
+@media (max-width:600px){.prow:has(.dn){flex-wrap:wrap;gap:2px 8px}.prow .dn{width:100%}.prow .dn:empty{display:none}}
+.prow .t.rest{color:var(--sub);font-size:14px}
 .sbtn{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700;white-space:nowrap}
 .sbtn.red{color:var(--red)}
 .catu{margin-bottom:10px;padding:4px 14px}
@@ -664,7 +669,17 @@ function loadCat() {
     /* 社会（12/17 先生の希望）：単元ではなく「月 → 渡す日」で分ける。来年度は kanri/data/shakai.json の plan、今年度は社会の教材棚（shakai/tana）の組の週から読む */
     const sha = [], plan = [];
     const K = "/kiroku/kanri/pdf/shakai/", sn = await J("data/shakai.json").catch(() => ({}));
-    for (const p of sn.plan || []) plan.push({date: p.date, grade: p.grade, name: p.name, items: (p.items || []).map(it => ({title: it.title || it.file, pages: it.pages, note: it.note || "", url: K + it.file, ans: it.ans ? K + it.ans : ""}))});
+    /* 来年度の分は、渡す日ごとに1週間分をまとめ、1日目・2日目…と並べる（12/17 先生の希望）。7枚より多い週（中3）は1日2枚＝新しい単元1枚＋復習1枚。あまった日は「まちがい直しの日」 */
+    const wk = new Map();
+    for (const p of sn.plan || []) { const k = p.date + p.grade; if (!wk.has(k)) wk.set(k, {date: p.date, grade: p.grade, from: 1, todo: "", a: [], b: []});
+      const v = wk.get(k); if (p.from) v.from = p.from; if (p.todo) v.todo = p.todo;
+      v[/^中\dの復習/.test(p.name) ? "b" : "a"].push(...(p.items || []).map(it => ({title: it.title || it.file, pages: it.pages, note: it.note || "", url: K + it.file, ans: it.ans ? K + it.ans : "", uname: p.name}))); }
+    for (const v of wk.values()) { const n = v.a.length + v.b.length, two = n > 7, items = [];
+      if (two) for (let i = 0; i < Math.max(v.a.length, v.b.length); i++) [v.a[i], v.b[i]].filter(Boolean).forEach((x, j) => items.push({...x, day: v.from + i, dfirst: !j}));
+      else [...v.a, ...v.b].forEach((x, i) => items.push({...x, day: v.from + i, dfirst: true}));
+      const last = items.length ? items[items.length - 1].day : 0, rest = v.todo ? 0 : 7 - last;
+      if (items.length) items[items.length - 1].tail = v.todo ? {d: "", t: v.todo} : rest > 0 ? {d: rest > 1 ? `${last + 1}〜7日目` : "7日目", t: rest > 1 ? "まちがい直し・お休み" : "まちがい直しの日（プリントなし）"} : null;
+      plan.push({date: v.date, grade: v.grade, name: `${n}枚${two ? "（1日2枚）" : ""}${rest > 0 ? `＋直しの日${rest}日` : ""}${v.todo ? "（作りかけ）" : ""}`, items}); }
     const sc = await J(SUB.shakai + "data/common.json").catch(() => ({}));
     const sit = (await Promise.all((sc.libraries || []).map(l => J(SUB.shakai + "data/" + l + ".json").then(d => d.items || []).catch(() => [])))).flat(), sby = new Map(sit.map(x => [x.file, x]));
     for (const id of sc.tracks || []) { const d = await J(SUB.shakai + "data/" + id + ".json").catch(() => null); if (!d) continue;
@@ -680,7 +695,9 @@ function loadCat() {
   return CATLOADING;
 }
 /* 教材管理の1行。プリントの名前を押すと見られる（12/16 先生の希望。「見る」ボタンはなくした） */
-const prow = (x, ansUrl) => `<div class="prow"><button type="button" class="t${x.isAns ? " ans" : ""}" data-act="view" data-url="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ${x.note ? "・" + esc(x.note).slice(0, 60) : ""}</small>` : ""}</button>
+const dayc = x => x.day ? `<span class="dn">${x.dfirst ? x.day + "日目" : ""}</span>` : "";
+const psub = (x, note) => x.uname ? `<small>${esc(x.uname)}・${x.pages}ページ</small>` : x.pages ? `<small>${x.pages}ページ${note && x.note ? "・" + esc(x.note).slice(0, 60) : ""}</small>` : "";
+const prow = (x, ansUrl) => `<div class="prow${x.day && !x.dfirst ? " d2" : ""}">${dayc(x)}<button type="button" class="t${x.isAns ? " ans" : ""}" data-act="view" data-url="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${psub(x, true)}</button>
   <button type="button" class="sbtn" data-act="print1" data-url="${esc(x.url)}" data-title="${esc(x.title)}">印刷</button>
   ${ansUrl ? `<button type="button" class="sbtn red" data-act="view" data-url="${esc(ansUrl)}" data-title="${esc(x.title)}（こたえ）">こたえ</button>` : ""}</div>`;
 function vMaterials() {
@@ -692,20 +709,20 @@ function vMaterials() {
   return `<h2 class="sec">教材管理<span class="cnt">教材棚のプリント</span></h2>${tabs}${sub}
     <label class="search">${I.search}<input type="search" data-in="cq" value="${esc(CU.q)}" placeholder="プリント名・単元で検索"></label>
     <div id="lst">${catList()}</div>
-    ${askClaude("プリントは数学・英語・社会の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。社会は月ごとに分けて、渡す日の順に並べています。来年度（2027年4月から）のプリントは、Claude がここに直接足します。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
+    ${askClaude("プリントは数学・英語・社会の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。社会は月ごとに分けて、渡す日ごとに1週間分をまとめて並べています。来年度（2027年4月から）のプリントは、Claude がここに直接足します。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
 }
 /* こたえ・プリントを見ている画面の左のメニュー（12/16 先生の希望：開いたところから別のプリントに移れる） */
 const drow = (x, ansUrl) => { const cur = VL[VI] && VL[VI].url;
-  return `<div class="prow"><button type="button" class="t${x.isAns ? " ans" : ""}${x.url === cur ? " cur" : ""}" data-vopen="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${x.pages ? `<small>${x.pages}ページ</small>` : ""}</button>
+  return `<div class="prow${x.day && !x.dfirst ? " d2" : ""}">${dayc(x)}<button type="button" class="t${x.isAns ? " ans" : ""}${x.url === cur ? " cur" : ""}" data-vopen="${esc(x.url)}" data-title="${esc(x.title)}">${esc(x.title)}${psub(x)}</button>
     ${ansUrl ? `<button type="button" class="sbtn red${ansUrl === cur ? " on" : ""}" data-vopen="${esc(ansUrl)}" data-title="${esc(x.title)}（こたえ）">こたえ</button>` : ""}</div>`; };
 function catList(dr) {
   const row = dr ? drow : prow, cur = dr && VL[VI] ? VL[VI].url : "", has = xs => cur && xs.some(x => x.url === cur || x.ans === cur);
-  const q = CU.q.trim().toLowerCase(), hit = x => !q || (x.title + " " + (x.unit || "") + " " + (x.step || "") + " " + (x.note || "")).toLowerCase().includes(q);
+  const q = CU.q.trim().toLowerCase(), hit = x => !q || (x.title + " " + (x.unit || "") + " " + (x.step || "") + " " + (x.uname || "") + " " + (x.note || "")).toLowerCase().includes(q);
   if (isList()) {
     const list = listOf().filter(x => x.grade === CU.g && hit(x)).sort((a, b) => a.uorder - b.uorder);
     const units = []; for (const x of list) { let u = units.find(v => v.name === x.unit); if (!u) units.push(u = {name: x.unit, items: []}); u.items.push(x); }
     return units.map(u => { const steps = []; for (const x of u.items) { let st = steps.find(v => v.name === x.step); if (!st) steps.push(st = {name: x.step, items: []}); st.items.push(x); }
-      return `<details class="card catu"${q || has(u.items) ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => row(x, x.ans)).join("")}</div>`).join("")}</details>`; }).join("")
+      return `<details class="card catu"${q || has(u.items) ? " open" : ""}><summary>${esc(u.name)}<small>${u.items.length}枚</small></summary>${steps.map(st => `${st.name ? `<div class="cats">${esc(st.name)}</div>` : ""}<div>${st.items.map(x => row(x, x.ans) + (x.tail && !q ? `<div class="prow"><span class="dn">${esc(x.tail.d)}</span><span class="t rest">${esc(x.tail.t)}</span></div>` : "")).join("")}</div>`).join("")}</details>`; }).join("")
       || `<div class="card empty">${q ? "見つかりません" : "プリントがありません"}</div>`;
   }
   if (!CAT.eg[CU.eg]) CU.eg = Object.keys(CAT.eg)[0] || "中1";
