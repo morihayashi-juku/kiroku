@@ -167,9 +167,9 @@ def fk2(uid,sub,unit,n,f,b,total=2):
     """中2の復習（中3用・1周目）"""
     sheet2(1,uid,sub,unit,n,total,f,b,key=f'c2_u{uid:02d}_fukushu1_{n}',sfx='　中2の復習')
 # ---------- 2周目（中2・中3、両面2ページ・短い解説＋資料と問題・答えは別の紙） ----------
-CSS+='''.R .flow{position:absolute;left:13mm;right:13mm;top:24.5mm;height:259mm}.R .kai{border:.35mm solid #555;border-radius:1.5mm;background:#f5f6f7;padding:1.8mm 4mm 1.8mm;font-size:10.5pt;line-height:1.72}.R .kai b.h0{font-size:9.5pt;display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:0 2mm;line-height:1.55}
-.R .kai div{padding-left:1.1em;text-indent:-1.1em}.R .sr{display:flex;gap:5mm;margin:2.5mm 0 1.5mm;align-items:flex-start;justify-content:center}.R .sr .cp{font-size:9pt;font-weight:700;margin-bottom:.8mm}.R .memo{border:.3mm solid #666;border-radius:1.5mm;padding:2mm 3.5mm;font-size:10.3pt;line-height:1.75}
-.R .q{min-height:12mm;padding:.9mm 0}.R .q .a{height:9mm}.R .tb{margin-top:0}.R .tb+.cap{display:none}'''
+CSS+='''.R .flow{position:absolute;left:13mm;right:13mm;top:24.5mm;height:259mm}.R .kai{border:.35mm solid #555;border-radius:1.5mm;background:#f5f6f7;padding:2mm 4mm;font-size:11.5pt;line-height:1.95}.R .kai b.h0{font-size:9.5pt;display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:0 2mm;line-height:1.55}
+.R .kai div{padding-left:2em;text-indent:-2em}.R .kai rt,.R .kai .gl{text-indent:0}.R .sr{display:flex;gap:5mm;margin:4mm 0 3mm;align-items:flex-start;justify-content:center}.R .sr .cp{font-size:9pt;font-weight:700;margin-bottom:.8mm}.R .memo{border:.3mm solid #666;border-radius:1.5mm;padding:2mm 3.5mm;font-size:10.3pt;line-height:1.75}
+.R .q{min-height:14.5mm;padding:1.6mm 0}.R .q .a{height:10mm}.R .tb{margin-top:0}.R .tb+.cap{display:none}'''
 def src(w,cap,html):return f'<div style="width:{w}mm"><div class="cp">{cap}</div>{html}</div>'
 def memo(t):return f'<div class="memo">{rb(t)}</div>'
 def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
@@ -182,17 +182,20 @@ def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
         for q in items:
             if q[0]=='資':out.append('<div class="sr">'+''.join(q[1])+'</div>');continue
             k+=1
-            if q[0]=='答':out.append(Q(k,rb(q[2]),True,'',tag=q[1]));A.append((k,q[3],q[4]))
+            ex=q[5] if q[0] in('並','選') else q[4];hm=re.match(r'[①②③④]',ex);H=f'{hm[0]}を見る' if hm else ''
+            hs=f'<span class="h">{H}</span>' if H else ''
+            if q[0]=='穴':out.append(Q(k,fill(rb(q[2])),False,H,tag=q[1]));A.append((k,q[3],q[4]))
+            elif q[0]=='答':out.append(Q(k,rb(q[2]),True,H,tag=q[1]));A.append((k,q[3],q[4]))
             elif q[0]=='並':out.append(Q(k,rb(q[2])+'<br>'+'　'.join(f'{l}<span class="bl" style="width:{q[6]}mm"></span>' for l in q[3]),False,'',tag=q[1]));A.append((k,q[4],q[5]))
             elif q[0]=='選':
                 r=random.Random(int(g)*1000+uid*37+n*7+k+lap*100);o=list(q[3]);c=o['アイウエ'.index(q[4])];r.shuffle(o);m='アイウエ'[o.index(c)]
-                out.append(f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{q[1]}</span>" if q[1] else ""}{rb(q[2])}<br>'+''.join(f'<span style="display:inline-block;margin-right:6mm">{a}　{x}</span>' for a,x in zip('アイウエ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,q[5]))
+                out.append(f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{q[1]}</span>" if q[1] else ""}{rb(q[2])}{hs}<br>'+''.join(f'<span style="display:inline-block;margin-right:6mm">{a}　{x}</span>' for a,x in zip('アイウエ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,q[5]))
             elif q[0]=='書':
-                out.append(f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b"><span class="tag">書こう</span>{rb(q[2])}<div class="w">{"<div></div>"*q[5]}</div></div></div>');A.append((k,'（例）'+q[3],q[4]+'　同じような内容が書けていれば正解'))
-        kb='<div class="kai"><b class="h0">'+('思い出そう' if g==2 else 'ポイント')+'</b>'+''.join(f'<div>・{rb(x)}</div>' for x in kai)+'</div>'
+                out.append(f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b"><span class="tag">書こう</span>{rb(q[2])}{hs}<div class="w">{"<div></div>"*q[5]}</div></div></div>');A.append((k,'（例）'+q[3],q[4]+'　同じような内容が書けていれば正解'))
+        kb='<div class="kai"><b class="h0">'+('思い出そう' if g==2 else 'ポイント')+'</b>'+''.join(f'<div>{m}　{rb(x)}</div>' for m,x in zip('①②③④⑤',kai))+'</div>'
         pages.append(f'''<div class="pg R">{hd(f'{sub}　{unit}　{lap}周目　{n}枚目／{total}枚（{sn}）',title,si==0)}<div class="flow"><div class="top" style="position:static;height:auto">{kb}{''.join(out)}</div></div>
 <div class="ft"><span>{sub}　{unit}　{lap}周目　{n}枚目・{sn}</span><span>{FOOT}</span></div></div>''')
-    b=f"""<div class="pg">{hd(f'{sub}　{unit}　{lap}周目　{n}枚目','答え（別の紙で渡す）',False)}<div style="height:1mm"></div><style>.sm .ans{{font-size:10.5pt;line-height:1.45;padding:1.1mm 0}}</style><div class="sm">{ans(A)}</div>
+    b=f"""<div class="pg">{hd(f'{sub}　{unit}　{lap}周目　{n}枚目','答え（別の紙で渡す）',False)}<div style="height:1mm"></div><style>.sm .ans{{font-size:10.5pt;line-height:1.45;padding:1.1mm 0}}</style><div class="sm">{ans([(x,y,re.sub(r'^([①-⑤])　?',lambda m:f"「{'思い出そう' if g==2 else 'ポイント'}」の{m[1]}　",z)) for x,y,z in A])}</div>
 <div class="note" style="margin-top:3mm;padding:1.5mm 4mm">まちがえた問題は、「{'思い出そう' if g==2 else 'ポイント'}」と資料をもう一度見て、赤で書き直そう。</div>
 <div class="ft"><span>{sub}　{unit}　{lap}周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
     OUT[f'c{g}_u{uid:02d}_r{lap}_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
