@@ -274,6 +274,45 @@
       "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5_ans.pdf",
       "status": "学習中",
       "note": "宿題 12/17（木）に渡す → 12/24（木）に回収。各時代の政治①②・文化・仏教・江戸の人物・江戸の産業・復習5（1枚＝2ページ）"
+    },
+    {
+      "id": "中1HK-1210-shakai-heian",
+      "sid": "中1HK",
+      "subject": "社会",
+      "title": "社会の宿題 平安時代（読んで解く 7日分）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/10（木）に渡す → 12/17（木）に回収。1日1枚（表＝本文と問題・うら＝答え。1日＝2ページ、こたえは1日＝1ページ）"
+    },
+    {
+      "id": "中1KU-1210-shakai-heian",
+      "sid": "中1KU",
+      "subject": "社会",
+      "title": "社会の宿題 平安時代（読んで解く 7日分）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/10（木）に渡す → 12/17（木）に回収。1日1枚（表＝本文と問題・うら＝答え。1日＝2ページ、こたえは1日＝1ページ）"
+    },
+    {
+      "id": "中1TY-1210-shakai-heian",
+      "sid": "中1TY",
+      "subject": "社会",
+      "title": "社会の宿題 平安時代（読んで解く 7日分）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c1_heian_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/10（木）に渡す → 12/17（木）に回収。1日1枚（表＝本文と問題・うら＝答え。1日＝2ページ、こたえは1日＝1ページ）"
     }
   ]
 }
