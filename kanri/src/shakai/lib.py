@@ -188,7 +188,7 @@ def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
             elif q[0]=='答':out.append(Q(k,rb(q[2]),True,H,tag=q[1]));A.append((k,q[3],q[4]))
             elif q[0]=='並':out.append(Q(k,rb(q[2])+'<br>'+'　'.join(f'{l}<span class="bl" style="width:{q[6]}mm"></span>' for l in q[3]),False,'',tag=q[1]));A.append((k,q[4],q[5]))
             elif q[0]=='選':
-                r=random.Random(int(g)*1000+uid*37+n*7+k+lap*100);o=list(q[3]);c=o['アイウエ'.index(q[4])];r.shuffle(o);m='アイウエ'[o.index(c)]
+                r=random.Random(int(g)*1000+uid*37+n*7+k+lap*100);o=list(q[3]);c=o['アイウエ'.index(q[4])];r.shuffle(o);o=sorted(o) if all(len(x)==1 for x in o) else o;m='アイウエ'[o.index(c)]
                 out.append(f'<div class="q"><div class="k">{k}</div><div class="b">{f"<span class=tag>{q[1]}</span>" if q[1] else ""}{rb(q[2])}{hs}<br>'+''.join(f'<span style="display:inline-block;margin-right:6mm">{a}　{x}</span>' for a,x in zip('アイウエ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,q[5]))
             elif q[0]=='書':
                 out.append(f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b"><span class="tag">書こう</span>{rb(q[2])}{hs}<div class="w">{"<div></div>"*q[5]}</div></div></div>');A.append((k,'（例）'+q[3],q[4]+'　同じような内容が書けていれば正解'))
@@ -199,3 +199,6 @@ def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
 <div class="note" style="margin-top:3mm;padding:1.5mm 4mm">まちがえた問題は、「{'思い出そう' if g==2 else 'ポイント'}」と資料をもう一度見て、赤で書き直そう。</div>
 <div class="ft"><span>{sub}　{unit}　{lap}周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
     OUT[f'c{g}_u{uid:02d}_r{lap}_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
+def plain(h,r):
+    """題（cap）のない表（2周目の資料用）"""
+    return re.sub(r'</table>.*',r'</table>',tb(h,r,''),flags=re.S)
