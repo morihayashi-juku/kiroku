@@ -148,7 +148,7 @@ def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
                 kana=all(x in list('アイウエ') for x in q[3])
                 r=random.Random(int(g)*1000+uid*37+n*7+si+k);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
                 out.append(f'<div class="q"><div class="k">{k}</div><div class="b"><span class="tag">選ぼう</span>{q[1]}<span class="h">{D(q[4])}</span><br>'+''.join(f'<span style="display:inline-block;margin-right:7mm">{a}　{x}</span>' for a,x in zip('アイウ',o))+'</div><div class="a" style="width:18mm"></div></div>');A.append((k,m+'　'+c,D(q[4])))
-            elif t=='書':out.append(W(k,q[1]+'本文の言葉を使って書こう。',D(q[3])));A.append((k,'（例）'+q[2],D(q[3])+'　同じような内容が書けていれば正解'))
+            elif t=='書':out.append(W(k,q[1].replace('という言葉を使おう。','という言葉を使って書こう。') if 'という言葉を使おう。' in q[1] else q[1]+'本文の言葉を使って書こう。',D(q[3])));A.append((k,'（例）'+q[2],D(q[3])+'　同じような内容が書けていれば正解'))
             elif t in('並','折並'):
                 if t=='折並':q=(t,'',)+q[1:];out.append(LAST)
                 out.append(Q(k,q[2]+'<br>'+'　'.join(f'{l}<span class="bl" style="width:{q[6]}mm"></span>' for l in q[3]),False,'',tag=q[1]));A.append((k,q[4],q[5]))
@@ -255,3 +255,31 @@ def r3(g,uid,sub,unit,n,front,back,total=2):
 def stp(*xs):
     """題のない steps（2・3周目の資料用）"""
     return re.sub(r'<div class="cap".*','',steps(list(xs),''),flags=re.S)
+def sanken(hide=()):
+    """三権分立の図（矢印＝はたらきかける向き）。hide に入れた言葉は、かわりの文字に置きかえる {もと:かわり}"""
+    h=dict(hide);L=[]
+    def ar(x1,y1,x2,y2,c='#444'):L.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="2.2" marker-end="url(#sk{c[1:]})"/>')
+    def t(x,y,s,z=17,c='#1d2a33',a='middle'):L.append(T(x,y,h.get(s,s),z,c,a))
+    for x,y,f,n,k in((460,66,'#cfe3d2','国会','立法権'),(110,300,'#f3ead0','内閣','行政権'),(810,300,'#dde6f2','裁判所','司法権')):
+        L.append(f'<circle cx="{x}" cy="{y}" r="60" fill="{f}" stroke="#1d2a33" stroke-width="1.6"/>');t(x,y-2,n,25);t(x,y+26,k,19)
+    ar(400,86,130,238);ar(166,262,412,110);ar(520,86,790,238);ar(754,262,508,110);ar(746,284,176,284);ar(174,318,744,318)
+    t(244,140,'内閣不信任の決議',20,a='end');t(306,214,'衆議院の解散',20,a='start');t(676,140,'弾劾裁判',20,a='start');t(614,214,'法律の違憲審査',20,a='end')
+    t(460,274,'命令や処分の違憲審査',20);t(460,345,'最高裁判所長官の指名',20)
+    L.append('<rect x="380" y="384" width="160" height="42" rx="8" fill="#fff" stroke="#2c5f86" stroke-width="1.8"/>');t(460,413,'国民',24)
+    ar(380,404,158,350,'#2c5f86');ar(540,404,762,350,'#2c5f86');t(246,408,'世論',20,B,'end');t(676,408,'国民審査',20,B,'start')
+    d=''.join(f'<marker id="sk{c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#{c}"/></marker>' for c in('444','2c5f86'))
+    return f'<svg viewBox="0 0 920 432" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><defs>{d}</defs><line x1="460" y1="382" x2="460" y2="130" stroke="#2c5f86" stroke-width="2.2" marker-end="url(#sk2c5f86)"/>'+''.join(L)+T(470,168,'選挙',20,B,'start')+'</svg>'
+def obi(xs,w=900,h=74,z=20):
+    """1本の帯グラフ。xs＝[(名前,％,色)]"""
+    x=0;o=[]
+    for n,p,c in xs:
+        d=w*p/100;o.append(f'<rect x="{x+1:.1f}" y="1" width="{d:.1f}" height="{h}" fill="{c}" stroke="#333" stroke-width="1.4"/>'+T(x+d/2,32,n,z,DK)+T(x+d/2,59,f'{p}％',z,DK));x+=d
+    return f'<svg viewBox="0 0 {w+2} {h+2}" xmlns="http://www.w3.org/2000/svg" font-family="inherit">'+''.join(o)+'</svg>'
+def f2(gr,uid,sub,unit,front,back):
+    """復習の2周目（1枚・両面）。gr＝どの学年の範囲か。中身の書き方は r2 と同じ（やさしく・選ぶ問題を多めに・書く問題なし）"""
+    k0=f'c2_u{uid:02d}_r2_1';old=OUT.get(k0)
+    r2(2,uid,sub,unit,1,1,front,back)
+    f,b,t=OUT.pop(k0)
+    if old:OUT[k0]=old
+    h=f'{sub}　{unit}　2周目　1枚目';n=f'中{gr}の復習　{sub}　{unit}　2周目'
+    OUT[f'c{gr}_u{uid:02d}_fukushu2_1']=(f.replace(h+'／1枚',n).replace(h,n),b.replace(h,n),t)
