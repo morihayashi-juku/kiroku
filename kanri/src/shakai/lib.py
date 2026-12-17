@@ -202,3 +202,35 @@ def r2(g,uid,sub,unit,n,total,front,back,lap=2,hint=True):
 def plain(h,r):
     """題（cap）のない表（2周目の資料用）"""
     return re.sub(r'</table>.*',r'</table>',tb(h,r,''),flags=re.S)
+# ---------- 中1の2周目（表＝短い説明と図＋問題5問、うら＝答え。1周目より短く・文を書く問題なし） ----------
+CSS+='''.Y .kai{border:.35mm solid #555;border-radius:1.5mm;background:#f5f6f7;padding:2mm 4mm;font-size:11.8pt;line-height:1.95}.Y .kai b.h0{font-size:9.5pt;display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:0 2mm;line-height:1.55}.Y .kai div{padding-left:2em;text-indent:-2em}.Y .kai rt,.Y .kai .gl{text-indent:0}
+.Y .hako{display:inline-block;border:.35mm solid #111;border-radius:1.2mm;padding:.3mm 4mm;margin:1mm 0 1.2mm;font-weight:700;line-height:1.7}.Y .hl{display:block;line-height:2.25}.Y .hl .bl{width:30mm}'''
+def r21(uid,sub,unit,n,title,kai,fig,qs,total=4):
+    """kai＝説明3つ（短い文）。qs＝5問：('箱',[(文＿,答)…],解説) ('選',札,文,[3つ],答え記号,解説) ('語',言葉,[3つ],答え記号,段落) ('答',札,文,答,解説) ('折',文,答,段落)。「箱」の言葉と選択肢は自動で並べかわる"""
+    import random
+    r=random.Random(uid*53+n*11);h=f'{sub}　{unit}　2周目　{n}枚目／{total}枚';out=[];A=[]
+    hint=lambda x:(lambda m:f'<span class="h">{m[0]}を見る</span>' if m else '')(re.match('[①②③](?:[〜・][①②③])*',x))
+    ex=lambda x:re.sub('^([①②③](?:[〜・][①②③])*)　?',r'「思い出そう」の\1　',x)
+    def ch(o,a):
+        o=list(o);c=o['アイウ'.index(a)]
+        if all(len(x)==1 for x in o):return o,c
+        r.shuffle(o);return o,c
+    sel=lambda o:''.join(f'<span style="display:inline-block;margin-right:7mm">{a}　{rb(x)}</span>' for a,x in zip('アイウ',o))
+    for k,q in enumerate(qs,1):
+        if q[0]=='箱':
+            w=[a for _,a in q[1]];o=w[:]
+            while o==w:r.shuffle(o)
+            out.append(f'<div class="q" style="align-items:flex-start"><div class="k">{k}</div><div class="b">箱の中の言葉を選んで、□に書こう。{hint(q[2])}<br><span class="hako">{"　　".join(o)}</span>'+''.join(f'<span class="hl">・{fill(rb(t))}</span>' for t,_ in q[1])+'</div></div>');A.append((k,'・'.join(w)+'（上から順に）',ex(q[2])))
+        elif q[0] in '選語':
+            if q[0]=='語':t=f'「{q[1]}」の意味はどれか。記号で答えよう。';tag='ことば';x=q[4]+'　（　）の中に、意味が書いてある';o,a=q[2],q[3]
+            else:t=rb(q[2]);tag=q[1] or '選ぼう';x=q[5];o,a=q[3],q[4]
+            o,c=ch(o,a);m='アイウ'[o.index(c)];same=o==['ア','イ','ウ']
+            out.append(f'<div class="q"><div class="k">{k}</div><div class="b"><span class="tag">{tag}</span>{t}{hint(x)}{"" if same else "<br>"+sel(o)}</div><div class="a" style="width:18mm"></div></div>');A.append((k,c if same else m+'　'+c,ex(x)))
+        elif q[0]=='答':out.append(Q(k,rb(q[2]),True,'',tag=q[1]).replace('</div><div class=a>',hint(q[4])+'</div><div class=a>'));A.append((k,q[3],ex(q[4])))
+        else:out.append(LAST+Q(k,rb(q[1]),True,''));A.append((k,q[2],ex(q[3])))
+    f=f"""<div class="pg A Y">{hd(h,title)}<div class="top"><div class="kai"><b class="h0">思い出そう</b>{''.join(f'<div>{m}　{rb(x)}</div>' for m,x in zip('①②③',kai))}</div>{fig}</div>{FOLD}
+<div class="bot"><h2>問題<small>上の「思い出そう」と図を見て答えよう</small></h2>{''.join(out)}</div><div class="ft"><span>{sub}　{unit}　2周目　{n}枚目　{title}</span><span>{FOOT}</span></div></div>"""
+    b=f"""<div class="pg">{hd(h,title+'　答え',False)}<div style="height:4mm"></div>{ans(A)}
+<div class="note"><b>丸つけのしかた</b><br>まちがえた問題は、「思い出そう」と図をもう一度見て、赤で書き直そう。<br>書き直したら、紙を折って上をかくし、もう一度答えられるかためそう。</div>
+<div class="ft"><span>{sub}　{unit}　2周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
+    OUT[f'c1_u{uid:02d}_r2_{n}']=(f,b,title)
