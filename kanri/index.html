@@ -627,7 +627,7 @@ function memoView(s) {
 /* ---------- 教材管理（数学・英語の教材棚にあるプリント。12/15 先生の希望。社会は 12/17 に追加） ---------- */
 const SUB = {sugaku: "/sugaku/", eigo: "/eigo/", shakai: "/shakai/tana/"};
 const SUBJS = [["sugaku", "数学"], ["eigo", "英語"], ["shakai", "社会"]];
-/* 数学・社会は「単元→ステップ→プリント」の一覧（同じ形）。英語だけ回ごと */
+/* 数学は「単元→ステップ→プリント」、社会は「月→渡す日→プリント」の一覧（同じ形）。英語だけ回ごと */
 const isList = () => CU.subj !== "eigo";
 const listOf = () => CU.subj === "shakai" ? CAT.sha : CAT.math;
 const listGs = () => CU.subj === "shakai" ? ["中1", "中2", "中3"] : ["中1", "中2", "中3", "高1", "高2"];
@@ -661,15 +661,19 @@ function loadCat() {
         ans: (st.groups || []).filter(g => g.kind === "teacher").flatMap(g => (g.items || []).map(it => ({title: it.title || it.file, url: SUB.eigo + "pdf/" + it.file})))})).reverse());
     }
     for (const g in eg) { const lists = eg[g], out = []; for (let i = 0; lists.some(l => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]); eg[g] = out; }
-    /* 社会（12/17 先生の希望）：来年度のプリントは kanri/data/shakai.json ＋ kanri/pdf/shakai/。その下に、今年度の宿題を社会の教材棚（shakai/tana）から読む */
-    const sha = []; let so = 0;
-    const sn = await J("data/shakai.json").catch(() => ({}));
-    for (const u of sn.units || []) for (const st of u.steps || []) { so++; for (const g of u.grades || []) for (const it of st.items || [])
-      sha.push({title: it.title || it.file, pages: it.pages, note: it.note || "", url: "/kiroku/kanri/pdf/shakai/" + it.file, ans: it.ans ? "/kiroku/kanri/pdf/shakai/" + it.ans : "", grade: g, unit: u.name, step: st.name, uorder: so}); }
+    /* 社会（12/17 先生の希望）：単元ではなく「月 → 渡す日」で分ける。来年度は kanri/data/shakai.json の plan、今年度は社会の教材棚（shakai/tana）の組の週から読む */
+    const sha = [], plan = [];
+    const K = "/kiroku/kanri/pdf/shakai/", sn = await J("data/shakai.json").catch(() => ({}));
+    for (const p of sn.plan || []) plan.push({date: p.date, grade: p.grade, name: p.name, items: (p.items || []).map(it => ({title: it.title || it.file, pages: it.pages, note: it.note || "", url: K + it.file, ans: it.ans ? K + it.ans : ""}))});
     const sc = await J(SUB.shakai + "data/common.json").catch(() => ({}));
-    const sit = (await Promise.all((sc.libraries || []).map(l => J(SUB.shakai + "data/" + l + ".json").then(d => d.items || []).catch(() => [])))).flat(), sf = new Set(sit.map(x => x.file));
-    for (const u of sc.units || []) for (const st of u.steps || []) { so++; for (const it of sit) if (it.step === st.id && !it.ans) { const af = it.file.replace(/\.pdf$/, "_ans.pdf");
-      sha.push({title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.shakai + "pdf/" + it.file, ans: sf.has(af) ? SUB.shakai + "pdf/" + af : "", grade: u.grade, unit: "今年度　" + u.name, step: st.name, uorder: so}); } }
+    const sit = (await Promise.all((sc.libraries || []).map(l => J(SUB.shakai + "data/" + l + ".json").then(d => d.items || []).catch(() => [])))).flat(), sby = new Map(sit.map(x => [x.file, x]));
+    for (const id of sc.tracks || []) { const d = await J(SUB.shakai + "data/" + id + ".json").catch(() => null); if (!d) continue;
+      for (const st of d.sets || []) { const m = /(\d+)\/(\d+)（/.exec(st.title || ""), f = st.from || ""; if (!m && !f) continue;
+        const date = m ? `${+f.slice(0, 4) + (f.slice(5, 7) === "12" && m[1] === "1" ? 1 : 0)}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : f;
+        const its = (st.groups || []).filter(g => g.kind !== "teacher").flatMap(g => g.items || []).map(x => ({...(sby.get(x.file) || {}), ...x}));
+        if (its.length) plan.push({date, grade: d.grade, name: (st.title || "").replace(/^.*?）〜.*?）\s*/, ""), items: its.map(it => { const af = it.file.replace(/\.pdf$/, "_ans.pdf"); return {title: it.title || it.file, pages: it.pages, note: it.note || "", url: SUB.shakai + "pdf/" + it.file, ans: sby.has(af) ? SUB.shakai + "pdf/" + af : ""}; })}); } }
+    plan.sort((x, y) => x.date.localeCompare(y.date)).forEach((p, i) => { const [y, m, dd] = p.date.split("-").map(Number), w = "日月火水木金土"[new Date(y, m - 1, dd).getDay()];
+      for (const it of p.items) sha.push({...it, grade: p.grade, unit: `${y}年${m}月`, step: `${m}/${dd}（${w}）に渡す　${p.name}`, uorder: i}); });
     CAT = {math, eg, sha};
   })();
   CATLOADING.catch(() => { CATLOADING = null; });
@@ -688,7 +692,7 @@ function vMaterials() {
   return `<h2 class="sec">教材管理<span class="cnt">教材棚のプリント</span></h2>${tabs}${sub}
     <label class="search">${I.search}<input type="search" data-in="cq" value="${esc(CU.q)}" placeholder="プリント名・単元で検索"></label>
     <div id="lst">${catList()}</div>
-    ${askClaude("プリントは数学・英語・社会の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。社会の「来年度」のプリントは、Claude がここに直接足します。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
+    ${askClaude("プリントは数学・英語・社会の教材棚から読んでいます（教材棚にプリントが増えれば、ここにも出ます）。社会は月ごとに分けて、渡す日の順に並べています。来年度（2027年4月から）のプリントは、Claude がここに直接足します。生徒にやらせるプリントの登録は、Claude に「K に○○を追加して」と頼んでください。")}`;
 }
 /* こたえ・プリントを見ている画面の左のメニュー（12/16 先生の希望：開いたところから別のプリントに移れる） */
 const drow = (x, ansUrl) => { const cur = VL[VI] && VL[VI].url;
