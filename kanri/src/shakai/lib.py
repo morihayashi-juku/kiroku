@@ -160,3 +160,9 @@ def fk(uid,sub,unit,n,f,b,total=2):
     """中1の復習（中2・中3用・1周目）"""
     sheet2(1,uid,sub,unit,n,total,f,b,key=f'c1_u{uid:02d}_fukushu1_{n}',sfx='　中1の復習')
 DK='#1a2430'
+def nosrc(s):
+    """図の中の「おおよその値」などの小さい注を消す（出典は図の題に書く）"""
+    return re.sub(r'<text[^>]*>[^<]*(?:おおよそ|をもとにした|国勢調査）)[^<]*</text>','',s)
+def fk2(uid,sub,unit,n,f,b,total=2):
+    """中2の復習（中3用・1周目）"""
+    sheet2(1,uid,sub,unit,n,total,f,b,key=f'c2_u{uid:02d}_fukushu1_{n}',sfx='　中2の復習')
