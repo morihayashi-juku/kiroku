@@ -156,3 +156,7 @@ def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
 <div class="note" style="margin-top:4mm;padding:2mm 4mm">まちがえた問題は、書いてある段落をもう一度読んで、赤で書き直そう。</div>
 <div class="ft"><span>{sub}　{unit}　1周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
     OUT[key or f'c{g}_u{uid:02d}_r1_{n}']=(pages[0]+pages[1],b,front[0]+'・'+back[0])
+def fk(uid,sub,unit,n,f,b,total=2):
+    """中1の復習（中2・中3用・1周目）"""
+    sheet2(1,uid,sub,unit,n,total,f,b,key=f'c1_u{uid:02d}_fukushu1_{n}',sfx='　中1の復習')
+DK='#1a2430'
