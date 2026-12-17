@@ -121,10 +121,12 @@ def doc(b):return f'<!doctype html><html lang="ja"><meta charset="utf-8"><style>
 # ---------- 中2・中3（両面2ページ・答えは別の紙） ----------
 def steps(xs,cap,tag='図'):return '<div class="step">'+''.join(f'<div><b>{a}</b>{b}</div>' for a,b in xs)+f'</div><div class="cap" style="text-align:center;margin-top:1mm">{tag}　{cap}</div>'
 def box(t,cap):return f'<div style="border:.35mm solid #444;border-radius:1.5mm;background:#f6f7f8;padding:1.5mm 4mm;margin-top:3mm;font-size:11pt;line-height:1.75">{rb(t)}</div><div class="cap" style="text-align:center;margin-top:1mm">資料　{cap}</div>'
+FACES={}
 def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
     """g＝学年、uid＝年間予定の単元番号。front/back＝(題, [段落3つ], 図, [問題…])
     問題：('穴',文＿,答,段落) ('答',文,答,段落) ('図',札,文,答,解説) ('語',言葉,[3つ],答え記号,段落) ('書',文,答,段落) ('並',札,文,[ラベル],答,解説,幅mm) ('選',文,[3つ],答え記号,段落) ('折',文,答,段落) ('折並',文,[ラベル],答,解説,幅mm)"""
     import random
+    if not key:FACES[(g,uid,n)]=(front,back) # 復習で同じ面を使い回すため
     A=[];k=0;pages=[];unit+=sfx
     for si,(title,ps,fig,qs) in enumerate((front,back)):
         sn=('おもて','うら')[si];no='①②③④⑤⑥'[si*3:]
@@ -224,7 +226,7 @@ def r21(uid,sub,unit,n,title,kai,fig,qs,total=4):
         elif q[0] in '選語':
             if q[0]=='語':t=f'「{q[1]}」の意味はどれか。記号で答えよう。';tag='ことば';x=q[4]+'　（　）の中に、意味が書いてある';o,a=q[2],q[3]
             else:t=rb(q[2]);tag=q[1] or '選ぼう';x=q[5];o,a=q[3],q[4]
-            o,c=ch(o,a);m='アイウ'[o.index(c)];same=o==['ア','イ','ウ']
+            o,c=ch(o,a);m='アイウ'[o.index(c)];same=all(len(x)==1 for x in o)
             out.append(f'<div class="q"><div class="k">{k}</div><div class="b"><span class="tag">{tag}</span>{t}{hint(x)}{"" if same else "<br>"+sel(o)}</div><div class="a" style="width:18mm"></div></div>');A.append((k,c if same else m+'　'+c,ex(x)))
         elif q[0]=='答':out.append(Q(k,rb(q[2]),True,'',tag=q[1]).replace('</div><div class=a>',hint(q[4])+'</div><div class=a>'));A.append((k,q[3],ex(q[4])))
         else:out.append(LAST+Q(k,rb(q[1]),True,''));A.append((k,q[2],ex(q[3])))
@@ -234,3 +236,10 @@ def r21(uid,sub,unit,n,title,kai,fig,qs,total=4):
 <div class="note"><b>丸つけのしかた</b><br>まちがえた問題は、「思い出そう」と図をもう一度見て、赤で書き直そう。<br>書き直したら、紙を折って上をかくし、もう一度答えられるかためそう。</div>
 <div class="ft"><span>{sub}　{unit}　2周目　{n}枚目　答え</span><span>{FOOT}</span></div></div>"""
     OUT[f'c1_u{uid:02d}_r2_{n}']=(f,b,title)
+def maru(x,y,t,r=17):return f'<circle cx="{x}" cy="{y}" r="{r}" fill="#fff" stroke="#111" stroke-width="2"/><text x="{x}" y="{y+r*.47:.1f}" font-size="{r*1.35:.0f}" font-weight="700" text-anchor="middle" fill="#111">{t}</text>'
+def cutT(s,t):
+    """図から、書いてある文字（正規表現・全体が一致）を消す"""
+    return re.sub(rf'<text[^>]*>(?:{t})</text>','',s)
+def gz(n,box,drop='',k=1.15):
+    """グラフの図：題と出典の文字を消し、字を大きくして、範囲を切り取る"""
+    return vb(big(cutT(raw(n),r'[^<]*(?:をもとにした|おおよその|おおまかな)[^<]*'+('|'+drop if drop else '')),k),box)
