@@ -41,6 +41,8 @@
 - `kanri/data/records.json`：`{updated, records:[{id, sid, mid, date, from, to, memo, at}], memos:[{id, sid, date, text, at}]}`
   - 先生の画面が書く。Claude が直すのは先生に頼まれたときだけ。作業の前に必ず `git pull --rebase`（画面からの書きこみと重ならないように）。
 
+- **社会の宿題（12/17〜）**：社会の教材棚（morihayashi-juku/shakai の `tana/`）の中2の宿題は、1週間分（7枚・1枚＝2ページ）を1つの PDF にまとめて `kanri/pdf/shakai_c2_hw_w{週}.pdf`（こたえ `_ans`）に置き、生徒ごとに1件（`subject: "社会"`・`end` 14・`note` は「宿題 …」で曜日なし）にしている。木曜に来る中2（KK・OK・MS）に入れる。まとめ方：shakai を clone して `tana/pdf/c2_hwNN_*.pdf` を番号順に pymupdf でつなぐ。社会の教材棚でプリントが直されたら、まとめ直す。
+
 ### よくある作業
 - 「中2の○○を追加して」→ 呼び名を決めて（先生が言わなければ聞く）`students.json` に1行足す。本名は先生の端末の「名前」で入れてもらう。
 - 「K に○○のプリントを追加して」→ `materials.json` に1件足す（ページ数・教科・あれば pdf/ans）。

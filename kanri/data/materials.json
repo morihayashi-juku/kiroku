@@ -235,6 +235,45 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_d1b_ans.pdf",
       "status": "学習中",
       "note": "木 12/17 小問集合（計算・連立・おうぎ形・平行線と角・多角形）"
+    },
+    {
+      "id": "中2KK-1217-shakai-w5",
+      "sid": "中2KK",
+      "subject": "社会",
+      "title": "社会の宿題 第5週 No.29〜35（7枚・1日1枚）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/17（木）に渡す → 12/24（木）に回収。各時代の政治①②・文化・仏教・江戸の人物・江戸の産業・復習5（1枚＝2ページ）"
+    },
+    {
+      "id": "中2OK-1217-shakai-w5",
+      "sid": "中2OK",
+      "subject": "社会",
+      "title": "社会の宿題 第5週 No.29〜35（7枚・1日1枚）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/17（木）に渡す → 12/24（木）に回収。各時代の政治①②・文化・仏教・江戸の人物・江戸の産業・復習5（1枚＝2ページ）"
+    },
+    {
+      "id": "中2MS-1217-shakai-w5",
+      "sid": "中2MS",
+      "subject": "社会",
+      "title": "社会の宿題 第5週 No.29〜35（7枚・1日1枚）",
+      "start": 1,
+      "end": 14,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5.pdf",
+      "ans": "https://morihayashi-juku.github.io/kiroku/kanri/pdf/shakai_c2_hw_w5_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 12/17（木）に渡す → 12/24（木）に回収。各時代の政治①②・文化・仏教・江戸の人物・江戸の産業・復習5（1枚＝2ページ）"
     }
   ]
 }
