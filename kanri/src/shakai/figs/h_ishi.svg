@@ -1,0 +1,7 @@
+<svg viewBox="0 0 220 190" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><rect x="0.5" y="0.5" width="219" height="189" rx="4" fill="#fff" stroke="#999"/>
+    <line x1="10" y1="132" x2="210" y2="132" stroke="#1d2a33" stroke-width="1.5"/>
+    <rect x="44" y="62" width="132" height="70" fill="#fbfbf8" stroke="#1d2a33"/>
+    <path d="M36 64 L110 36 L184 64 Z" fill="#c8735a" stroke="#1d2a33"/>
+    <line x1="54" y1="56" x2="50" y2="64" stroke="#9c4f3b"/><line x1="92" y1="46" x2="88" y2="64" stroke="#9c4f3b"/><line x1="130" y1="46" x2="126" y2="64" stroke="#9c4f3b"/><line x1="168" y1="56" x2="164" y2="64" stroke="#9c4f3b"/>
+    <rect x="62" y="80" width="16" height="18" fill="#3c6e9a" stroke="#1d2a33"/><rect x="142" y="80" width="16" height="18" fill="#3c6e9a" stroke="#1d2a33"/>
+    <path d="M98 132 L98 104 Q110 92 122 104 L122 132 Z" fill="#5a7da0" stroke="#1d2a33"/><text x="110" y="158" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1d2a33" >白いかべの石造りの家</text><text x="110" y="177" font-size="12" font-weight="400" text-anchor="middle" dominant-baseline="middle" fill="#1d2a33" >温帯（地中海性気候）</text></svg>

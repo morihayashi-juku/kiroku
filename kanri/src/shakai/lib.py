@@ -102,6 +102,9 @@ def sheet(uid,sub,unit,n,title,ps,fig,tag,q1,q2,q3,q4,q5,q6,total=7,q3tag=None):
     """uid＝単元番号（年間予定の順）、n＝何枚目。q＝(問題, 答え, 段落)。q4＝(言葉,[ア,イ,ウ],答え,段落)"""
     h=f'{sub}　{unit}　1周目　{n}枚目／{total}枚'
     assert q4[2] in 'アイウ'
+    if uid not in (1,5): # 答えの記号がかたよらないように並べかえる（1・5は授業で使ったのでそのまま）
+        import random
+        r=random.Random(uid*37+n);o=list(q4[1]);c=o['アイウ'.index(q4[2])];r.shuffle(o);q4=(q4[0],o,'アイウ'[o.index(c)],q4[3])
     body=[P(a,t) for a,t in zip('①②③',ps)]
     if isinstance(fig,tuple): body.insert(1,fig[1])
     else: body.append(fig)
