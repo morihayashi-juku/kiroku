@@ -417,6 +417,8 @@ const askClaude = t => `<div class="card empty small" style="margin-top:14px">${
 const UI = {q: "", lv: "すべて", mq: "", hs: "", hp: "month"};
 function route() { const [p, a, b] = decodeURIComponent(location.hash.slice(1) || "home").split("/"); return {p, a, b}; }
 function go(h) { if (location.hash.slice(1) === h) render(); else location.hash = h; }
+/* 開いたときはいつもホームから（12/17 先生の希望。ホーム画面のアイコンが「授業」などのページを覚えていても、ホームにもどす） */
+if (location.hash && location.hash !== "#home") history.replaceState(null, "", location.pathname + location.search);
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
 function render() {
   const r = route();
