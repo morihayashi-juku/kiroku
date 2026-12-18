@@ -298,3 +298,13 @@ def r31(uid,sub,unit,n,title,words,fig,qs,total=3):
     f=f.replace('<div class="kai"><b class="h0">思い出そう</b></div>',bx)
     for x,y in(('2周目','3周目'),('上の「思い出そう」と図を見て答えよう','上の図を見て答えよう。わからないときは、ことばの箱から選ぼう'),('「思い出そう」と図をもう一度見て','答えの下の説明を読んで')):f=f.replace(x,y);b=b.replace(x,y)
     OUT[f'c1_u{uid:02d}_r3_{n}']=(f,b,t)
+def ny(cat,no,sub,front,back):
+    """中3の入試形式（入試組だけ・1枚両面・答えは別の紙）。cat＝geo/his/civ、no＝番号。front/back＝(題,[中身…])。中身は r2 と同じ（解説を①で始めない）。
+    ヒントもことばの箱もなし。出力は c3_nyushi_{cat}_{no:02d}"""
+    k=f'c3_u{90:02d}_r3_1';old=OUT.pop(k,None)
+    r2(3,90,sub,'入試形式',1,1,(front[0],[],front[1]),(back[0],[],back[1]),lap=3)
+    f,b,t=OUT.pop(k)
+    if old:OUT[k]=old
+    cut=lambda s:re.sub(r'<div class="kai" style="line-height:1.75">.*?11.5pt"></span></div>','<div class="kai" style="line-height:1.75"><b class="h0">入試形式</b>　何も見ないで解こう。資料は、すみずみまでよく読もう。</div>',s,flags=re.S)
+    rp=lambda s:s.replace('　3周目　1枚目／1枚',f'　No.{no}').replace('　3周目　1枚目',f'　No.{no}').replace('まちがえた問題は、答えの下の説明を読んで、赤で書き直そう。','まちがえた問題は、答えの下の説明を読んで、赤で書き直そう。わからなかった言葉は、講座やプリントで確かめよう。')
+    OUT[f'c3_nyushi_{cat}_{no:02d}']=(rp(cut(f)),rp(b),t)
