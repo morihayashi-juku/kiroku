@@ -168,8 +168,10 @@ DK='#1a2430'
 def nosrc(s):
     """図の中の「おおよその値」などの小さい注を消す（出典は図の題に書く）"""
     return re.sub(r'<text[^>]*>[^<]*(?:おおよそ|をもとにした|国勢調査）)[^<]*</text>','',s)
+FK2={}
 def fk2(uid,sub,unit,n,f,b,total=2):
     """中2の復習（中3用・1周目）"""
+    FK2[(uid,n)]=(f,b)
     sheet2(1,uid,sub,unit,n,total,f,b,key=f'c2_u{uid:02d}_fukushu1_{n}',sfx='　中2の復習')
 # ---------- 2周目（中2・中3、両面2ページ・短い解説＋資料と問題・答えは別の紙） ----------
 CSS+='''.R .flow{position:absolute;left:13mm;right:13mm;top:24.5mm;height:259mm}.R .kai{border:.35mm solid #555;border-radius:1.5mm;background:#f5f6f7;padding:2mm 4mm;font-size:11.5pt;line-height:1.95}.R .kai b.h0{font-size:9.5pt;display:inline-block;background:#111;color:#fff;border-radius:1mm;padding:0 2mm;line-height:1.55}
