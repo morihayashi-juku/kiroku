@@ -136,10 +136,11 @@ def sheet2(g,uid,sub,unit,n,total,front,back,key=None,sfx=''):
         out=[]
         for q in qs:
             k+=1;t=q[0]
-            D=lambda r:r+'の段落'
+            fx=lambda r:re.sub('[①-⑥]',lambda m:no[('①②③④⑤⑥'.index(m[0]))%3],r) # 面を入れかえて使い回しても、段落番号が合うように
+            D=lambda r:fx(r)+'の段落'
             if t=='穴':out.append(Q(k,fill(q[1]),False,D(q[3])));A.append((k,q[2],D(q[3])))
             elif t=='答':out.append(Q(k,q[1],True,D(q[3])));A.append((k,q[2],D(q[3])))
-            elif t=='図':out.append(Q(k,q[2],True,'',tag=q[1]));A.append((k,q[3],q[4]))
+            elif t=='図':out.append(Q(k,q[2],True,'',tag=q[1]));A.append((k,q[3],fx(q[4])))
             elif t=='語':
                 kana=all(x in list('アイウエ') for x in q[3])
                 r=random.Random(int(g)*1000+uid*37+n+si);o=list(q[2]);c=o['アイウ'.index(q[3])];r.shuffle(o);m='アイウ'[o.index(c)]
@@ -283,3 +284,15 @@ def f2(gr,uid,sub,unit,front,back):
     if old:OUT[k0]=old
     h=f'{sub}　{unit}　2周目　1枚目';n=f'中{gr}の復習　{sub}　{unit}　2周目'
     OUT[f'c{gr}_u{uid:02d}_fukushu2_1']=(f.replace(h+'／1枚',n).replace(h,n),b.replace(h,n),t)
+def r31(uid,sub,unit,n,title,words,fig,qs,total=3):
+    """中1の3周目（表＝ことばの箱＋図・問題6問、うら＝答え）。qs は r21 と同じ（'選' '語' '答'）。解説を①で始めない"""
+    import random
+    k2=f'c1_u{uid:02d}_r2_{n}';old=OUT.get(k2)
+    r21(uid,sub,unit,n,title,[],fig,qs,total)
+    f,b,t=OUT.pop(k2)
+    if old:OUT[k2]=old
+    w=list(words);random.Random(uid*13+n).shuffle(w)
+    bx='<div class="kai"><b class="h0">ことばの箱</b>　まず、箱を見ないで答えよう。わからないときは、箱から選ぼう。<div style="padding-left:0;text-indent:0;margin-top:.5mm;font-weight:700">'+'　'.join(f'<span style="display:inline-block">{rb(x)}</span>' for x in w)+'</div></div>'
+    f=f.replace('<div class="kai"><b class="h0">思い出そう</b></div>',bx)
+    for x,y in(('2周目','3周目'),('上の「思い出そう」と図を見て答えよう','上の図を見て答えよう。わからないときは、ことばの箱から選ぼう'),('「思い出そう」と図をもう一度見て','答えの下の説明を読んで')):f=f.replace(x,y);b=b.replace(x,y)
+    OUT[f'c1_u{uid:02d}_r3_{n}']=(f,b,t)
