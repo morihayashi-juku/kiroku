@@ -315,17 +315,17 @@
       "note": "宿題 12/10（木）に渡す → 12/17（木）に回収。1日1枚（表＝本文と問題・うら＝答え。1日＝2ページ、こたえは1日＝1ページ）"
     },
     {
-      "id": "高1MR-1218-fukushuu-zukei",
+      "id": "高1MR-1218-fukushuu-matome",
       "sid": "高1MR",
       "subject": "数学",
-      "title": "図形の性質 ここまでの復習（三角形と比〜円）",
+      "title": "ここまでの復習（1学期＋2学期）",
       "start": 1,
       "end": 4,
       "base": 0,
-      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k1_fukushuu_zukei_1.pdf",
-      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_fukushuu_zukei_1_ans.pdf",
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k1_fukushuu_matome_1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_fukushuu_matome_1_ans.pdf",
       "status": "学習中",
-      "note": "金 12/18 三角形と比・外心内心重心・チェバ／メネラウス・円"
+      "note": "金 12/18 数と式・2次関数・図形と計量・図形の性質"
     }
   ]
 }
