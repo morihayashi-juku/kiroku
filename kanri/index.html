@@ -174,6 +174,10 @@ dialog.sheet[open]{display:flex;flex-direction:column}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .quick button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
 .dpick button{min-height:50px;font-size:16px;padding:0 16px}
+.addmat{width:100%;min-height:56px;font-size:17px;font-weight:800;margin:0 0 12px;border:2px dashed var(--blue);color:var(--blue);background:var(--card)}
+.addm .quick button{min-height:46px;font-size:16px}
+.addm .quick button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.addm input[type=date]:disabled{opacity:.35}
 .dpick button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .result{margin:14px 0;padding:14px 16px;border-radius:16px;background:var(--soft)}
 .result span{font-size:14px;color:var(--sub);font-weight:700}
@@ -359,6 +363,24 @@ async function commit(fn, msg) {
     if (w.ok) { D.records = d.records; D.memos = d.memos; return; }
     if (w.status === 409 || w.status === 422) { await new Promise(z => setTimeout(z, 700)); continue; }
     if (w.status === 403 || w.status === 404) throw new Error("この鍵では記録を書けません。鍵の Repository access に「kiroku」、Contents に「Read and write」が入っているか確かめてください。");
+    throw new Error("書きこめませんでした（" + w.status + "）");
+  }
+  throw new Error("ほかの書きこみと重なりました。少し待ってもう一度押してください。");
+}
+
+/* 教材（materials.json）を画面から書く（12/19 先生の希望：プリント以外の教材＝学校の問題集などを iPad から足す） */
+async function commitMat(fn, msg) {
+  for (let k = 0; k < 3; k++) {
+    const r = await gh(apiPath("materials.json") + "?ref=main");
+    if (r.status === 401) throw new Error("鍵が使えません（まちがい・期限切れ）。⚙ の「書きこみの鍵」から入れ直してください。");
+    if (r.status === 403 || r.status === 404) throw new Error("この鍵では書けません。鍵の Repository access に「kiroku」を足してください（⚙ → 書きこみの鍵）。");
+    if (!r.ok) throw new Error("教材を読めませんでした（" + r.status + "）");
+    const j = await r.json(), d = JSON.parse(b64d(j.content));
+    d.materials = d.materials || [];
+    fn(d); d.updated = iso();
+    const w = await gh(apiPath("materials.json"), {method: "PUT", body: JSON.stringify({message: msg, content: b64e(JSON.stringify(d, null, 2) + "\n"), sha: j.sha, branch: "main"})});
+    if (w.ok) { const rel = u => (u || "").replace(/^https:\/\/morihayashi-juku\.github\.io(?=\/)/, ""); d.materials.forEach(x => { x.pdf = rel(x.pdf); x.ans = rel(x.ans); }); D.materials = d.materials; return; }
+    if (w.status === 409 || w.status === 422) { await new Promise(z => setTimeout(z, 700)); continue; }
     throw new Error("書きこめませんでした（" + w.status + "）");
   }
   throw new Error("ほかの書きこみと重なりました。少し待ってもう一度押してください。");
@@ -583,9 +605,10 @@ function vStudent(id, tab = "mats") {
     body = `<div class="card gblk" style="margin-top:14px"><div class="bt"><button type="button" class="btn pri" data-act="printStu" data-id="${id}"${act.some(m => m.pdf) ? "" : " disabled"}>やるプリントを印刷</button>
         <button type="button" class="btn red" data-act="ansStu" data-id="${id}"${an ? "" : " disabled"}>こたえを見る（${an}）</button></div></div>
       <h3 class="sub">登録教材<span class="r">学習中 ${act.length}件</span></h3>
+      <button type="button" class="btn addmat" data-act="addMat" data-id="${id}">＋ 教材を入れる（問題集・教科書など）</button>
       <div class="mats">${act.map(matCard).join("") || '<div class="card empty">学習中のプリントはありません</div>'}</div>
       ${fin.length ? `<details class="card" style="margin-top:12px;padding:12px 16px"><summary style="font-weight:800;cursor:pointer">済のプリント（${fin.length}）</summary><div class="mats" style="margin-top:12px">${fin.map(matCard).join("")}</div></details>` : ""}
-      ${askClaude("プリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。")}`;
+      ${askClaude("教材棚のプリントの追加は、Claude に「" + esc(s.name === s.id ? s.id : "この子") + "に○○のプリントを追加して」のように頼んでください。学校の問題集などは「＋ 教材を入れる」から入れられます。")}`;
   }
   return `<div class="stop"><button type="button" class="menu" data-act="stuMenu" data-id="${id}" data-to="student/{id}/${tab || "mats"}"><b>☰</b>生徒を切りかえる</button><button type="button" class="back" data-go="students">‹ 生徒一覧</button></div>
     <div class="card khead"><div class="top"><div><div class="n">${esc(s.name)}</div><div class="g">${esc(gradeLong(s.grade))}生${s.name !== s.id ? `　<span class="small">（呼び名 ${esc(s.id)}）</span>` : ""}</div></div>
@@ -618,6 +641,7 @@ function matCard(m) {
     <div class="bar"><i style="width:${pct(m)}%"></i></div>
     <div class="nx"><span>${nx ? "次：" + pg(nx[0], nx[1]) : "最後まで終わりました"}</span>${badge(ms)}</div>
     ${m.note ? `<div class="small muted" style="margin-top:8px">${esc(m.note)}</div>` : ""}
+    ${m.src === "ipad" ? `<div style="text-align:right;margin-top:6px"><button type="button" class="sbtn" data-act="delMat" data-id="${m.id}" style="color:var(--red)">この教材を消す</button></div>` : ""}
     ${ms === "学習中" ? `<div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="go btn" data-act="update" data-id="${m.id}" style="border:0;flex:1;margin-top:0">進捗を記録する</button><button type="button" class="btn" data-act="doneAll" data-id="${m.id}" style="flex:none">全部済</button></div>` : ""}</div>`;
 }
 function memoView(s) {
@@ -859,6 +883,54 @@ function quickRecord() {
 }
 
 /* ページ進捗の更新（数タップで記録） */
+/* プリント以外の教材を入れる（12/19 先生の希望。例：月曜に中1は学校の数学の問題集）。同じ学年のほかの子にもまとめて入れられる */
+const AM_SUBJS = ["数学", "英語", "国語", "理科", "社会", "その他"];
+const WKEY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+function nextClassDates(s, n = 4) { const w = classDays(s), out = [], d = new Date(); for (let i = 0; i < 28 && out.length < n; i++) { if (w.includes(d.getDay())) out.push(iso(d)); d.setDate(d.getDate() + 1); } return out; }
+function addMatSheet(sid) {
+  const s = stu(sid), mates = D.students.filter(x => x.id !== sid && isActive(x) && x.grade === s.grade).sort(stuOrder);
+  const ds = nextClassDates(s, 4);
+  sheet("教材を入れる", `<div class="up addm">
+    <div class="who">${esc(s.name)}</div>
+    <div class="fld"><span>教科</span><div class="quick" id="amSub">${AM_SUBJS.map((x, i) => `<button type="button" data-v="${x}" aria-pressed="${i === 0}">${x}</button>`).join("")}</div></div>
+    <label class="fld"><span>教材の名前</span><input type="text" id="amTitle" placeholder="例：学校の問題集 正負の数" autocomplete="off"></label>
+    <div class="quick" id="amEx" style="margin-top:-4px">${["学校の問題集", "学校のワーク", "教科書", "定期テスト対策", "宿題"].map(x => `<button type="button" data-v="${x}">${x}</button>`).join("")}</div>
+    <div class="fld" style="margin:14px 0 6px"><span>ページ（わかるとき。記録はこのページで入れます）</span></div>
+    <div class="range"><div class="pbox"><span>はじめ</span><input type="number" inputmode="numeric" id="amA" placeholder="例 12"></div><span class="arrow">→</span><div class="pbox"><span>おわり</span><input type="number" inputmode="numeric" id="amB" placeholder="例 18"></div></div>
+    <div class="fld"><span>やる日</span><div class="quick dpick" id="amDay">${ds.map((d, i) => `<button type="button" data-d="${d}" aria-pressed="${i === 0}">${d === iso() ? "今日 " : ""}${mdw(d)}</button>`).join("")}<button type="button" data-d="" aria-pressed="false">日を決めない（宿題など）</button></div>
+      <input type="date" id="amDate" value="${ds[0] || ""}" aria-label="ほかの日"><small class="muted">ほかの日は上の日付を押してえらぶ</small></div>
+    ${mates.length ? `<div class="fld"><span>いっしょに入れる子（同じ${esc(s.grade)}）</span><div class="quick" id="amWho">${mates.map(x => `<button type="button" data-v="${x.id}" aria-pressed="false">${esc(x.name)}</button>`).join("")}<button type="button" data-all="1">全員</button></div></div>` : ""}
+    <label class="fld"><span>メモ（任意・本名は書かない）</span><input type="text" id="amMemo" placeholder="例：P.12〜18 の基本問題だけ" autocomplete="off"></label></div>`,
+    `<button type="button" class="btn" data-close>やめる</button><button type="button" class="btn blue" id="amSave" style="font-size:18px">入れる</button>`);
+  const one = (box, b) => box.querySelectorAll("button[data-v],button[data-d]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("#amSub").onclick = e => { const b = e.target.closest("[data-v]"); if (b) one($("#amSub"), b); };
+  $("#amEx").onclick = e => { const b = e.target.closest("[data-v]"); if (b) { $("#amTitle").value = b.dataset.v + " "; $("#amTitle").focus(); } };
+  const dt = $("#amDate"), dbox = $("#amDay");
+  const markD = () => dbox.querySelectorAll("[data-d]").forEach(x => x.setAttribute("aria-pressed", x.dataset.d === "" ? dt.disabled : !dt.disabled && x.dataset.d === dt.value));
+  dbox.onclick = e => { const b = e.target.closest("[data-d]"); if (!b) return; if (b.dataset.d) { dt.disabled = false; dt.value = b.dataset.d; } else dt.disabled = true; markD(); };
+  dt.oninput = dt.onchange = markD;
+  if ($("#amWho")) $("#amWho").onclick = e => { const b = e.target.closest("[data-v]"), al = e.target.closest("[data-all]");
+    if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
+    if (al) $("#amWho").querySelectorAll("[data-v]").forEach(x => x.setAttribute("aria-pressed", "true")); };
+  $("#amSave").onclick = () => {
+    const subject = ($("#amSub [aria-pressed=true]") || {}).dataset?.v || "その他", title = $("#amTitle").value.trim();
+    if (!title) return err("教材の名前を入れてください（例：学校の問題集 正負の数）");
+    let a = parseInt($("#amA").value, 10), b = parseInt($("#amB").value, 10);
+    const noPage = !a && !b;
+    if (noPage) { a = 1; b = 1; } else { a = a || b; b = b || a; }
+    if (!(a >= 1 && b >= a)) return err("ページは、はじめ ≦ おわり にしてください");
+    const date = dt.disabled ? "" : dt.value, day = date ? WKEY[new Date(date + "T00:00").getDay()] : "";
+    const memo = $("#amMemo").value.trim();
+    const note = (date ? `${"日月火水木金土"[new Date(date + "T00:00").getDay()]} ${+date.slice(5, 7)}/${+date.slice(8)}` : "宿題") + (memo ? " " + memo : "") + (noPage ? "（ページなし：終わったら「全部済」）" : "");
+    const sids = [sid, ...($("#amWho") ? [...$("#amWho").querySelectorAll("[data-v][aria-pressed=true]")].map(x => x.dataset.v) : [])];
+    const key = (date || iso()).slice(5).replace("-", ""), rnd = Math.random().toString(36).slice(2, 6);
+    const items = sids.map(x => ({id: `${x}-${key}-ipad${rnd}`, sid: x, subject, title, start: a, end: b, base: a - 1, pdf: "", ans: "", status: "学習中", note, ...(day ? {day} : {}), src: "ipad", at: new Date().toISOString()}));
+    busy($("#amSave"), async () => {
+      await commitMat(d => { d.materials.push(...items); }, `教材を入れる（学習管理）：${sids.join("・")} ${title}`);
+      closeSheet(); toast(`${sids.length > 1 ? sids.length + "人に" : ""}「${title}」を入れました`); render();
+    });
+  };
+}
 function updateSheet(mid, rid) {
   const m = mat(mid), s = stu(m.sid), r = rid ? D.records.find(x => x.id === rid) : null;
   const nx = nextRange(m) || [m.end, m.end];
@@ -1062,6 +1134,9 @@ document.addEventListener("click", e => {
     }); }
   else if (k === "update") updateSheet(a.dataset.id);
   else if (k === "stuMenu") stuMenu(a.dataset.id, a.dataset.to);
+  else if (k === "addMat") addMatSheet(a.dataset.id);
+  else if (k === "delMat") { const m = mat(a.dataset.id); if (m) confirmSheet("教材を消す", `「${esc(m.title)}」を消します。この教材の記録も見えなくなります。`, "消す", async () => {
+    await commitMat(d => { d.materials = d.materials.filter(z => z.id !== m.id); }, `教材を消す（学習管理）：${m.sid} ${m.title}`); closeSheet(); toast("消しました"); render(); }); }
   else if (k === "editRec") { const r = D.records.find(x => x.id === a.dataset.id); if (r && mat(r.mid)) updateSheet(r.mid, r.id); }
   else if (k === "nameForm") nameForm(a.dataset.id);
   else if (k === "key") keySheet();
