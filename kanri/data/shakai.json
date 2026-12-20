@@ -1,6 +1,6 @@
 {
  "_memo": "来年度（2027年度）の社会の宿題。教材管理の「社会」に、学年→月→渡す日の順で出る（月は date から自動）。渡す日が変わったら date だけ直す。日付は年間予定表（Claudeのシート）と同じにする。画面では同じ渡す日・学年の分が1週間分にまとまり、plan に書いた順（単元→中1の復習）に1日目・2日目…と付く（8枚以上の週は1日2枚＝単元1枚＋復習1枚）。7日に足りない分は「直しの日」と自動で出る。作りかけの週は todo（これから作る物）と from（何日目から）を書く。できたら消す。PDF は kanri/pdf/shakai/。生徒への登録は4月から materials.json に。",
- "updated": "2026-12-18",
+ "updated": "2026-12-20",
  "plan": [
   {
    "date": "2027-04-15",
@@ -1249,6 +1249,195 @@
    ]
   },
   {
+   "date": "2027-11-04",
+   "grade": "中1",
+   "name": "地理「南アメリカ州」1周目（1〜4枚目）",
+   "items": [
+    {
+     "file": "c1_u14_r1_1.pdf",
+     "title": "1枚目　南アメリカの自然",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_1_ans.pdf"
+    },
+    {
+     "file": "c1_u14_r1_2.pdf",
+     "title": "2枚目　アンデスのくらし",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_2_ans.pdf"
+    },
+    {
+     "file": "c1_u14_r1_3.pdf",
+     "title": "3枚目　南アメリカの歴史と人々",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_3_ans.pdf"
+    },
+    {
+     "file": "c1_u14_r1_4.pdf",
+     "title": "4枚目　ブラジルの農業と鉱業",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_4_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中1",
+   "name": "歴史「縄文・弥生・古墳時代」3周目",
+   "items": [
+    {
+     "file": "c1_u06_r3_1.pdf",
+     "title": "1枚目　縄文時代と弥生時代",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u06_r3_1_ans.pdf"
+    },
+    {
+     "file": "c1_u06_r3_2.pdf",
+     "title": "2枚目　むらからくにへ",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u06_r3_2_ans.pdf"
+    },
+    {
+     "file": "c1_u06_r3_3.pdf",
+     "title": "3枚目　古墳と大和政権",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u06_r3_3_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中1",
+   "name": "歴史「飛鳥時代」2周目",
+   "items": [
+    {
+     "file": "c1_u10_r2_1.pdf",
+     "title": "1枚目　東アジアの変化と聖徳太子",
+     "pages": 2,
+     "note": "短い文と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u10_r2_1_ans.pdf"
+    },
+    {
+     "file": "c1_u10_r2_2.pdf",
+     "title": "2枚目　遣隋使と飛鳥文化",
+     "pages": 2,
+     "note": "短い文と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u10_r2_2_ans.pdf"
+    },
+    {
+     "file": "c1_u10_r2_3.pdf",
+     "title": "3枚目　大化の改新と白村江の戦い",
+     "pages": 2,
+     "note": "短い文と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u10_r2_3_ans.pdf"
+    },
+    {
+     "file": "c1_u10_r2_4.pdf",
+     "title": "4枚目　国の守りと律令国家",
+     "pages": 2,
+     "note": "短い文と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u10_r2_4_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中1",
+   "name": "地理「南アメリカ州」1周目（5〜7枚目）",
+   "items": [
+    {
+     "file": "c1_u14_r1_5.pdf",
+     "title": "5枚目　バイオ燃料",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_5_ans.pdf"
+    },
+    {
+     "file": "c1_u14_r1_6.pdf",
+     "title": "6枚目　アマゾンの開発と環境",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_6_ans.pdf"
+    },
+    {
+     "file": "c1_u14_r1_7.pdf",
+     "title": "7枚目　南アメリカの国々と日本",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u14_r1_7_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-25",
+   "grade": "中1",
+   "name": "地理「オセアニア州」1周目（1〜4枚目）",
+   "items": [
+    {
+     "file": "c1_u15_r1_1.pdf",
+     "title": "1枚目　オセアニア州の地域",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u15_r1_1_ans.pdf"
+    },
+    {
+     "file": "c1_u15_r1_2.pdf",
+     "title": "2枚目　火山島とサンゴ礁の島",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u15_r1_2_ans.pdf"
+    },
+    {
+     "file": "c1_u15_r1_3.pdf",
+     "title": "3枚目　オーストラリアの自然",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u15_r1_3_ans.pdf"
+    },
+    {
+     "file": "c1_u15_r1_4.pdf",
+     "title": "4枚目　ニュージーランド",
+     "pages": 2,
+     "note": "読んで解く。表＝本文と問題、うら＝答え",
+     "ans": "c1_u15_r1_4_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-25",
+   "grade": "中1",
+   "name": "地理「アジア州」3周目",
+   "items": [
+    {
+     "file": "c1_u07_r3_1.pdf",
+     "title": "1枚目　アジアの地域と自然",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u07_r3_1_ans.pdf"
+    },
+    {
+     "file": "c1_u07_r3_2.pdf",
+     "title": "2枚目　中国と韓国",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u07_r3_2_ans.pdf"
+    },
+    {
+     "file": "c1_u07_r3_3.pdf",
+     "title": "3枚目　東南・南・西アジア",
+     "pages": 2,
+     "note": "ことばの箱と図を見て解く。表＝問題、うら＝答え",
+     "ans": "c1_u07_r3_3_ans.pdf"
+    }
+   ]
+  },
+  {
    "date": "2027-04-08",
    "grade": "中2",
    "name": "地理「地域調査の手法」1周目",
@@ -1457,18 +1646,18 @@
    "name": "中1の復習　歴史「歴史のとらえ方」1周目",
    "items": [
     {
-     "file": "c1_u04_fukushu1_1.pdf",
+     "file": "c1_u04_fukushu1_1__c2w04.pdf",
      "title": "1枚目　西暦と世紀・元号と時代区分",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u04_fukushu1_1_ans.pdf"
+     "ans": "c1_u04_fukushu1_1__c2w04_ans.pdf"
     },
     {
-     "file": "c1_u04_fukushu1_2.pdf",
+     "file": "c1_u04_fukushu1_2__c2w04.pdf",
      "title": "2枚目　年表の読み方・歴史を調べる手がかり",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u04_fukushu1_2_ans.pdf"
+     "ans": "c1_u04_fukushu1_2__c2w04_ans.pdf"
     }
    ]
   },
@@ -1527,18 +1716,18 @@
    "name": "中1の復習　歴史「人類の出現と文明のおこり」1周目",
    "items": [
     {
-     "file": "c1_u05_fukushu1_1.pdf",
+     "file": "c1_u05_fukushu1_1__c2w05.pdf",
      "title": "1枚目　人類の出現・石器と農耕",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u05_fukushu1_1_ans.pdf"
+     "ans": "c1_u05_fukushu1_1__c2w05_ans.pdf"
     },
     {
-     "file": "c1_u05_fukushu1_2.pdf",
+     "file": "c1_u05_fukushu1_2__c2w05.pdf",
      "title": "2枚目　4つの文明・中国の統一と宗教",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u05_fukushu1_2_ans.pdf"
+     "ans": "c1_u05_fukushu1_2__c2w05_ans.pdf"
     }
    ]
   },
@@ -1597,18 +1786,18 @@
    "name": "中1の復習　歴史「縄文・弥生・古墳時代」1周目",
    "items": [
     {
-     "file": "c1_u06_fukushu1_1.pdf",
+     "file": "c1_u06_fukushu1_1__c2w06.pdf",
      "title": "1枚目　縄文時代・弥生時代",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u06_fukushu1_1_ans.pdf"
+     "ans": "c1_u06_fukushu1_1__c2w06_ans.pdf"
     },
     {
-     "file": "c1_u06_fukushu1_2.pdf",
+     "file": "c1_u06_fukushu1_2__c2w06.pdf",
      "title": "2枚目　古墳時代・大和政権と渡来人",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u06_fukushu1_2_ans.pdf"
+     "ans": "c1_u06_fukushu1_2__c2w06_ans.pdf"
     }
    ]
   },
@@ -1653,18 +1842,18 @@
    "name": "中1の復習　地理「アジア州」1周目",
    "items": [
     {
-     "file": "c1_u07_fukushu1_1.pdf",
+     "file": "c1_u07_fukushu1_1__c2w07.pdf",
      "title": "1枚目　アジア州のようす・中国と韓国",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u07_fukushu1_1_ans.pdf"
+     "ans": "c1_u07_fukushu1_1__c2w07_ans.pdf"
     },
     {
-     "file": "c1_u07_fukushu1_2.pdf",
+     "file": "c1_u07_fukushu1_2__c2w07.pdf",
      "title": "2枚目　東南アジアと南アジア・西アジアと中央アジア",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u07_fukushu1_2_ans.pdf"
+     "ans": "c1_u07_fukushu1_2__c2w07_ans.pdf"
     }
    ]
   },
@@ -1723,18 +1912,18 @@
    "name": "中1の復習　地理「ヨーロッパ州」1周目",
    "items": [
     {
-     "file": "c1_u08_fukushu1_1.pdf",
+     "file": "c1_u08_fukushu1_1__c2w08.pdf",
      "title": "1枚目　ヨーロッパ州の自然・言葉と宗教",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u08_fukushu1_1_ans.pdf"
+     "ans": "c1_u08_fukushu1_1__c2w08_ans.pdf"
     },
     {
-     "file": "c1_u08_fukushu1_2.pdf",
+     "file": "c1_u08_fukushu1_2__c2w08.pdf",
      "title": "2枚目　EU（ヨーロッパ連合）・農業と工業",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u08_fukushu1_2_ans.pdf"
+     "ans": "c1_u08_fukushu1_2__c2w08_ans.pdf"
     }
    ]
   },
@@ -1793,18 +1982,18 @@
    "name": "中1の復習　地理「アフリカ州」1周目",
    "items": [
     {
-     "file": "c1_u09_fukushu1_1.pdf",
+     "file": "c1_u09_fukushu1_1__c2w09.pdf",
      "title": "1枚目　アフリカ州の自然・アフリカ州の歴史",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u09_fukushu1_1_ans.pdf"
+     "ans": "c1_u09_fukushu1_1__c2w09_ans.pdf"
     },
     {
-     "file": "c1_u09_fukushu1_2.pdf",
+     "file": "c1_u09_fukushu1_2__c2w09.pdf",
      "title": "2枚目　アフリカ州の産業・アフリカ州の課題",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u09_fukushu1_2_ans.pdf"
+     "ans": "c1_u09_fukushu1_2__c2w09_ans.pdf"
     }
    ]
   },
@@ -1863,18 +2052,18 @@
    "name": "中1の復習　歴史「飛鳥時代」1周目",
    "items": [
     {
-     "file": "c1_u10_fukushu1_1.pdf",
+     "file": "c1_u10_fukushu1_1__c2w10.pdf",
      "title": "1枚目　聖徳太子の政治・飛鳥文化と大化の改新",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u10_fukushu1_1_ans.pdf"
+     "ans": "c1_u10_fukushu1_1__c2w10_ans.pdf"
     },
     {
-     "file": "c1_u10_fukushu1_2.pdf",
+     "file": "c1_u10_fukushu1_2__c2w10.pdf",
      "title": "2枚目　白村江の戦い・律令国家へ",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u10_fukushu1_2_ans.pdf"
+     "ans": "c1_u10_fukushu1_2__c2w10_ans.pdf"
     }
    ]
   },
@@ -1919,18 +2108,18 @@
    "name": "中1の復習　歴史「奈良時代」1周目",
    "items": [
     {
-     "file": "c1_u11_fukushu1_1.pdf",
+     "file": "c1_u11_fukushu1_1__c2w11.pdf",
      "title": "1枚目　平城京・人々のくらしと税",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u11_fukushu1_1_ans.pdf"
+     "ans": "c1_u11_fukushu1_1__c2w11_ans.pdf"
     },
     {
-     "file": "c1_u11_fukushu1_2.pdf",
+     "file": "c1_u11_fukushu1_2__c2w11.pdf",
      "title": "2枚目　聖武天皇と仏教・遣唐使と天平文化",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u11_fukushu1_2_ans.pdf"
+     "ans": "c1_u11_fukushu1_2__c2w11_ans.pdf"
     }
    ]
   },
@@ -1989,18 +2178,18 @@
    "name": "中1の復習　歴史「平安時代」1周目",
    "items": [
     {
-     "file": "c1_u12_fukushu1_1.pdf",
+     "file": "c1_u12_fukushu1_1__c2w12.pdf",
      "title": "1枚目　平安京と新しい仏教・摂関政治と荘園",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u12_fukushu1_1_ans.pdf"
+     "ans": "c1_u12_fukushu1_1__c2w12_ans.pdf"
     },
     {
-     "file": "c1_u12_fukushu1_2.pdf",
+     "file": "c1_u12_fukushu1_2__c2w12.pdf",
      "title": "2枚目　国風文化・武士のおこりと平氏",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u12_fukushu1_2_ans.pdf"
+     "ans": "c1_u12_fukushu1_2__c2w12_ans.pdf"
     }
    ]
   },
@@ -2045,18 +2234,18 @@
    "name": "中1の復習　地理「北アメリカ州」1周目",
    "items": [
     {
-     "file": "c1_u13_fukushu1_1.pdf",
+     "file": "c1_u13_fukushu1_1__c2w13.pdf",
      "title": "1枚目　北アメリカ州の自然・さまざまな人々",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u13_fukushu1_1_ans.pdf"
+     "ans": "c1_u13_fukushu1_1__c2w13_ans.pdf"
     },
     {
-     "file": "c1_u13_fukushu1_2.pdf",
+     "file": "c1_u13_fukushu1_2__c2w13.pdf",
      "title": "2枚目　アメリカの農業・アメリカの工業",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u13_fukushu1_2_ans.pdf"
+     "ans": "c1_u13_fukushu1_2__c2w13_ans.pdf"
     }
    ]
   },
@@ -2115,18 +2304,18 @@
    "name": "中1の復習　地理「南アメリカ州」1周目",
    "items": [
     {
-     "file": "c1_u14_fukushu1_1.pdf",
+     "file": "c1_u14_fukushu1_1__c2w14.pdf",
      "title": "1枚目　南アメリカ州の自然・歴史と人々",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u14_fukushu1_1_ans.pdf"
+     "ans": "c1_u14_fukushu1_1__c2w14_ans.pdf"
     },
     {
-     "file": "c1_u14_fukushu1_2.pdf",
+     "file": "c1_u14_fukushu1_2__c2w14.pdf",
      "title": "2枚目　農業と資源・環境の問題",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u14_fukushu1_2_ans.pdf"
+     "ans": "c1_u14_fukushu1_2__c2w14_ans.pdf"
     }
    ]
   },
@@ -2171,18 +2360,18 @@
    "name": "中1の復習　地理「オセアニア州」1周目",
    "items": [
     {
-     "file": "c1_u15_fukushu1_1.pdf",
+     "file": "c1_u15_fukushu1_1__c2w15.pdf",
      "title": "1枚目　オセアニア州のようす・オーストラリアの自然と人々",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u15_fukushu1_1_ans.pdf"
+     "ans": "c1_u15_fukushu1_1__c2w15_ans.pdf"
     },
     {
-     "file": "c1_u15_fukushu1_2.pdf",
+     "file": "c1_u15_fukushu1_2__c2w15.pdf",
      "title": "2枚目　オーストラリアの産業・アジアとの結びつき",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u15_fukushu1_2_ans.pdf"
+     "ans": "c1_u15_fukushu1_2__c2w15_ans.pdf"
     }
    ]
   },
@@ -2241,18 +2430,18 @@
    "name": "中1の復習　歴史「鎌倉時代」1周目",
    "items": [
     {
-     "file": "c1_u16_fukushu1_1.pdf",
+     "file": "c1_u16_fukushu1_1__c2w16.pdf",
      "title": "1枚目　源頼朝と鎌倉幕府・北条氏の政治と承久の乱",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u16_fukushu1_1_ans.pdf"
+     "ans": "c1_u16_fukushu1_1__c2w16_ans.pdf"
     },
     {
-     "file": "c1_u16_fukushu1_2.pdf",
+     "file": "c1_u16_fukushu1_2__c2w16.pdf",
      "title": "2枚目　鎌倉時代の文化と仏教・元寇と幕府の終わり",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u16_fukushu1_2_ans.pdf"
+     "ans": "c1_u16_fukushu1_2__c2w16_ans.pdf"
     }
    ]
   },
@@ -2297,18 +2486,18 @@
    "name": "中1の復習　歴史「室町時代」1周目",
    "items": [
     {
-     "file": "c1_u17_fukushu1_1.pdf",
+     "file": "c1_u17_fukushu1_1__c2w17.pdf",
      "title": "1枚目　南北朝と室町幕府・東アジアとの交流",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u17_fukushu1_1_ans.pdf"
+     "ans": "c1_u17_fukushu1_1__c2w17_ans.pdf"
     },
     {
-     "file": "c1_u17_fukushu1_2.pdf",
+     "file": "c1_u17_fukushu1_2__c2w17.pdf",
      "title": "2枚目　産業の発達と一揆・応仁の乱と室町文化",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u17_fukushu1_2_ans.pdf"
+     "ans": "c1_u17_fukushu1_2__c2w17_ans.pdf"
     }
    ]
   },
@@ -2367,11 +2556,11 @@
    "name": "中1の復習　地理「世界のすがた」2周目",
    "items": [
     {
-     "file": "c1_u01_fukushu2_1.pdf",
+     "file": "c1_u01_fukushu2_1__c2w18.pdf",
      "title": "1枚目　大陸と海・6つの州・緯度と経度",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u01_fukushu2_1_ans.pdf"
+     "ans": "c1_u01_fukushu2_1__c2w18_ans.pdf"
     }
    ]
   },
@@ -2381,11 +2570,11 @@
    "name": "中1の復習　地理「日本のすがた」2周目",
    "items": [
     {
-     "file": "c1_u02_fukushu2_1.pdf",
+     "file": "c1_u02_fukushu2_1__c2w18.pdf",
      "title": "1枚目　日本の位置と時差・日本の領域",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u02_fukushu2_1_ans.pdf"
+     "ans": "c1_u02_fukushu2_1__c2w18_ans.pdf"
     }
    ]
   },
@@ -2430,11 +2619,11 @@
    "name": "中1の復習　地理「世界各地の人々の生活と環境」2周目",
    "items": [
     {
-     "file": "c1_u03_fukushu2_1.pdf",
+     "file": "c1_u03_fukushu2_1__c2w19.pdf",
      "title": "1枚目　世界の気候帯とくらし・世界の宗教",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u03_fukushu2_1_ans.pdf"
+     "ans": "c1_u03_fukushu2_1__c2w19_ans.pdf"
     }
    ]
   },
@@ -2444,11 +2633,11 @@
    "name": "中1の復習　歴史「歴史のとらえ方」2周目",
    "items": [
     {
-     "file": "c1_u04_fukushu2_1.pdf",
+     "file": "c1_u04_fukushu2_1__c2w19.pdf",
      "title": "1枚目　西暦と世紀・元号と時代区分",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u04_fukushu2_1_ans.pdf"
+     "ans": "c1_u04_fukushu2_1__c2w19_ans.pdf"
     }
    ]
   },
@@ -2507,11 +2696,11 @@
    "name": "中1の復習　歴史「人類の出現と文明のおこり」2周目",
    "items": [
     {
-     "file": "c1_u05_fukushu2_1.pdf",
+     "file": "c1_u05_fukushu2_1__c2w20.pdf",
      "title": "1枚目　人類の出現・古代文明",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u05_fukushu2_1_ans.pdf"
+     "ans": "c1_u05_fukushu2_1__c2w20_ans.pdf"
     }
    ]
   },
@@ -2521,11 +2710,11 @@
    "name": "中1の復習　歴史「縄文・弥生・古墳時代」2周目",
    "items": [
     {
-     "file": "c1_u06_fukushu2_1.pdf",
+     "file": "c1_u06_fukushu2_1__c2w20.pdf",
      "title": "1枚目　縄文時代と弥生時代・古墳時代",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u06_fukushu2_1_ans.pdf"
+     "ans": "c1_u06_fukushu2_1__c2w20_ans.pdf"
     }
    ]
   },
@@ -2570,11 +2759,11 @@
    "name": "中1の復習　地理「アジア州」2周目",
    "items": [
     {
-     "file": "c1_u07_fukushu2_1.pdf",
+     "file": "c1_u07_fukushu2_1__c2w21.pdf",
      "title": "1枚目　アジアの地域と季節風・中国と東南アジア",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u07_fukushu2_1_ans.pdf"
+     "ans": "c1_u07_fukushu2_1__c2w21_ans.pdf"
     }
    ]
   },
@@ -2584,11 +2773,11 @@
    "name": "中1の復習　地理「ヨーロッパ州」2周目",
    "items": [
     {
-     "file": "c1_u08_fukushu2_1.pdf",
+     "file": "c1_u08_fukushu2_1__c2w21.pdf",
      "title": "1枚目　ヨーロッパの自然と気候・EUと農業",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u08_fukushu2_1_ans.pdf"
+     "ans": "c1_u08_fukushu2_1__c2w21_ans.pdf"
     }
    ]
   },
@@ -2647,11 +2836,11 @@
    "name": "中1の復習　地理「アフリカ州」2周目",
    "items": [
     {
-     "file": "c1_u09_fukushu2_1.pdf",
+     "file": "c1_u09_fukushu2_1__c2w22.pdf",
      "title": "1枚目　アフリカの自然と歴史・アフリカの産業と課題",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u09_fukushu2_1_ans.pdf"
+     "ans": "c1_u09_fukushu2_1__c2w22_ans.pdf"
     }
    ]
   },
@@ -2661,11 +2850,11 @@
    "name": "中1の復習　歴史「飛鳥時代」2周目",
    "items": [
     {
-     "file": "c1_u10_fukushu2_1.pdf",
+     "file": "c1_u10_fukushu2_1__c2w22.pdf",
      "title": "1枚目　聖徳太子と大化の改新・律令国家へ",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u10_fukushu2_1_ans.pdf"
+     "ans": "c1_u10_fukushu2_1__c2w22_ans.pdf"
     }
    ]
   },
@@ -2724,11 +2913,11 @@
    "name": "中1の復習　歴史「奈良時代」2周目",
    "items": [
     {
-     "file": "c1_u11_fukushu2_1.pdf",
+     "file": "c1_u11_fukushu2_1__c2w23.pdf",
      "title": "1枚目　平城京と人々のくらし・聖武天皇と天平文化",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u11_fukushu2_1_ans.pdf"
+     "ans": "c1_u11_fukushu2_1__c2w23_ans.pdf"
     }
    ]
   },
@@ -2738,11 +2927,11 @@
    "name": "中1の復習　歴史「平安時代」2周目",
    "items": [
     {
-     "file": "c1_u12_fukushu2_1.pdf",
+     "file": "c1_u12_fukushu2_1__c2w23.pdf",
      "title": "1枚目　平安京と摂関政治・国風文化と武士",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u12_fukushu2_1_ans.pdf"
+     "ans": "c1_u12_fukushu2_1__c2w23_ans.pdf"
     }
    ]
   },
@@ -2801,11 +2990,11 @@
    "name": "中1の復習　地理「北アメリカ州」2周目",
    "items": [
     {
-     "file": "c1_u13_fukushu2_1.pdf",
+     "file": "c1_u13_fukushu2_1__c2w24.pdf",
      "title": "1枚目　北アメリカの自然と人々・アメリカの農業と工業",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u13_fukushu2_1_ans.pdf"
+     "ans": "c1_u13_fukushu2_1__c2w24_ans.pdf"
     }
    ]
   },
@@ -2815,11 +3004,200 @@
    "name": "中1の復習　地理「南アメリカ州」2周目",
    "items": [
     {
-     "file": "c1_u14_fukushu2_1.pdf",
+     "file": "c1_u14_fukushu2_1__c2w24.pdf",
      "title": "1枚目　南アメリカの自然と歴史・南アメリカの産業と環境",
      "pages": 2,
      "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
-     "ans": "c1_u14_fukushu2_1_ans.pdf"
+     "ans": "c1_u14_fukushu2_1__c2w24_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中2",
+   "name": "地理「九州地方」3周目",
+   "items": [
+    {
+     "file": "c2_u10_r3_1.pdf",
+     "title": "1枚目　自然と農業・工業と公害",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u10_r3_1_ans.pdf"
+    },
+    {
+     "file": "c2_u10_r3_2.pdf",
+     "title": "2枚目　沖縄県と宮崎県・畜産とブランド",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u10_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中2",
+   "name": "地理「中国・四国地方」3周目",
+   "items": [
+    {
+     "file": "c2_u11_r3_1.pdf",
+     "title": "1枚目　3つの地域と気候・農業と漁業",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u11_r3_1_ans.pdf"
+    },
+    {
+     "file": "c2_u11_r3_2.pdf",
+     "title": "2枚目　工業と交通・過疎と地域おこし",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u11_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中2",
+   "name": "中1の復習　地理「オセアニア州」2周目",
+   "items": [
+    {
+     "file": "c1_u15_fukushu2_1__c2w25.pdf",
+     "title": "1枚目　オセアニア州とオーストラリア・オーストラリアの産業と結びつき",
+     "pages": 2,
+     "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
+     "ans": "c1_u15_fukushu2_1__c2w25_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中2",
+   "name": "中1の復習　歴史「鎌倉時代」2周目",
+   "items": [
+    {
+     "file": "c1_u16_fukushu2_1__c2w25.pdf",
+     "title": "1枚目　鎌倉幕府と御恩・奉公・北条氏の政治と元寇",
+     "pages": 2,
+     "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
+     "ans": "c1_u16_fukushu2_1__c2w25_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中2",
+   "name": "地理「近畿地方」3周目",
+   "items": [
+    {
+     "file": "c2_u12_r3_1.pdf",
+     "title": "1枚目　自然と琵琶湖・林業と果物",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u12_r3_1_ans.pdf"
+    },
+    {
+     "file": "c2_u12_r3_2.pdf",
+     "title": "2枚目　大阪と阪神工業地帯・古都と景観",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u12_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中2",
+   "name": "地理「中部地方」3周目",
+   "items": [
+    {
+     "file": "c2_u13_r3_1.pdf",
+     "title": "1枚目　3つの地域と北陸・中央高地",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u13_r3_1_ans.pdf"
+    },
+    {
+     "file": "c2_u13_r3_2.pdf",
+     "title": "2枚目　東海の工業・東海の農業と輪中",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c2_u13_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中2",
+   "name": "中1の復習　歴史「室町時代」2周目",
+   "items": [
+    {
+     "file": "c1_u17_fukushu2_1__c2w26.pdf",
+     "title": "1枚目　室町幕府と勘合貿易・応仁の乱と室町文化",
+     "pages": 2,
+     "note": "短い説明と資料を見て解く（やさしい復習）。表もうらも問題、答えは別",
+     "ans": "c1_u17_fukushu2_1__c2w26_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-25",
+   "grade": "中2",
+   "name": "実力対策 No.1〜7　世界の姿・気候・アジア州",
+   "items": [
+    {
+     "file": "c2_jitsu_01.pdf",
+     "title": "No.1 世界の姿① 大陸と海洋",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_01_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_02.pdf",
+     "title": "No.2 世界の姿② 緯度・経度と地図",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_02_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_03.pdf",
+     "title": "No.3 世界の気候① 気候帯と雨温図",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_03_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_04.pdf",
+     "title": "No.4 世界の気候② 人々の暮らしと宗教",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_04_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_05.pdf",
+     "title": "No.5 アジア州① 東アジア（中国・韓国）",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_05_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_06.pdf",
+     "title": "No.6 アジア州② 東南・南・西アジア",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_06_ans.pdf",
+     "ansPages": 2
+    },
+    {
+     "file": "c2_jitsu_07.pdf",
+     "title": "No.7 復習1 No.1〜6のまとめ",
+     "pages": 2,
+     "note": "実力テスト対策（今年度のプリント）。表＝解説と問題、うら＝問題",
+     "ans": "c2_jitsu_07_ans.pdf",
+     "ansPages": 2
     }
    ]
   },
@@ -3123,18 +3501,18 @@
    "name": "中1の復習　地理「世界のすがた」1周目",
    "items": [
     {
-     "file": "c1_u01_fukushu1_1.pdf",
+     "file": "c1_u01_fukushu1_1__c3w03.pdf",
      "title": "1枚目　大陸と海・6つの州と国々",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u01_fukushu1_1_ans.pdf"
+     "ans": "c1_u01_fukushu1_1__c3w03_ans.pdf"
     },
     {
-     "file": "c1_u01_fukushu1_2.pdf",
+     "file": "c1_u01_fukushu1_2__c3w03.pdf",
      "title": "2枚目　緯度と経度・地球儀と世界地図",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u01_fukushu1_2_ans.pdf"
+     "ans": "c1_u01_fukushu1_2__c3w03_ans.pdf"
     }
    ]
   },
@@ -3144,18 +3522,18 @@
    "name": "中1の復習　地理「日本のすがた」1周目",
    "items": [
     {
-     "file": "c1_u02_fukushu1_1.pdf",
+     "file": "c1_u02_fukushu1_1__c3w03.pdf",
      "title": "1枚目　日本の位置・日本の領域",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u02_fukushu1_1_ans.pdf"
+     "ans": "c1_u02_fukushu1_1__c3w03_ans.pdf"
     },
     {
-     "file": "c1_u02_fukushu1_2.pdf",
+     "file": "c1_u02_fukushu1_2__c3w03.pdf",
      "title": "2枚目　時差・日本のはしの島と都道府県",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u02_fukushu1_2_ans.pdf"
+     "ans": "c1_u02_fukushu1_2__c3w03_ans.pdf"
     }
    ]
   },
@@ -3242,18 +3620,18 @@
    "name": "中1の復習　地理「世界各地の人々の生活と環境」1周目",
    "items": [
     {
-     "file": "c1_u03_fukushu1_1.pdf",
+     "file": "c1_u03_fukushu1_1__c3w04.pdf",
      "title": "1枚目　世界の気候帯・暑い地域、乾燥した地域",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u03_fukushu1_1_ans.pdf"
+     "ans": "c1_u03_fukushu1_1__c3w04_ans.pdf"
     },
     {
-     "file": "c1_u03_fukushu1_2.pdf",
+     "file": "c1_u03_fukushu1_2__c3w04.pdf",
      "title": "2枚目　温暖な地域、寒い地域、高い地域・世界の宗教",
      "pages": 2,
      "note": "中1のやさしさで読んで解く。表もうらも問題、答えは別",
-     "ans": "c1_u03_fukushu1_2_ans.pdf"
+     "ans": "c1_u03_fukushu1_2__c3w04_ans.pdf"
     }
    ]
   },
@@ -5333,6 +5711,153 @@
      "pages": 2,
      "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
      "ans": "c3_nyushi_civ_03_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中3",
+   "name": "公民「基本的人権」3周目",
+   "items": [
+    {
+     "file": "c3_u07_r3_1.pdf",
+     "title": "1枚目　平等権と自由権・社会権・参政権・請求権と公共の福祉",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u07_r3_1_ans.pdf"
+    },
+    {
+     "file": "c3_u07_r3_2.pdf",
+     "title": "2枚目　新しい人権・世界の人権保障",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u07_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-04",
+   "grade": "中3",
+   "name": "入試形式（入試組だけ）　地理・歴史・公民 No.4",
+   "items": [
+    {
+     "file": "c3_nyushi_geo_04.pdf",
+     "title": "地理 No.4　日本のすがた・日本の自然環境",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_geo_04_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_his_04.pdf",
+     "title": "歴史 No.4　江戸時代の後半・欧米の近代化と開国",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_his_04_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_civ_04.pdf",
+     "title": "公民 No.4　裁判所・三権分立",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_civ_04_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中3",
+   "name": "公民「選挙と政党」3周目",
+   "items": [
+    {
+     "file": "c3_u08_r3_1.pdf",
+     "title": "1枚目　民主主義と選挙のしくみ・選挙の課題",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u08_r3_1_ans.pdf"
+    },
+    {
+     "file": "c3_u08_r3_2.pdf",
+     "title": "2枚目　政党の役割・世論とマスメディア",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u08_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-11",
+   "grade": "中3",
+   "name": "入試形式（入試組だけ）　地理・歴史・公民 No.5",
+   "items": [
+    {
+     "file": "c3_nyushi_geo_05.pdf",
+     "title": "地理 No.5　人口・資源と産業・交通・通信",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_geo_05_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_his_05.pdf",
+     "title": "歴史 No.5　明治維新・日清・日露戦争",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_his_05_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_civ_05.pdf",
+     "title": "公民 No.5　地方自治・消費生活",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_civ_05_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-25",
+   "grade": "中3",
+   "name": "公民「国会・内閣」3周目",
+   "items": [
+    {
+     "file": "c3_u09_r3_1.pdf",
+     "title": "1枚目　国会のしくみと仕事・法律ができるまでと衆議院の優越",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u09_r3_1_ans.pdf"
+    },
+    {
+     "file": "c3_u09_r3_2.pdf",
+     "title": "2枚目　内閣と議院内閣制・行政と公務員",
+     "pages": 2,
+     "note": "ことばの箱と資料を見て解く。表もうらも問題、答えは別",
+     "ans": "c3_u09_r3_2_ans.pdf"
+    }
+   ]
+  },
+  {
+   "date": "2027-11-25",
+   "grade": "中3",
+   "name": "入試形式（入試組だけ）　地理・歴史・公民 No.6",
+   "items": [
+    {
+     "file": "c3_nyushi_geo_06.pdf",
+     "title": "地理 No.6　九州地方・中国・四国地方・近畿地方",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_geo_06_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_his_06.pdf",
+     "title": "歴史 No.6　第一次世界大戦と大正時代・世界恐慌と戦争への道",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_his_06_ans.pdf"
+    },
+    {
+     "file": "c3_nyushi_civ_06.pdf",
+     "title": "公民 No.6　市場経済・生産と労働",
+     "pages": 2,
+     "note": "入試組だけ。入試に近い形で、何も見ないで解く。表もうらも問題、答えは別",
+     "ans": "c3_nyushi_civ_06_ans.pdf"
     }
    ]
   }
