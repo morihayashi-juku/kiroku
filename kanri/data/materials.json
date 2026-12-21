@@ -1,6 +1,6 @@
 {
   "_memo": "学習管理システムの教材（基本はプリント）。Claude が書く。1件＝1つのプリント（または問題集）。sid＝生徒の id。start〜end＝ページ（プリントなら 1〜ページ数）。base＝登録したときに終わっていたページ（なければ start-1）。pdf・ans＝プリントとこたえの URL（なくてもよい）。status は 学習中・中断（完了は記録から自動）。",
-  "updated": "2026-12-18",
+  "updated": "2026-12-21",
   "materials": [
     {
       "id": "中1HK-1217-yougo2",
@@ -339,6 +339,45 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_1_ans.pdf",
       "status": "学習中",
       "note": "金 12/18 直線の上側・下側／y＝…に変形／x＞a・y＜b／円の内部・外部"
+    },
+    {
+      "id": "中1HK-1221-tango18",
+      "sid": "中1HK",
+      "subject": "英語",
+      "title": "英単語 青 セット18",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18.pdf",
+      "ans": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18_answers.pdf",
+      "status": "学習中",
+      "note": "月 12/21 英単語（回転式）。①前回のテスト（セット17）・②④リスト・③テスト・⑥英文。今日が初回なので①はとばしてよい"
+    },
+    {
+      "id": "中1KU-1221-tango18",
+      "sid": "中1KU",
+      "subject": "英語",
+      "title": "英単語 青 セット18",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18.pdf",
+      "ans": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18_answers.pdf",
+      "status": "学習中",
+      "note": "月 12/21 英単語（回転式）。①前回のテスト（セット17）・②④リスト・③テスト・⑥英文。今日が初回なので①はとばしてよい"
+    },
+    {
+      "id": "中1TY-1221-tango18",
+      "sid": "中1TY",
+      "subject": "英語",
+      "title": "英単語 青 セット18",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18.pdf",
+      "ans": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18_answers.pdf",
+      "status": "学習中",
+      "note": "月 12/21 英単語（回転式）。①前回のテスト（セット17）・②④リスト・③テスト・⑥英文。今日が初回なので①はとばしてよい"
     }
   ]
 }
