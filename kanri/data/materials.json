@@ -378,6 +378,58 @@
       "ans": "https://morihayashi-juku.github.io/eigo/pdf/tango_ao_18_answers.pdf",
       "status": "学習中",
       "note": "月 12/21 英単語（回転式）。①前回のテスト（セット17）・②④リスト・③テスト・⑥英文。今日が初回なので①はとばしてよい"
+    },
+    {
+      "id": "中2KK-1221-yosou9",
+      "sid": "中2KK",
+      "subject": "数学",
+      "title": "実力テスト対策 大問1 予想問題⑨〜⑫（作図なし）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_d1c.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_d1c_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/21 小問集合（計算・連立・等式の変形・反比例・おうぎ形・平行線と角・多角形）"
+    },
+    {
+      "id": "中2OK-1221-mix1",
+      "sid": "中2OK",
+      "subject": "数学",
+      "title": "実力テスト対策 予想問題ミックス①（大問1⑨⑩＋大問2〜5）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/21 1・2p 大問1 小問集合／3p 連立方程式の利用・データの活用／4p 空間図形・一次関数"
+    },
+    {
+      "id": "中2KH-1221-mix1",
+      "sid": "中2KH",
+      "subject": "数学",
+      "title": "実力テスト対策 予想問題ミックス①（大問1⑨⑩＋大問2〜5）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/21 1・2p 大問1 小問集合／3p 連立方程式の利用・データの活用／4p 空間図形・一次関数"
+    },
+    {
+      "id": "中2MS-1221-mix1",
+      "sid": "中2MS",
+      "subject": "数学",
+      "title": "実力テスト対策 予想問題ミックス①（大問1⑨⑩＋大問2〜5）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix1_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/21 1・2p 大問1 小問集合／3p 連立方程式の利用・データの活用／4p 空間図形・一次関数"
     }
   ]
 }
