@@ -450,12 +450,12 @@
       "subject": "数学",
       "title": "不等式の表す領域 練習2",
       "start": 1,
-      "end": 2,
+      "end": 4,
       "base": 0,
       "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_2.pdf",
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_2_ans.pdf",
       "status": "学習中",
-      "note": "火 12/22 直線を境界線とする領域／x＞a・y＜b と円の内部・外部"
+      "note": "火 12/22 直線の上側・下側／y＝…に変形／x＞a・y＜b／円の内部・外部"
     }
   ]
 }
