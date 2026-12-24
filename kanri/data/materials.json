@@ -458,17 +458,17 @@
       "note": "火 12/22 直線の上側・下側／y＝…に変形／x＞a・y＜b／円の内部・外部"
     },
     {
-      "id": "中2KK-1224-fuyu",
+      "id": "中2KK-1224-fuyu-d1",
       "sid": "中2KK",
       "subject": "数学",
-      "title": "冬休みの宿題（実力テストの範囲・10日分）",
+      "title": "冬休みの宿題 大問1だけ（10日分）",
       "start": 1,
       "end": 10,
       "base": 0,
-      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw.pdf",
-      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_d1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_d1_ans.pdf",
       "status": "学習中",
-      "note": "宿題 冬休み（1日1ページ×10日。11〜14ページに解答・解説つき・自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
+      "note": "宿題 冬休み（1日1ページ8問×10日。11〜14ページに解答・解説つき・自分で丸つけ）。大問1（小問集合）だけ"
     },
     {
       "id": "中2OK-1224-fuyu",
