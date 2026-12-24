@@ -508,6 +508,45 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
       "status": "学習中",
       "note": "宿題 冬休み（1日1ページ×10日。11〜14ページに解答・解説つき・自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
+    },
+    {
+      "id": "中1KU-1224-fukushuu-houteishiki",
+      "sid": "中1KU",
+      "subject": "数学",
+      "title": "中1の復習（方程式まで）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_houteishiki.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_houteishiki_ans.pdf",
+      "status": "学習中",
+      "note": "復習 正負の数・文字式・方程式の基本・いろいろな方程式（各8問）"
+    },
+    {
+      "id": "中1TY-1224-fukushuu-houteishiki",
+      "sid": "中1TY",
+      "subject": "数学",
+      "title": "中1の復習（方程式まで）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_houteishiki.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_houteishiki_ans.pdf",
+      "status": "学習中",
+      "note": "復習 正負の数・文字式・方程式の基本・いろいろな方程式（各8問）"
+    },
+    {
+      "id": "中1HK-1224-fukushuu-mojishiki",
+      "sid": "中1HK",
+      "subject": "数学",
+      "title": "中1の復習（文字式まで）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_mojishiki.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_mojishiki_ans.pdf",
+      "status": "学習中",
+      "note": "復習 四則と分数・正負の数・文字式の表し方と式の値・文字式の計算（各8問）"
     }
   ]
 }
