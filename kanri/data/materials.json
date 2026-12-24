@@ -1,6 +1,6 @@
 {
   "_memo": "学習管理システムの教材（基本はプリント）。Claude が書く。1件＝1つのプリント（または問題集）。sid＝生徒の id。start〜end＝ページ（プリントなら 1〜ページ数）。base＝登録したときに終わっていたページ（なければ start-1）。pdf・ans＝プリントとこたえの URL（なくてもよい）。status は 学習中・中断（完了は記録から自動）。",
-  "updated": "2026-12-22",
+  "updated": "2026-12-24",
   "materials": [
     {
       "id": "中1HK-1217-yougo2",
@@ -456,6 +456,58 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_2_ans.pdf",
       "status": "学習中",
       "note": "火 12/22 直線の上側・下側／y＝…に変形／x＞a・y＜b／円の内部・外部"
+    },
+    {
+      "id": "中2KK-1224-fuyu",
+      "sid": "中2KK",
+      "subject": "数学",
+      "title": "冬休みの宿題（実力テストの範囲・10日分）",
+      "start": 1,
+      "end": 10,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 冬休み（1日1ページ・こたえも渡して自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
+    },
+    {
+      "id": "中2OK-1224-fuyu",
+      "sid": "中2OK",
+      "subject": "数学",
+      "title": "冬休みの宿題（実力テストの範囲・10日分）",
+      "start": 1,
+      "end": 10,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 冬休み（1日1ページ・こたえも渡して自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
+    },
+    {
+      "id": "中2KH-1224-fuyu",
+      "sid": "中2KH",
+      "subject": "数学",
+      "title": "冬休みの宿題（実力テストの範囲・10日分）",
+      "start": 1,
+      "end": 10,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 冬休み（1日1ページ・こたえも渡して自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
+    },
+    {
+      "id": "中2MS-1224-fuyu",
+      "sid": "中2MS",
+      "subject": "数学",
+      "title": "冬休みの宿題（実力テストの範囲・10日分）",
+      "start": 1,
+      "end": 10,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_fuyu_hw_ans.pdf",
+      "status": "学習中",
+      "note": "宿題 冬休み（1日1ページ・こたえも渡して自分で丸つけ）。大問1の練習＋連立・データ・合同・空間図形・一次関数"
     }
   ]
 }
