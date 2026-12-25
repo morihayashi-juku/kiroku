@@ -586,6 +586,19 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_3_ans.pdf",
       "status": "学習中",
       "note": "金 12/25 直線の上側・下側／y＝…に変形してから"
+    },
+    {
+      "id": "高1MR-1225-sankakuhi-kihon",
+      "sid": "高1MR",
+      "subject": "数学",
+      "title": "三角比の復習（基本からていねいに）",
+      "start": 1,
+      "end": 6,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k1_sankakuhi_kihon_1.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_sankakuhi_kihon_1_ans.pdf",
+      "status": "学習中",
+      "note": "金 12/25 直角三角形・鈍角・相互関係・正弦定理・余弦定理・面積"
     }
   ]
 }
