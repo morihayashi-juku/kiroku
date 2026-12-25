@@ -573,6 +573,19 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix2_ans.pdf",
       "status": "学習中",
       "note": "金 12/25 1・2p 大問1 小問集合／3p 平面図形（合同の証明・角度）／4p 空間図形"
+    },
+    {
+      "id": "高2TK-1225-ryouiki3",
+      "sid": "高2TK",
+      "subject": "数学",
+      "title": "不等式の表す領域 練習3（領域をかく練習・直線）",
+      "start": 1,
+      "end": 2,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_3.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k2_ryouiki_3_ans.pdf",
+      "status": "学習中",
+      "note": "金 12/25 直線の上側・下側／y＝…に変形してから"
     }
   ]
 }
