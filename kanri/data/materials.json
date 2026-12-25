@@ -1,6 +1,6 @@
 {
   "_memo": "学習管理システムの教材（基本はプリント）。Claude が書く。1件＝1つのプリント（または問題集）。sid＝生徒の id。start〜end＝ページ（プリントなら 1〜ページ数）。base＝登録したときに終わっていたページ（なければ start-1）。pdf・ans＝プリントとこたえの URL（なくてもよい）。status は 学習中・中断（完了は記録から自動）。",
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "materials": [
     {
       "id": "中1HK-1217-yougo2",
@@ -547,6 +547,19 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_mojishiki_ans.pdf",
       "status": "学習中",
       "note": "復習 四則と分数・正負の数・文字式の表し方と式の値・文字式の計算（各8問）"
+    },
+    {
+      "id": "高1MR-1225-keiryou-zukei2",
+      "sid": "高1MR",
+      "subject": "数学",
+      "title": "三角比・図形の性質の復習",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/k1_keiryou_zukei_2.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/k1_keiryou_zukei_2_ans.pdf",
+      "status": "学習中",
+      "note": "金 12/25 三角比・正弦余弦定理と面積・三角形の性質・円"
     }
   ]
 }
