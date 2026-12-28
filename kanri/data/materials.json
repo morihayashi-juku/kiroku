@@ -638,6 +638,32 @@
       "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_yosou_mix3_ans.pdf",
       "status": "学習中",
       "note": "月 12/28 1・2p 大問1 小問集合／3p 一次関数のグラフと式／4p 一次関数の利用"
+    },
+    {
+      "id": "中1KU-1228-fukushuu-keisan",
+      "sid": "中1KU",
+      "subject": "数学",
+      "title": "中1の復習 計算（方程式まで）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_keisan_houteishiki.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_keisan_houteishiki_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/28 正負の数／文字式の計算／方程式（基本・かっこ）／方程式（小数・分数）"
+    },
+    {
+      "id": "中1HK-1228-fukushuu-keisan",
+      "sid": "中1HK",
+      "subject": "数学",
+      "title": "中1の復習 計算（文字式まで）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_keisan_mojishiki.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c1_fukushuu_keisan_mojishiki_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/28 四則の計算（整数・小数）／分数の計算／正負の数／文字式の計算"
     }
   ]
 }
