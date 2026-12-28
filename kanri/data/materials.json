@@ -601,6 +601,19 @@
       "note": "月 12/28 小問集合（計算・連立・等式の変形・比例・おうぎ形・平行線と角・多角形）"
     },
     {
+      "id": "中2KK-1228-keisan12",
+      "sid": "中2KK",
+      "subject": "数学",
+      "title": "実力テスト対策 大問1の(1)(2)だけ（数の計算）",
+      "start": 1,
+      "end": 4,
+      "base": 0,
+      "pdf": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_keisan12.pdf",
+      "ans": "https://morihayashi-juku.github.io/sugaku/pdf/c2_jitsu_keisan12_ans.pdf",
+      "status": "学習中",
+      "note": "月 12/28 数の計算48問（たし算・ひき算と×÷が先・累乗・分数・まとめ）"
+    },
+    {
       "id": "中2OK-1228-mix3",
       "sid": "中2OK",
       "subject": "数学",
